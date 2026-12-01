@@ -264,7 +264,23 @@
       if(!response.ok||!data.token)throw new Error(data.error||"Could not get a secure Gemini session token.");
       const url=`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=${encodeURIComponent(data.token)}`;
       const socket=new WebSocket(url);state.socket=socket;
-      socket.onopen=()=>{if(!state.inCall)return;socket.send(JSON.stringify({setup:{model:data.model||MODEL,...(data.config||{})}}));};
+      socket.onopen=()=>{
+        if(!state.inCall)return;
+        const config=data.config||{};
+        const setup={
+          model:data.model||MODEL,
+          generationConfig:{
+            responseModalities:config.responseModalities||["AUDIO"],
+            speechConfig:config.speechConfig
+          },
+          systemInstruction:config.systemInstruction,
+          inputAudioTranscription:config.inputAudioTranscription,
+          outputAudioTranscription:config.outputAudioTranscription,
+          realtimeInputConfig:config.realtimeInputConfig,
+          sessionResumption:config.sessionResumption
+        };
+        socket.send(JSON.stringify({setup}));
+      };
       socket.onmessage=async event=>{try{let raw=event.data;if(raw instanceof Blob)raw=await raw.text();else if(raw instanceof ArrayBuffer)raw=new TextDecoder().decode(raw);const message=typeof raw==="string"?JSON.parse(raw):raw;if(message&&typeof message==="object")handleGeminiMessage(message);}catch(error){console.error("Could not process Gemini message:",error);}};
       socket.onerror=()=>{if(state.inCall)setVisualState("thinking","Connection issue. Please try again.");};
       socket.onclose=event=>{if(state.inCall&&!state.stopping){console.warn("Gemini Live socket closed",event.code,event.reason);setVisualState(null,event.reason?`Connection ended (${event.code}): ${event.reason}`:`Connection ended (${event.code}). Tap to try again.`);endCall(false);}};
