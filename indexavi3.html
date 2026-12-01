@@ -150,7 +150,8 @@
   const MODEL = "models/gemini-3.8-live";
   const state = {
     inCall:false, targetLang:"en-US", targetLabel:"English", socket:null, stream:null,
-    audioContext:null, micSource:null, processor:null, nextPlayTime:0, activeSources:new Set(),
+    audioContext:null, audioAnalyser:null, mouthAnimationFrame:0,
+    micSource:null, processor:null, nextPlayTime:0, activeSources:new Set(),
     inputText:"", outputText:"", setupReady:false, stopping:false, mouthEnergy:0
   };
   const phoneFrame=document.getElementById("phoneFrame"), callBtn=document.getElementById("callBtn"),
@@ -208,26 +209,54 @@
     for(let i=0;i<n;i++){const a=Math.floor(i*ratio),b=Math.min(Math.floor((i+1)*ratio),input.length);let sum=0,count=0;for(let j=a;j<b;j++){sum+=input[j];count++;}out[i]=count?sum/count:0;}
     return out;
   }
+  function animateMouthFromPlayback() {
+    if(!state.audioAnalyser||state.activeSources.size===0||state.stopping) {
+      state.mouthAnimationFrame=0;
+      resetMouth();
+      return;
+    }
+    const samples=new Uint8Array(state.audioAnalyser.fftSize);
+    state.audioAnalyser.getByteTimeDomainData(samples);
+    let sum=0;
+    for(let i=0;i<samples.length;i++){
+      const value=(samples[i]-128)/128;
+      sum+=value*value;
+    }
+    const rms=Math.sqrt(sum/samples.length);
+    state.mouthEnergy=state.mouthEnergy*.48+rms*.52;
+    const level=state.mouthEnergy;
+    // Read the sound currently coming out of the speakers, not newly arrived audio chunks.
+    setMouthFrame(level<.012?0:level<.035?1:level<.075?2:3);
+    state.mouthAnimationFrame=requestAnimationFrame(animateMouthFromPlayback);
+  }
   function playPcm24k(base64) {
     if(!state.audioContext||state.stopping)return;
     const bytes=base64ToBytes(base64),pcm=new Int16Array(bytes.buffer,bytes.byteOffset,Math.floor(bytes.byteLength/2)),samples=new Float32Array(pcm.length);
-    let squareSum=0;
-    for(let i=0;i<pcm.length;i++){samples[i]=pcm[i]/32768;squareSum+=samples[i]*samples[i];}
-    const rms=pcm.length?Math.sqrt(squareSum/pcm.length):0;
-    state.mouthEnergy=state.mouthEnergy*.58+rms*.42;
-    const level=state.mouthEnergy;
-    // Four matching character poses; audio energy drives the mouth opening in real time.
-    setMouthFrame(level<.012?0:level<.035?1:level<.075?2:3);
+    for(let i=0;i<pcm.length;i++)samples[i]=pcm[i]/32768;
     const buffer=state.audioContext.createBuffer(1,samples.length,24000);buffer.copyToChannel(samples,0);
-    const source=state.audioContext.createBufferSource();source.buffer=buffer;source.connect(state.audioContext.destination);
+    const source=state.audioContext.createBufferSource();source.buffer=buffer;
+    source.connect(state.audioAnalyser||state.audioContext.destination);
     state.nextPlayTime=Math.max(state.nextPlayTime,state.audioContext.currentTime+.035);
     source.start(state.nextPlayTime);state.nextPlayTime+=buffer.duration;state.activeSources.add(source);
-    source.onended=()=>{state.activeSources.delete(source);if(state.activeSources.size===0){resetMouth();if(state.inCall)setVisualState("listening",`Listening... Speak any language → ${state.targetLabel}`);}};
+    if(!state.mouthAnimationFrame)state.mouthAnimationFrame=requestAnimationFrame(animateMouthFromPlayback);
+    source.onended=()=>{
+      state.activeSources.delete(source);
+      if(state.activeSources.size===0){
+        if(state.mouthAnimationFrame)cancelAnimationFrame(state.mouthAnimationFrame);
+        state.mouthAnimationFrame=0;
+        resetMouth();
+        if(state.inCall)setVisualState("listening",`Listening... Speak any language → ${state.targetLabel}`);
+      }
+    };
     setVisualState("speaking",`Avi is speaking ${state.targetLabel}...`);
   }
   function stopPlayback() {
     for(const source of state.activeSources){try{source.stop();}catch(_){}}
-    state.activeSources.clear();if(state.audioContext)state.nextPlayTime=state.audioContext.currentTime;resetMouth();
+    state.activeSources.clear();
+    if(state.mouthAnimationFrame)cancelAnimationFrame(state.mouthAnimationFrame);
+    state.mouthAnimationFrame=0;
+    if(state.audioContext)state.nextPlayTime=state.audioContext.currentTime;
+    resetMouth();
   }
   function handleGeminiMessage(message) {
     if(message.setupComplete){state.setupReady=true;setVisualState("listening",`Listening... Speak any language → ${state.targetLabel}`);startMicrophoneProcessing();return;}
@@ -258,7 +287,12 @@
     if(!navigator.mediaDevices?.getUserMedia||!window.WebSocket){setVisualState(null,"Use an up-to-date browser over HTTPS to translate live speech.");return;}
     state.inCall=true;state.stopping=false;state.setupReady=false;state.inputText="";state.outputText="";resetMouth();updateCallButton();setVisualState("thinking","Connecting Avi Translator...");
     try {
-      state.audioContext=new(window.AudioContext||window.webkitAudioContext)();await state.audioContext.resume();
+      state.audioContext=new(window.AudioContext||window.webkitAudioContext)();
+      await state.audioContext.resume();
+      state.audioAnalyser=state.audioContext.createAnalyser();
+      state.audioAnalyser.fftSize=256;
+      state.audioAnalyser.smoothingTimeConstant=.25;
+      state.audioAnalyser.connect(state.audioContext.destination);
       const response=await fetch(WORKER_TOKEN_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({language:state.targetLang,mode:"translator"})});
       const data=await response.json().catch(()=>({}));
       if(!response.ok||!data.token)throw new Error(data.error||"Could not get a secure Gemini session token.");
@@ -294,6 +328,7 @@
     stopPlayback();
     if(state.socket){const socket=state.socket;state.socket=null;socket.onclose=null;try{socket.close(1000,"Translator ended by user");}catch(_){}}
     if(state.audioContext){try{await state.audioContext.close();}catch(_){}state.audioContext=null;}
+    state.audioAnalyser=null;
     updateCallButton();setVisualState(null,showEnded?"Translator stopped":`Ready to translate to ${state.targetLabel}`);state.stopping=false;
   }
   callBtn.addEventListener("click",()=>{if(state.inCall)endCall(true);else startCall();});
