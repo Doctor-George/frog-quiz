@@ -104,11 +104,17 @@
     .mode-badge{font-size:clamp(9px,1.3vh,11px);letter-spacing:.6px;padding:7px 12px;margin-bottom:3px;z-index:2}
     .buddy-wrap{position:relative;width:auto;height:min(68vh,690px);max-height:calc(100% - 66px);aspect-ratio:2/3;display:grid;place-items:center;isolation:isolate;min-height:0;animation:avi-idle 3s ease-in-out infinite}
     .buddy-sprite{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 10px 15px rgba(38,74,120,.13));animation:none}
-    /* Mouth overlay is deliberately placed over Avi's original open smile. */
-    .mouth-overlay{position:absolute;left:40.5%;top:37.5%;width:23%;height:9%;pointer-events:none;z-index:5;opacity:1;overflow:visible}
+    /* Natural audio-reactive mouth: transparent at rest, visible only while Avi speaks. */
+    .mouth-overlay{
+      position:absolute; left:42.5%; top:37.6%; width:21.5%; height:8%;
+      pointer-events:none; z-index:3; opacity:0; overflow:visible;
+      transform-origin:50% 50%; transition:opacity .08s linear;
+    }
+    .mouth-overlay[data-mouth="1"],
+    .mouth-overlay[data-mouth="2"],
+    .mouth-overlay[data-mouth="3"]{opacity:1}
     .mouth-overlay svg{width:100%;height:100%;overflow:visible;display:block}
-    .mouth-overlay .mouth-rest,.mouth-overlay .mouth-small,.mouth-overlay .mouth-medium,.mouth-overlay .mouth-large{display:none}
-    .mouth-overlay[data-mouth="0"] .mouth-rest{display:block}
+    .mouth-overlay .mouth-small,.mouth-overlay .mouth-medium,.mouth-overlay .mouth-large{display:none}
     .mouth-overlay[data-mouth="1"] .mouth-small{display:block}
     .mouth-overlay[data-mouth="2"] .mouth-medium{display:block}
     .mouth-overlay[data-mouth="3"] .mouth-large{display:block}
@@ -409,16 +415,10 @@
             <svg viewBox="0 0 200 100" role="presentation">
               <defs>
                 <linearGradient id="lipColor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#df8279"/><stop offset="1" stop-color="#b95d58"/></linearGradient>
-                <linearGradient id="skinCover" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8b99f"/><stop offset="1" stop-color="#f4aa91"/></linearGradient>
               </defs>
-              <g class="mouth-rest">
-                <path d="M20 25 C48 5 151 5 180 25 C174 57 146 91 100 96 C54 91 26 57 20 25Z" fill="url(#skinCover)" stroke="#efaa91" stroke-width="2"/>
-                <path d="M55 53 Q100 70 145 53" fill="none" stroke="#a94f50" stroke-width="5" stroke-linecap="round"/>
-                <path d="M66 54 Q100 65 134 54" fill="none" stroke="#f5c0aa" stroke-width="2.5" stroke-linecap="round"/>
-              </g>
               <g class="mouth-small"><path d="M55 48 Q100 34 145 48 Q143 72 100 75 Q57 71 55 48Z" fill="#6d1726" stroke="#bd6662" stroke-width="5"/><path d="M68 49 Q100 40 132 49 Q100 57 68 49Z" fill="#fff4e9"/><path d="M78 64 Q100 57 122 64 Q113 77 100 76 Q86 76 78 64Z" fill="#e77b83"/></g>
               <g class="mouth-medium"><path d="M42 47 Q100 25 158 47 Q155 82 100 87 Q45 82 42 47Z" fill="#641321" stroke="#bf6964" stroke-width="5"/><path d="M53 47 Q100 32 147 47 Q100 60 53 47Z" fill="#fff5eb"/><path d="M66 70 Q100 56 134 70 Q123 88 100 87 Q77 86 66 70Z" fill="#e56f7d"/></g>
-              <g class="mouth-large"><path d="M28 45 Q100 17 172 45 Q168 91 100 96 Q32 91 28 45Z" fill="#59101f" stroke="#bd6964" stroke-width="5"/><path d="M41 45 Q100 27 159 45 Q100 62 41 45Z" fill="#fff7ef"/><path d="M54 75 Q100 56 146 75 Q130 97 100 96 Q70 95 54 75Z" fill="#e66c7a"/></g>
+              <g class="mouth-large"><path d="M34 45 Q100 21 166 45 Q163 88 100 92 Q37 88 34 45Z" fill="#59101f" stroke="#bd6964" stroke-width="4"/><path d="M45 45 Q100 29 155 45 Q100 59 45 45Z" fill="#fff7ef"/><path d="M57 73 Q100 57 143 73 Q128 92 100 92 Q72 91 57 73Z" fill="#e66c7a"/></g>
             </svg>
           </div>
         </div>
