@@ -104,8 +104,8 @@
     .mode-badge{font-size:clamp(9px,1.3vh,11px);letter-spacing:.6px;padding:7px 12px;margin-bottom:3px;z-index:2}
     .buddy-wrap{position:relative;width:auto;height:min(68vh,690px);max-height:calc(100% - 66px);aspect-ratio:3/4;display:grid;place-items:center;isolation:isolate;min-height:0;animation:avi-idle 3s ease-in-out infinite}
     .buddy-sprite{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 10px 15px rgba(38,74,120,.13));animation:none}
-    /* Compact mouth overlay aligned to the original mouth area. */
-    .mouth-overlay{display:none;position:absolute;left:45.2%;top:38.3%;width:10.5%;height:3.2%;z-index:4;pointer-events:none;overflow:visible}
+    /* AVI 2.0 mouth overlay calibrated to the striped-dress portrait: centered over the lips, below the nose. */
+    .mouth-overlay{display:none;position:absolute;left:44.25%;top:46.6%;width:11.5%;height:2%;z-index:4;pointer-events:none;overflow:visible}
     .mouth-overlay svg{width:100%;height:100%;overflow:visible;display:block}
     .mouth-overlay .mouth-rest,.mouth-overlay .mouth-small,.mouth-overlay .mouth-medium,.mouth-overlay .mouth-large{display:none}
     .mouth-overlay[data-mouth="0"] .mouth-rest{display:none}
@@ -493,7 +493,7 @@
         lastAvatarFrame=index; lastAvatarChange=now;
       } else index=lastAvatarFrame||({1:1,2:2,3:4}[level]);
     } else { index=0; lastAvatarFrame=0; lastAvatarChange=performance.now(); }
-    // Keep the full purple portrait fixed; only the compact mouth overlay changes.
+    // Keep the AVI 2.0 portrait fixed; only the audio-reactive mouth overlay changes.
   }
   function resetMouth() { state.mouthEnergy=0; setMouthFrame(0); }
   function setVisualState(mode,label) {
