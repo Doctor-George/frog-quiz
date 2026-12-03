@@ -466,6 +466,37 @@
   <script>
   const WORKER_TOKEN_URL = "https://avi5-english-backend.gerek25.workers.dev/token";
   const MODEL = "models/gemini-3.8-live";
+
+  // Bind every page control explicitly. Do not rely on browsers exposing
+  // elements with IDs as implicit global variables (which is not guaranteed).
+  const phoneFrame = document.getElementById("phoneFrame");
+  const statusText = document.getElementById("statusText");
+  const callBtn = document.getElementById("callBtn");
+  const callLabel = document.getElementById("callLabel");
+  const levelSelect = document.getElementById("levelSelect");
+  const replyText = document.getElementById("replyText");
+  const logList = document.getElementById("logList");
+  const logOverlay = document.getElementById("logOverlay");
+  const settingsOverlay = document.getElementById("settingsOverlay");
+  const openLogBtn = document.getElementById("openLogBtn");
+  const closeLogBtn = document.getElementById("closeLogBtn");
+  const openSettingsBtn = document.getElementById("openSettingsBtn");
+  const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+  let lastAvatarFrame = 0;
+  let lastAvatarChange = performance.now();
+
+  const requiredControls = {
+    phoneFrame, statusText, callBtn, callLabel, levelSelect, replyText,
+    logList, logOverlay, settingsOverlay, openLogBtn, closeLogBtn,
+    openSettingsBtn, closeSettingsBtn
+  };
+  const missingControls = Object.entries(requiredControls)
+    .filter(([, element]) => !element)
+    .map(([name]) => name);
+  if (missingControls.length) {
+    console.error("AVI 5 could not find required page controls:", missingControls);
+    throw new Error("AVI 5 page setup is incomplete. Please refresh the page.");
+  }
   const state = {
     inCall:false, targetLang:"en-US", targetLabel:"American English", level:"auto", socket:null, stream:null,
     audioContext:null, audioAnalyser:null, mouthAnimationFrame:0,
@@ -688,10 +719,10 @@ IMPORTANT: You are a conversation partner, not a translator. Even when the user'
     updateCallButton();setVisualState(null,showEnded?"Conversation ended":"Ready when you are!");state.stopping=false;
   }
   callBtn.addEventListener("click",()=>{if(state.inCall)endCall(true);else startCall();});
-  document.getElementById("openLogBtn").addEventListener("click",()=>logOverlay.classList.add("open"));
-  document.getElementById("closeLogBtn").addEventListener("click",()=>logOverlay.classList.remove("open"));
-  document.getElementById("openSettingsBtn").addEventListener("click",()=>settingsOverlay.classList.add("open"));
-  document.getElementById("closeSettingsBtn").addEventListener("click",()=>settingsOverlay.classList.remove("open"));
+  openLogBtn.addEventListener("click",()=>logOverlay.classList.add("open"));
+  closeLogBtn.addEventListener("click",()=>logOverlay.classList.remove("open"));
+  openSettingsBtn.addEventListener("click",()=>settingsOverlay.classList.add("open"));
+  closeSettingsBtn.addEventListener("click",()=>settingsOverlay.classList.remove("open"));
   [logOverlay,settingsOverlay].forEach(overlay=>overlay.addEventListener("click",event=>{if(event.target===overlay)overlay.classList.remove("open");}));
   updateCallButton();
   </script>
