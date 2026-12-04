@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Creative Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f5fb;color:#202b3c;min-height:100vh}
+main{max-width:850px;margin:30px auto;padding:24px}
+.panel{background:white;border-radius:18px;padding:28px;box-shadow:0 5px 25px #172b4d12}
+header{text-align:center;margin-bottom:24px}
+h1{margin:0;color:#244b83;font-size:2rem}
+header p{color:#64748b}
+label{display:block;font-weight:600;margin:18px 0 8px}
+input,textarea,select{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font:inherit}
+textarea{min-height:125px;resize:vertical}
+button{border:0;border-radius:9px;padding:13px 20px;font-size:1rem;font-weight:600;cursor:pointer}
+.primary{background:#245da5;color:white;width:100%;margin-top:20px}
+.primary:disabled{opacity:.55;cursor:wait}
+.secondary{background:#e8eef8;color:#244b83;margin-top:14px}
+#status{min-height:26px;margin-top:16px;color:#52647b;text-align:center}
+#preview{display:none;margin-top:22px;text-align:center}
+#result{max-width:100%;height:auto;border-radius:12px}
+footer{text-align:center;color:#718096;font-size:.85rem;margin-top:22px}
+.small{font-size:.88rem;color:#64748b;line-height:1.5}
+@media(max-width:600px){main{margin:10px auto;padding:12px}.panel{padding:20px}h1{font-size:1.65rem}}
+</style>
+</head>
+<body>
+<main>
+<div class="panel">
+<header>
+<h1>AI Creative Studio</h1>
+<p id="subtitle">Create images from your imagination.</p>
+</header>
+
+<label for="language" id="languageLabel">Interface language</label>
+<select id="language">
+<option value="en">English</option>
+<option value="ja">日本語</option>
+</select>
+
+<label for="password" id="passwordLabel">Studio password</label>
+<input id="password" type="password" autocomplete="current-password" placeholder="Enter your private password">
+<p class="small" id="passwordNote">Your password is used only for this session and is not saved by this page.</p>
+
+<label for="prompt" id="promptLabel">Describe the image you want to create</label>
+<textarea id="prompt" maxlength="2048" placeholder="Example: A beautiful Japanese garden in spring, with cherry blossoms..."></textarea>
+
+<button class="primary" id="generate">Generate image</button>
+<div id="status" role="status"></div>
+
+<div id="preview">
+<img id="result" alt="Your generated image">
+<br>
+<button class="secondary" id="download">Download image</button>
+</div>
+<footer>Prepared by Dr. George Cabrera</footer>
+</div>
+</main>
+
+<script>
+const API = "https://ai-creative-studio-backend.gerek25.workers.dev";
+const $ = id => document.getElementById(id);
+
+const translations = {
+en:{
+subtitle:"Create images from your imagination.",
+languageLabel:"Interface language",
+passwordLabel:"Studio password",
+passwordNote:"Your password is used only for this session and is not saved by this page.",
+promptLabel:"Describe the image you want to create",
+placeholder:"Example: A beautiful Japanese garden in spring, with cherry blossoms...",
+generate:"Generate image",
+working:"Creating your image. Please wait...",
+empty:"Please enter a description and password.",
+success:"Your image is ready!",
+failed:"Something went wrong. Please try again.",
+download:"Download image"
+},
+ja:{
+subtitle:"想像した画像を作ってみましょう。",
+languageLabel:"表示言語",
+passwordLabel:"スタジオパスワード",
+passwordNote:"パスワードはこのページには保存されません。",
+promptLabel:"作りたい画像を説明してください",
+placeholder:"例：春の美しい日本庭園。満開の桜が咲いている風景...",
+generate:"画像を生成する",
+working:"画像を作成しています。しばらくお待ちください...",
+empty:"画像の説明とパスワードを入力してください。",
+success:"画像が完成しました！",
+failed:"エラーが発生しました。もう一度お試しください。",
+download:"画像をダウンロード"
+}
+};
+
+function setLanguage(){
+const t=translations[$("language").value];
+Object.keys(t).forEach(key=>{
+if($(key)) $(key).textContent=t[key];
+});
+$("prompt").placeholder=t.placeholder;
+}
+$("language").addEventListener("change",setLanguage);
+setLanguage();
+
+let imageUrl=null;
+
+$("generate").addEventListener("click",async()=>{
+const prompt=$("prompt").value.trim();
+const password=$("password").value;
+const t=translations[$("language").value];
+
+if(!prompt||!password){$("status").textContent=t.empty;return;}
+
+$("generate").disabled=true;
+$("preview").style.display="none";
+$("status").textContent=t.working;
+
+try{
+const response=await fetch(API+"/generate",{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer "+password
+},
+body:JSON.stringify({prompt})
+});
+
+if(!response.ok){
+const message=await response.text();
+throw new Error(message||"Request failed ("+response.status+")");
+}
+
+const blob=await response.blob();
+if(!blob.type.startsWith("image/")) throw new Error("The server did not return an image.");
+
+if(imageUrl) URL.revokeObjectURL(imageUrl);
+imageUrl=URL.createObjectURL(blob);
+$("result").src=imageUrl;
+$("preview").style.display="block";
+$("status").textContent=t.success;
+}catch(error){
+$("status").textContent=t.failed+" "+error.message;
+}finally{
+$("generate").disabled=false;
+}
+});
+
+$("download").addEventListener("click",()=>{
+if(!imageUrl)return;
+const link=document.createElement("a");
+link.href=imageUrl;
+link.download="ai-creative-studio-image.jpg";
+link.click();
+});
+</script>
+</body>
+</html>
