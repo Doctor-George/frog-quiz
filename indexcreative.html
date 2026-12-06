@@ -1,31 +1,38 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f2f5fb">
 <title>AI Creative Studio</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f2f5fb;color:#202b3c;min-height:100vh}
-main{max-width:850px;margin:30px auto;padding:24px}
-.panel{background:white;border-radius:18px;padding:28px;box-shadow:0 5px 25px #172b4d12}
-header{text-align:center;margin-bottom:24px}
+main{max-width:900px;margin:24px auto;padding:16px}
+.panel{background:#fff;border-radius:18px;padding:26px;box-shadow:0 5px 25px #172b4d12}
+header{text-align:center;margin-bottom:22px}
 h1{margin:0;color:#244b83;font-size:2rem}
-header p{color:#64748b}
-label{display:block;font-weight:600;margin:18px 0 8px}
-input,textarea,select{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font:inherit}
-textarea{min-height:125px;resize:vertical}
+header p{color:#64748b;margin:10px 0 0}
+label{display:block;font-weight:600;margin:17px 0 8px}
+input,textarea,select{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;background:#fff;color:#202b3c}
+textarea{min-height:130px;resize:vertical;line-height:1.5}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 button{border:0;border-radius:9px;padding:13px 20px;font-size:1rem;font-weight:600;cursor:pointer}
 .primary{background:#245da5;color:white;width:100%;margin-top:20px}
 .primary:disabled{opacity:.55;cursor:wait}
 .secondary{background:#e8eef8;color:#244b83;margin-top:14px}
-#status{min-height:26px;margin-top:16px;color:#52647b;text-align:center}
+#status{min-height:28px;margin-top:16px;color:#52647b;text-align:center;overflow-wrap:anywhere}
 #preview{display:none;margin-top:22px;text-align:center}
-#result{max-width:100%;height:auto;border-radius:12px}
-footer{text-align:center;color:#718096;font-size:.85rem;margin-top:22px}
+#result{display:block;max-width:100%;max-height:75vh;width:auto;height:auto;margin:0 auto;border-radius:12px}
+footer{text-align:center;color:#718096;font-size:.85rem;margin-top:24px}
 .small{font-size:.88rem;color:#64748b;line-height:1.5}
-@media(max-width:600px){main{margin:10px auto;padding:12px}.panel{padding:20px}h1{font-size:1.65rem}}
+.note{background:#f5f8fd;border-radius:10px;padding:12px;margin-top:14px}
+@media(max-width:600px){
+ main{margin:6px auto;padding:8px}
+ .panel{padding:18px}
+ h1{font-size:1.65rem}
+ .controls{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -36,125 +43,206 @@ footer{text-align:center;color:#718096;font-size:.85rem;margin-top:22px}
 <p id="subtitle">Create images from your imagination.</p>
 </header>
 
-<label for="language" id="languageLabel">Interface language</label>
-<select id="language">
-<option value="en">English</option>
-<option value="ja">日本語</option>
+<div class="controls">
+  <div>
+    <label for="language" id="languageLabel">Interface language</label>
+    <select id="language">
+      <option value="en">English</option>
+      <option value="ja">日本語</option>
+    </select>
+  </div>
+  <div>
+    <label for="size" id="sizeLabel">Image size</label>
+    <select id="size">
+      <option value="small">Small square — 512 × 512</option>
+      <option value="portrait">Portrait — 768 × 1024</option>
+      <option value="square">Large square — 1024 × 1024</option>
+      <option value="landscape">Landscape — 1280 × 720</option>
+    </select>
+  </div>
+</div>
+
+<label for="imageType" id="typeLabel">What are you creating?</label>
+<select id="imageType">
+  <option value="general">General illustration</option>
+  <option value="character">Character illustration (improved composition guidance)</option>
 </select>
 
 <label for="password" id="passwordLabel">Studio password</label>
 <input id="password" type="password" autocomplete="current-password" placeholder="Enter your private password">
-<p class="small" id="passwordNote">Your password is used only for this session and is not saved by this page.</p>
+<p class="small" id="passwordNote">Your password is sent securely to the studio backend for this request. This page does not save it.</p>
 
 <label for="prompt" id="promptLabel">Describe the image you want to create</label>
-<textarea id="prompt" maxlength="2048" placeholder="Example: A beautiful Japanese garden in spring, with cherry blossoms..."></textarea>
+<textarea id="prompt" maxlength="1500" placeholder="Example: Three friendly animal characters standing separately in a sunny school garden."></textarea>
+<p class="small" id="promptNote">For multiple characters, describe how many there should be and where each one should stand.</p>
 
 <button class="primary" id="generate">Generate image</button>
-<div id="status" role="status"></div>
+<div id="status" role="status" aria-live="polite"></div>
 
 <div id="preview">
-<img id="result" alt="Your generated image">
-<br>
-<button class="secondary" id="download">Download image</button>
+  <img id="result" alt="Your generated image">
+  <br>
+  <button class="secondary" id="download">Download image</button>
 </div>
+
+<div class="note small" id="freeNote">Free-tier testing: image generation uses the account's shared daily Workers AI allowance. Larger images use more of that allowance.</div>
 <footer>Prepared by Dr. George Cabrera</footer>
 </div>
 </main>
 
 <script>
+"use strict";
+
 const API = "https://ai-creative-studio-backend.gerek25.workers.dev";
 const $ = id => document.getElementById(id);
 
 const translations = {
-en:{
-subtitle:"Create images from your imagination.",
-languageLabel:"Interface language",
-passwordLabel:"Studio password",
-passwordNote:"Your password is used only for this session and is not saved by this page.",
-promptLabel:"Describe the image you want to create",
-placeholder:"Example: A beautiful Japanese garden in spring, with cherry blossoms...",
-generate:"Generate image",
-working:"Creating your image. Please wait...",
-empty:"Please enter a description and password.",
-success:"Your image is ready!",
-failed:"Something went wrong. Please try again.",
-download:"Download image"
-},
-ja:{
-subtitle:"想像した画像を作ってみましょう。",
-languageLabel:"表示言語",
-passwordLabel:"スタジオパスワード",
-passwordNote:"パスワードはこのページには保存されません。",
-promptLabel:"作りたい画像を説明してください",
-placeholder:"例：春の美しい日本庭園。満開の桜が咲いている風景...",
-generate:"画像を生成する",
-working:"画像を作成しています。しばらくお待ちください...",
-empty:"画像の説明とパスワードを入力してください。",
-success:"画像が完成しました！",
-failed:"エラーが発生しました。もう一度お試しください。",
-download:"画像をダウンロード"
-}
+  en: {
+    subtitle: "Create images from your imagination.",
+    languageLabel: "Interface language",
+    sizeLabel: "Image size",
+    typeLabel: "What are you creating?",
+    general: "General illustration",
+    character: "Character illustration (improved composition guidance)",
+    passwordLabel: "Studio password",
+    passwordPlaceholder: "Enter your private password",
+    passwordNote: "Your password is sent to the studio backend for this request. This page does not save it.",
+    promptLabel: "Describe the image you want to create",
+    promptPlaceholder: "Example: Three friendly animal characters standing separately in a sunny school garden.",
+    promptNote: "For multiple characters, describe how many there should be and where each one should stand.",
+    generate: "Generate image",
+    working: "Creating your image. Please wait...",
+    empty: "Please enter an image description and the studio password.",
+    success: "Your image is ready!",
+    failed: "Image generation failed. Please check your settings and try again.",
+    download: "Download image",
+    freeNote: "Free-tier testing: image generation uses the account's shared daily Workers AI allowance. Larger images use more of that allowance.",
+    sizes: {
+      small: "Small square — 512 × 512",
+      portrait: "Portrait — 768 × 1024",
+      square: "Large square — 1024 × 1024",
+      landscape: "Landscape — 1280 × 720"
+    }
+  },
+  ja: {
+    subtitle: "想像した画像を作ってみましょう。",
+    languageLabel: "表示言語",
+    sizeLabel: "画像サイズ",
+    typeLabel: "何を作りますか？",
+    general: "一般的なイラスト",
+    character: "キャラクターのイラスト（構図を改善する指示付き）",
+    passwordLabel: "スタジオパスワード",
+    passwordPlaceholder: "パスワードを入力してください",
+    passwordNote: "パスワードは今回のリクエストのためにスタジオのサーバーへ送信されます。このページには保存されません。",
+    promptLabel: "作りたい画像を説明してください",
+    promptPlaceholder: "例：晴れた学校の庭で、3匹のかわいい動物のキャラクターが、それぞれ離れて立っている。",
+    promptNote: "複数のキャラクターを描く場合は、人数やそれぞれの立ち位置も説明してください。",
+    generate: "画像を生成する",
+    working: "画像を作成しています。しばらくお待ちください...",
+    empty: "画像の説明とスタジオパスワードを入力してください。",
+    success: "画像が完成しました！",
+    failed: "画像を生成できませんでした。設定を確認して、もう一度お試しください。",
+    download: "画像をダウンロード",
+    freeNote: "無料プランでのテスト：画像生成はアカウント共通のWorkers AI 1日分の利用枠を使用します。大きい画像ほど利用枠を多く使います。",
+    sizes: {
+      small: "小さい正方形 — 512 × 512",
+      portrait: "縦長 — 768 × 1024",
+      square: "大きい正方形 — 1024 × 1024",
+      landscape: "横長 — 1280 × 720"
+    }
+  }
 };
 
-function setLanguage(){
-const t=translations[$("language").value];
-Object.keys(t).forEach(key=>{
-if($(key)) $(key).textContent=t[key];
-});
-$("prompt").placeholder=t.placeholder;
+function setLanguage() {
+  const t = translations[$("language").value];
+  $("subtitle").textContent = t.subtitle;
+  $("languageLabel").textContent = t.languageLabel;
+  $("sizeLabel").textContent = t.sizeLabel;
+  $("typeLabel").textContent = t.typeLabel;
+  $("imageType").options[0].textContent = t.general;
+  $("imageType").options[1].textContent = t.character;
+  $("passwordLabel").textContent = t.passwordLabel;
+  $("password").placeholder = t.passwordPlaceholder;
+  $("passwordNote").textContent = t.passwordNote;
+  $("promptLabel").textContent = t.promptLabel;
+  $("prompt").placeholder = t.promptPlaceholder;
+  $("promptNote").textContent = t.promptNote;
+  $("generate").textContent = t.generate;
+  $("download").textContent = t.download;
+  $("freeNote").textContent = t.freeNote;
+
+  for (const option of $("size").options) {
+    option.textContent = t.sizes[option.value];
+  }
 }
-$("language").addEventListener("change",setLanguage);
+$("language").addEventListener("change", setLanguage);
 setLanguage();
 
-let imageUrl=null;
+let imageUrl = null;
 
-$("generate").addEventListener("click",async()=>{
-const prompt=$("prompt").value.trim();
-const password=$("password").value;
-const t=translations[$("language").value];
+$("generate").addEventListener("click", async () => {
+  const prompt = $("prompt").value.trim();
+  const password = $("password").value;
+  const language = $("language").value;
+  const t = translations[language];
 
-if(!prompt||!password){$("status").textContent=t.empty;return;}
+  if (!prompt || !password) {
+    $("status").textContent = t.empty;
+    return;
+  }
 
-$("generate").disabled=true;
-$("preview").style.display="none";
-$("status").textContent=t.working;
+  $("generate").disabled = true;
+  $("preview").style.display = "none";
+  $("status").textContent = t.working;
 
-try{
-const response=await fetch(API+"/generate",{
-method:"POST",
-headers:{
-"Content-Type":"application/json",
-"Authorization":"Bearer "+password
-},
-body:JSON.stringify({prompt})
+  try {
+    const response = await fetch(API + "/generate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + password
+      },
+      body: JSON.stringify({
+        prompt,
+        size: $("size").value,
+        imageType: $("imageType").value
+      })
+    });
+
+    if (!response.ok) {
+      // Do not display server internals or the submitted password.
+      if (response.status === 401) throw new Error("Authentication failed. Check the studio password.");
+      if (response.status === 429) throw new Error("The service is busy or its usage limit has been reached.");
+      if (response.status === 403) throw new Error("This page is not authorized to use the studio.");
+      if (response.status === 502) throw new Error("The image service could not complete this request. Please try again later.");
+      throw new Error("Server response: " + response.status);
+    }
+
+    const blob = await response.blob();
+    if (!blob.type.startsWith("image/")) {
+      throw new Error("The server did not return an image.");
+    }
+
+    if (imageUrl) URL.revokeObjectURL(imageUrl);
+    imageUrl = URL.createObjectURL(blob);
+    $("result").src = imageUrl;
+    $("preview").style.display = "block";
+    $("status").textContent = t.success;
+  } catch (error) {
+    $("status").textContent = t.failed + " " + error.message;
+  } finally {
+    $("generate").disabled = false;
+  }
 });
 
-if(!response.ok){
-const message=await response.text();
-throw new Error(message||"Request failed ("+response.status+")");
-}
-
-const blob=await response.blob();
-if(!blob.type.startsWith("image/")) throw new Error("The server did not return an image.");
-
-if(imageUrl) URL.revokeObjectURL(imageUrl);
-imageUrl=URL.createObjectURL(blob);
-$("result").src=imageUrl;
-$("preview").style.display="block";
-$("status").textContent=t.success;
-}catch(error){
-$("status").textContent=t.failed+" "+error.message;
-}finally{
-$("generate").disabled=false;
-}
-});
-
-$("download").addEventListener("click",()=>{
-if(!imageUrl)return;
-const link=document.createElement("a");
-link.href=imageUrl;
-link.download="ai-creative-studio-image.jpg";
-link.click();
+$("download").addEventListener("click", () => {
+  if (!imageUrl) return;
+  const link = document.createElement("a");
+  link.href = imageUrl;
+  link.download = "ai-creative-studio-image.jpg";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
 });
 </script>
 </body>
