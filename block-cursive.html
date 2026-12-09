@@ -1,0 +1,2046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alphabet Writing Guide (Block &amp; Cursive) — prepared by Dr. George Cabrera</title>
+<style>
+:root {
+  --ink: #243b63;
+  --blue: #3156b8;
+  --pale: #eaf0ff;
+  --gold: #f4c64e;
+  --paper: #fffdf8;
+  --muted: #64748b;
+  --green: #0f766e;
+}
+* { box-sizing: border-box; }
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  font-family: Arial, 'Trebuchet MS', sans-serif;
+  color: #253047;
+  background: #fff9eb;
+  touch-action: manipulation;
+}
+button, select { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible, select:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 2px;
+}
+.app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px;
+  gap: 7px;
+  max-width: 1500px;
+  margin: auto;
+}
+header {
+  background: white;
+  border: 2px solid #f1d47a;
+  border-radius: 16px;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 2px 8px #1e293b0c;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 220px;
+}
+.logo {
+  background: #f5c84c;
+  color: #593d00;
+  padding: 8px 10px;
+  border-radius: 11px;
+  font-size: 20px;
+  line-height: 1;
+}
+.brand h1 {
+  font-size: clamp(14px, 1.8vw, 19px);
+  margin: 0;
+}
+.brand p {
+  margin: 2px 0 0;
+  color: #a16207;
+  font-size: 11px;
+  font-weight: 700;
+}
+.controls {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.mode-pills {
+  display: flex;
+  gap: 4px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 3px;
+}
+.mode-pill {
+  border: 0;
+  background: transparent;
+  color: #334155;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 8px;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+.mode-pill.active {
+  background: #3156b8;
+  color: white;
+}
+select {
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  padding: 7px 10px;
+  background: white;
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+}
+.count {
+  background: #fff5d7;
+  border: 1px solid #f3d27a;
+  padding: 7px 11px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.strip {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 6px 8px;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: thin;
+}
+.letterbar {
+  display: flex;
+  gap: 5px;
+  min-width: max-content;
+  align-items: center;
+}
+.letterbar button {
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  border-radius: 9px;
+  padding: 5px 10px;
+  font-family: 'Segoe Print', 'Comic Sans MS', cursive;
+  font-size: 18px;
+  min-width: 37px;
+  color: #334155;
+  position: relative;
+  transition: all 0.12s ease;
+}
+.letterbar button.block-font {
+  font-family: Arial, 'Trebuchet MS', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+}
+.letterbar button:hover {
+  background: #eef2ff;
+  border-color: #93c5fd;
+}
+.letterbar button.active {
+  background: #3156b8;
+  color: white;
+  border-color: #24439a;
+  box-shadow: 0 2px 5px rgba(49, 86, 184, 0.28);
+}
+.letterbar button.picked {
+  border-color: #f59e0b;
+  background: #fffbeb;
+}
+.letterbar button.picked.active {
+  background: #3156b8;
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 2px #f59e0b;
+}
+.letterbar button .dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f59e0b;
+}
+main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.panel {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px #1e293b0c;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.panelhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+.panelhead h2 {
+  font-size: 14px;
+  margin: 0;
+}
+.meta {
+  font-size: 11px;
+  color: #0f766e;
+  font-weight: 700;
+  margin-top: 2px;
+}
+.strokeTag {
+  font-size: 11px;
+  font-weight: 700;
+  color: #4338ca;
+  white-space: nowrap;
+}
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 170px;
+  border: 1px solid #dbe3ef;
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: #fff;
+}
+#demoSvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.stageMessage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 20px;
+  color: #64748b;
+  font-size: 14px;
+}
+.status {
+  min-height: 20px;
+  text-align: center;
+  font-size: 12px;
+  color: #4338ca;
+  font-weight: 700;
+  padding-top: 5px;
+}
+.btnrow {
+  display: flex;
+  gap: 7px;
+  margin-top: 6px;
+}
+.btn {
+  border: 0;
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #eef2ff;
+  color: #273b76;
+}
+.btn.primary { background: #3156b8; color: white; }
+.btn.gold { background: #f4c64e; color: #533c00; }
+.btn.light { background: #f1f5f9; color: #334155; }
+.btnrow .btn { flex: 1; }
+.smallbtn {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #dbe3ef;
+  background: #f0fdfa;
+  color: #115e59;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.smallbtn.pickbtn {
+  background: #fffbeb;
+  border-color: #fcd34d;
+  color: #92400e;
+}
+.smallbtn.pickbtn.active {
+  background: #f59e0b;
+  border-color: #d97706;
+  color: white;
+}
+.practiceWrap {
+  position: relative;
+  flex: 1;
+  min-height: 170px;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid #dbe3ef;
+  border-radius: 12px;
+  background: white;
+}
+.practiceWrap #practice {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.practiceHint {
+  position: absolute;
+  right: 10px;
+  top: 7px;
+  color: #94a3b8;
+  font-size: 10px;
+  pointer-events: none;
+}
+.feedback {
+  font-size: 12px;
+  color: #64748b;
+  text-align: center;
+  min-height: 20px;
+  padding-top: 5px;
+}
+footer {
+  font-size: 10px;
+  color: #7c8799;
+  text-align: center;
+  padding: 1px;
+}
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: none;
+  place-items: center;
+  z-index: 50;
+  padding: 14px;
+}
+.modalBackdrop.open { display: grid; }
+.modal {
+  background: white;
+  border: 2px solid #f1d47a;
+  border-radius: 18px;
+  max-width: 680px;
+  width: 100%;
+  padding: 16px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.modalHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.modalHead h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #1e293b;
+}
+.modalSub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #64748b;
+}
+.modalActions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.modalGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+  gap: 7px;
+}
+.modalGrid button {
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  border-radius: 10px;
+  padding: 8px 4px;
+  font-family: 'Segoe Print', 'Comic Sans MS', cursive;
+  font-size: 20px;
+  color: #334155;
+  transition: all 0.12s ease;
+}
+.modalGrid button.block-font {
+  font-family: Arial, 'Trebuchet MS', sans-serif;
+  font-weight: 700;
+  font-size: 17px;
+}
+.modalGrid button.selected {
+  background: #3156b8;
+  color: white;
+  border-color: #1e40af;
+  font-weight: 700;
+}
+.modalFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 10px;
+}
+.modalCount {
+  font-size: 12px;
+  font-weight: 700;
+  color: #0f766e;
+}
+.modalNotice {
+  display: none;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 10px;
+  border-radius: 8px;
+}
+.modalNotice.show {
+  display: block;
+}
+@media (max-width: 760px) {
+  html, body {
+    overflow: auto;
+    height: auto;
+    min-height: 100%;
+  }
+  .app {
+    height: auto;
+    min-height: 100%;
+    padding: 7px;
+  }
+  .controls {
+    order: 3;
+    width: 100%;
+  }
+  .count { margin-left: auto; }
+  main {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(360px, 1fr) minmax(330px, 1fr);
+  }
+  .panel { min-height: 330px; }
+  .stage, .practiceWrap { min-height: 200px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">✒</div>
+      <div>
+        <h1>Alphabet Writing Guide <span style="font-weight:500;color:#64748b">— prepared by Dr. George Cabrera</span></h1>
+        <p id="subtitle">BLOCK UPPERCASE · A–Z</p>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="mode-pills" role="group" aria-label="Quick writing style">
+        <button type="button" class="mode-pill active" id="pillBlockUpper">Block A–Z</button>
+        <button type="button" class="mode-pill" id="pillBlockLower">Block a–z</button>
+        <button type="button" class="mode-pill" id="pillBlockPaired">Block Aa–Zz</button>
+        <button type="button" class="mode-pill" id="pillCursiveUpper">Cursive A–Z</button>
+      </div>
+      <select id="category" aria-label="Alphabet category">
+        <option value="block_upper" selected>Block uppercase · A–Z</option>
+        <option value="block_lower">Block lowercase · a–z</option>
+        <option value="block_paired">Paired block · Aa–Zz</option>
+        <option value="upper">Uppercase cursive · A–Z</option>
+        <option value="lower">Lowercase cursive · a–z</option>
+        <option value="paired">Paired cursive · Aa–Zz</option>
+        <option value="custom">My Practice Set (Selected)</option>
+      </select>
+      <select id="letterSelect" aria-label="Choose a letter"></select>
+      <button type="button" class="smallbtn pickbtn" id="openPicker">✎ Select Letters (<span id="pickedBadge">0</span>)</button>
+    </div>
+    <div class="count">Letter: <span id="position">1 / 26</span></div>
+  </header>
+
+  <div class="strip">
+    <div id="letterBar" class="letterbar"></div>
+  </div>
+
+  <main>
+    <section class="panel">
+      <div class="panelhead">
+        <div>
+          <h2 id="demoHeading">Watch the block strokes</h2>
+          <div class="meta" id="letterName">A · Block uppercase</div>
+        </div>
+        <div class="strokeTag" id="strokeLabel">Loading…</div>
+      </div>
+      <div class="stage" id="stage">
+        <svg id="demoSvg" viewBox="0 0 800 500" role="img" aria-label="Animated letter writing"></svg>
+        <div class="stageMessage" id="loading">Loading the stroke-order guide…</div>
+      </div>
+      <div class="status" id="status" aria-live="polite">Preparing stroke data…</div>
+      <div class="btnrow">
+        <button class="btn primary" id="replay">↻ Replay</button>
+        <button class="btn" id="speak">🔊 Hear</button>
+        <button class="btn light" id="prev">← Previous</button>
+        <button class="btn light" id="next">Next →</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panelhead">
+        <div>
+          <h2>Your turn — trace and write</h2>
+          <div class="meta" id="practiceMeta">Follow the block model, then practise from memory</div>
+        </div>
+        <button class="smallbtn" id="traceToggle" aria-pressed="true">Hide tracing guide</button>
+      </div>
+      <div class="practiceWrap">
+        <svg id="practice" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Handwriting practice area"></svg>
+        <div class="practiceHint">Finger · stylus · mouse</div>
+      </div>
+      <div class="btnrow">
+        <button class="btn light" id="clear">Clear</button>
+        <button class="btn light" id="undo">Undo</button>
+        <button class="btn gold" id="done">Finished ✓</button>
+      </div>
+      <div class="feedback" id="feedback">Watch the letter, then practise it in the writing area.</div>
+    </section>
+  </main>
+
+  <footer>Block letter stroke guide with smooth curve geometry and cursive practice support.</footer>
+</div>
+
+<div class="modalBackdrop" id="pickerModal" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+  <div class="modal">
+    <div class="modalHead">
+      <div>
+        <h3 id="pickerTitle">Choose Letters to Practice</h3>
+        <div class="modalSub">Tap letters to add or remove them from your custom practice set.</div>
+      </div>
+      <button type="button" class="btn light" id="closePicker" aria-label="Close">✕</button>
+    </div>
+    <div class="modalActions">
+      <button type="button" class="smallbtn" id="pickVowels">Vowels (A E I O U)</button>
+      <button type="button" class="smallbtn" id="pickLoops">Tall Loops (B D F H K L)</button>
+      <button type="button" class="smallbtn" id="pickAll">Select All</button>
+      <button type="button" class="smallbtn" id="pickNone">Clear All</button>
+    </div>
+    <div class="modalGrid" id="pickerGrid"></div>
+    <div class="modalNotice" id="modalNotice" role="alert">Please select at least 1 letter to practice.</div>
+    <div class="modalFoot">
+      <div class="modalCount" id="modalCount">0 letters selected</div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn light" id="cancelPicker">Cancel</button>
+        <button type="button" class="btn primary" id="applyPicker">Practice Selected Letters ✓</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const DATA_URL = [
+  'https:', '', 'raw.githubusercontent.com', 'motizzle',
+  'how-to-write-letters', 'main', 'data', 'traced.json'
+].join('/');
+const SVG_NS = ['http:', '', 'www.w3.org', '2000', 'svg'].join('/');
+const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+const LINE_TOP = 90;
+const LINE_MID = 195;
+const LINE_BASE = 305;
+const LINE_DESC = 410;
+const CAP_H = LINE_BASE - LINE_TOP;
+const BLOCK_CX = 400;
+
+function byId(id) {
+  return document.getElementById(id);
+}
+
+// Convert normalized block coordinates into SVG path commands with optional horizontal offset
+function buildBlockPath(dTemplate, offsetX = 0) {
+  return dTemplate.replace(/([MLCAZ])\s*([^MLCAZ]*)/gi, function(_, cmd, args) {
+    const upper = cmd.toUpperCase();
+    if (upper === 'Z') return 'Z';
+    const nums = args.trim().split(/[\s,]+/).filter(Boolean).map(Number);
+    if (upper === 'M' || upper === 'L') {
+      const out = [];
+      for (let i = 0; i < nums.length; i += 2) {
+        const x = (BLOCK_CX + offsetX + nums[i] * CAP_H).toFixed(2);
+        const y = (LINE_TOP + nums[i + 1] * CAP_H).toFixed(2);
+        out.push(x + ' ' + y);
+      }
+      return upper + out.join(' ');
+    }
+    if (upper === 'C') {
+      const out = [];
+      for (let i = 0; i < nums.length; i += 6) {
+        const x1 = (BLOCK_CX + offsetX + nums[i] * CAP_H).toFixed(2);
+        const y1 = (LINE_TOP + nums[i + 1] * CAP_H).toFixed(2);
+        const x2 = (BLOCK_CX + offsetX + nums[i + 2] * CAP_H).toFixed(2);
+        const y2 = (LINE_TOP + nums[i + 3] * CAP_H).toFixed(2);
+        const x3 = (BLOCK_CX + offsetX + nums[i + 4] * CAP_H).toFixed(2);
+        const y3 = (LINE_TOP + nums[i + 5] * CAP_H).toFixed(2);
+        out.push(x1 + ' ' + y1 + ', ' + x2 + ' ' + y2 + ', ' + x3 + ' ' + y3);
+      }
+      return 'C' + out.join(' ');
+    }
+    return '';
+  });
+}
+
+// Uppercase block letter stroke definitions (O and Q draw counterclockwise from top center)
+const BLOCK_UPPER_STROKES = {
+  A: {
+    strokes: [
+      { lift: true, d: 'M 0.00 0.00 L -0.34 1.00' },
+      { lift: true, d: 'M 0.00 0.00 L 0.34 1.00' },
+      { lift: false, d: 'M -0.22 0.65 L 0.22 0.65' }
+    ]
+  },
+  B: {
+    strokes: [
+      { lift: true, d: 'M -0.28 0.00 L -0.28 1.00' },
+      {
+        lift: false,
+        d: 'M -0.28 0.00 L 0.04 0.00 C 0.32 0.00 0.32 0.48 0.04 0.48 ' +
+           'L -0.28 0.48 L 0.07 0.48 C 0.37 0.48 0.37 1.00 0.07 1.00 L -0.28 1.00'
+      }
+    ]
+  },
+  C: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M 0.32 0.22 C 0.24 0.06 0.14 0.00 0.00 0.00 ' +
+           'C -0.24 0.00 -0.35 0.22 -0.35 0.50 ' +
+           'C -0.35 0.78 -0.24 1.00 0.00 1.00 ' +
+           'C 0.14 1.00 0.24 0.94 0.32 0.78'
+      }
+    ]
+  },
+  D: {
+    strokes: [
+      { lift: true, d: 'M -0.28 0.00 L -0.28 1.00' },
+      {
+        lift: false,
+        d: 'M -0.28 0.00 L -0.02 0.00 C 0.34 0.00 0.34 1.00 -0.02 1.00 L -0.28 1.00'
+      }
+    ]
+  },
+  E: {
+    strokes: [
+      { lift: true, d: 'M -0.24 0.00 L -0.24 1.00' },
+      { lift: true, d: 'M -0.24 0.00 L 0.26 0.00' },
+      { lift: true, d: 'M -0.24 0.49 L 0.20 0.49' },
+      { lift: false, d: 'M -0.24 1.00 L 0.28 1.00' }
+    ]
+  },
+  F: {
+    strokes: [
+      { lift: true, d: 'M -0.24 0.00 L -0.24 1.00' },
+      { lift: true, d: 'M -0.24 0.00 L 0.26 0.00' },
+      { lift: false, d: 'M -0.24 0.49 L 0.20 0.49' }
+    ]
+  },
+  G: {
+    strokes: [
+      {
+        lift: true,
+        d: 'M 0.32 0.22 C 0.24 0.06 0.14 0.00 0.00 0.00 ' +
+           'C -0.24 0.00 -0.36 0.22 -0.36 0.50 ' +
+           'C -0.36 0.78 -0.24 1.00 0.02 1.00 ' +
+           'C 0.22 1.00 0.34 0.86 0.34 0.54'
+      },
+      { lift: false, d: 'M 0.04 0.54 L 0.34 0.54 L 0.34 1.00' }
+    ]
+  },
+  H: {
+    strokes: [
+      { lift: true, d: 'M -0.28 0.00 L -0.28 1.00' },
+      { lift: true, d: 'M 0.28 0.00 L 0.28 1.00' },
+      { lift: false, d: 'M -0.28 0.49 L 0.28 0.49' }
+    ]
+  },
+  I: {
+    strokes: [
+      { lift: true, d: 'M -0.18 0.00 L 0.18 0.00' },
+      { lift: true, d: 'M 0.00 0.00 L 0.00 1.00' },
+      { lift: false, d: 'M -0.18 1.00 L 0.18 1.00' }
+    ]
+  },
+  J: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M 0.18 0.00 L 0.18 0.72 C 0.18 0.92 0.08 1.00 -0.06 1.00 ' +
+           'C -0.20 1.00 -0.28 0.90 -0.28 0.74'
+      }
+    ]
+  },
+  K: {
+    strokes: [
+      { lift: true, d: 'M -0.26 0.00 L -0.26 1.00' },
+      { lift: true, d: 'M 0.28 0.00 L -0.26 0.54' },
+      { lift: false, d: 'M -0.14 0.42 L 0.30 1.00' }
+    ]
+  },
+  L: {
+    strokes: [
+      { lift: false, d: 'M -0.24 0.00 L -0.24 1.00 L 0.26 1.00' }
+    ]
+  },
+  M: {
+    strokes: [
+      { lift: false, d: 'M -0.36 1.00 L -0.36 0.00 L 0.00 0.86 L 0.36 0.00 L 0.36 1.00' }
+    ]
+  },
+  N: {
+    strokes: [
+      { lift: false, d: 'M -0.28 1.00 L -0.28 0.00 L 0.28 1.00 L 0.28 0.00' }
+    ]
+  },
+  O: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M 0.00 0.00 C -0.25 0.00 -0.36 0.22 -0.36 0.50 ' +
+           'C -0.36 0.78 -0.25 1.00 0.00 1.00 ' +
+           'C 0.25 1.00 0.36 0.78 0.36 0.50 ' +
+           'C 0.36 0.22 0.25 0.00 0.00 0.00 Z'
+      }
+    ]
+  },
+  P: {
+    strokes: [
+      { lift: true, d: 'M -0.26 0.00 L -0.26 1.00' },
+      {
+        lift: false,
+        d: 'M -0.26 0.00 L 0.04 0.00 C 0.32 0.00 0.32 0.52 0.04 0.52 L -0.26 0.52'
+      }
+    ]
+  },
+  Q: {
+    strokes: [
+      {
+        lift: true,
+        d: 'M 0.00 0.00 C -0.25 0.00 -0.36 0.22 -0.36 0.50 ' +
+           'C -0.36 0.78 -0.25 1.00 0.00 1.00 ' +
+           'C 0.25 1.00 0.36 0.78 0.36 0.50 ' +
+           'C 0.36 0.22 0.25 0.00 0.00 0.00 Z'
+      },
+      { lift: false, d: 'M 0.12 0.76 L 0.36 1.04' }
+    ]
+  },
+  R: {
+    strokes: [
+      { lift: true, d: 'M -0.26 0.00 L -0.26 1.00' },
+      {
+        lift: false,
+        d: 'M -0.26 0.00 L 0.04 0.00 C 0.32 0.00 0.32 0.50 0.04 0.50 ' +
+           'L -0.26 0.50 L 0.02 0.50 L 0.30 1.00'
+      }
+    ]
+  },
+  S: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M 0.28 0.18 C 0.22 0.05 0.12 0.00 0.00 0.00 ' +
+           'C -0.18 0.00 -0.28 0.10 -0.28 0.24 ' +
+           'C -0.28 0.40 -0.14 0.46 0.02 0.50 ' +
+           'C 0.20 0.55 0.30 0.62 0.30 0.78 ' +
+           'C 0.30 0.92 0.18 1.00 0.00 1.00 ' +
+           'C -0.15 1.00 -0.26 0.93 -0.31 0.80'
+      }
+    ]
+  },
+  T: {
+    strokes: [
+      { lift: true, d: 'M -0.30 0.00 L 0.30 0.00' },
+      { lift: false, d: 'M 0.00 0.00 L 0.00 1.00' }
+    ]
+  },
+  U: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M -0.28 0.00 L -0.28 0.68 C -0.28 0.90 -0.16 1.00 0.00 1.00 ' +
+           'C 0.16 1.00 0.28 0.90 0.28 0.68 L 0.28 0.00'
+      }
+    ]
+  },
+  V: {
+    strokes: [
+      { lift: false, d: 'M -0.32 0.00 L 0.00 1.00 L 0.32 0.00' }
+    ]
+  },
+  W: {
+    strokes: [
+      { lift: false, d: 'M -0.44 0.00 L -0.22 1.00 L 0.00 0.24 L 0.22 1.00 L 0.44 0.00' }
+    ]
+  },
+  X: {
+    strokes: [
+      { lift: true, d: 'M -0.30 0.00 L 0.30 1.00' },
+      { lift: false, d: 'M 0.30 0.00 L -0.30 1.00' }
+    ]
+  },
+  Y: {
+    strokes: [
+      { lift: true, d: 'M -0.30 0.00 L 0.00 0.48' },
+      { lift: false, d: 'M 0.30 0.00 L 0.00 0.48 L 0.00 1.00' }
+    ]
+  },
+  Z: {
+    strokes: [
+      { lift: false, d: 'M -0.28 0.00 L 0.28 0.00 L -0.28 1.00 L 0.30 1.00' }
+    ]
+  }
+};
+
+// Lowercase block letter stroke definitions (o draws counterclockwise from top center)
+const BLOCK_LOWER_STROKES = {
+  a: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M 0.22 0.63 C 0.18 0.53 0.10 0.4884 0.00 0.4884 ' +
+           'C -0.15 0.4884 -0.24 0.60 -0.24 0.7442 ' +
+           'C -0.24 0.89 -0.15 1.00 0.00 1.00 ' +
+           'C 0.11 1.00 0.19 0.93 0.22 0.83 L 0.22 0.4884 L 0.22 1.00'
+      }
+    ]
+  },
+  b: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M -0.22 0.00 L -0.22 1.00 L -0.22 0.65 ' +
+           'C -0.18 0.54 -0.09 0.4884 0.02 0.4884 ' +
+           'C 0.17 0.4884 0.26 0.60 0.26 0.7442 ' +
+           'C 0.26 0.89 0.17 1.00 0.02 1.00 ' +
+           'C -0.09 1.00 -0.18 0.94 -0.22 0.84'
+      }
+    ]
+  },
+  c: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M 0.22 0.61 C 0.17 0.52 0.10 0.4884 0.01 0.4884 ' +
+           'C -0.14 0.4884 -0.23 0.60 -0.23 0.7442 ' +
+           'C -0.23 0.89 -0.14 1.00 0.01 1.00 ' +
+           'C 0.10 1.00 0.17 0.96 0.22 0.87'
+      }
+    ]
+  },
+  d: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M 0.22 0.65 C 0.18 0.54 0.09 0.4884 -0.02 0.4884 ' +
+           'C -0.17 0.4884 -0.26 0.60 -0.26 0.7442 ' +
+           'C -0.26 0.89 -0.17 1.00 -0.02 1.00 ' +
+           'C 0.09 1.00 0.18 0.94 0.22 0.84 L 0.22 0.00 L 0.22 1.00'
+      }
+    ]
+  },
+  e: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M -0.22 0.73 L 0.23 0.73 C 0.23 0.58 0.14 0.4884 0.00 0.4884 ' +
+           'C -0.14 0.4884 -0.23 0.60 -0.23 0.7442 ' +
+           'C -0.23 0.89 -0.14 1.00 0.01 1.00 ' +
+           'C 0.11 1.00 0.18 0.96 0.22 0.88'
+      }
+    ]
+  },
+  f: {
+    strokes: [
+      {
+        lift: true,
+        d: 'M 0.18 0.12 C 0.15 0.03 0.09 0.00 0.03 0.00 ' +
+           'C -0.05 0.00 -0.09 0.06 -0.09 0.18 L -0.09 1.00'
+      },
+      { lift: false, d: 'M -0.21 0.4884 L 0.12 0.4884' }
+    ]
+  },
+  g: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M 0.22 0.64 C 0.18 0.54 0.09 0.4884 -0.02 0.4884 ' +
+           'C -0.17 0.4884 -0.26 0.60 -0.26 0.7442 ' +
+           'C -0.26 0.89 -0.17 1.00 -0.02 1.00 ' +
+           'C 0.09 1.00 0.18 0.94 0.22 0.84 L 0.22 0.4884 L 0.22 1.24 ' +
+           'C 0.22 1.40 0.12 1.4884 -0.02 1.4884 ' +
+           'C -0.13 1.4884 -0.21 1.43 -0.24 1.33'
+      }
+    ]
+  },
+  h: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M -0.22 0.00 L -0.22 1.00 L -0.22 0.66 ' +
+           'C -0.18 0.54 -0.09 0.4884 0.02 0.4884 ' +
+           'C 0.15 0.4884 0.22 0.57 0.22 0.71 L 0.22 1.00'
+      }
+    ]
+  },
+  i: {
+    strokes: [
+      { lift: true, d: 'M 0.00 0.4884 L 0.00 1.00' },
+      { lift: false, dot: true, cx: 0.00, cy: 0.28 }
+    ]
+  },
+  j: {
+    strokes: [
+      {
+        lift: true,
+        d: 'M 0.06 0.4884 L 0.06 1.26 C 0.06 1.41 -0.02 1.4884 -0.13 1.4884 ' +
+           'C -0.21 1.4884 -0.26 1.44 -0.28 1.36'
+      },
+      { lift: false, dot: true, cx: 0.06, cy: 0.28 }
+    ]
+  },
+  k: {
+    strokes: [
+      { lift: true, d: 'M -0.20 0.00 L -0.20 1.00' },
+      { lift: true, d: 'M 0.18 0.4884 L -0.20 0.77' },
+      { lift: false, d: 'M -0.08 0.68 L 0.20 1.00' }
+    ]
+  },
+  l: {
+    strokes: [
+      { lift: false, d: 'M 0.00 0.00 L 0.00 1.00' }
+    ]
+  },
+  m: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M -0.34 0.4884 L -0.34 1.00 L -0.34 0.65 ' +
+           'C -0.31 0.54 -0.24 0.4884 -0.16 0.4884 ' +
+           'C -0.06 0.4884 0.00 0.56 0.00 0.69 L 0.00 1.00 L 0.00 0.65 ' +
+           'C 0.03 0.54 0.10 0.4884 0.18 0.4884 ' +
+           'C 0.28 0.4884 0.34 0.56 0.34 0.69 L 0.34 1.00'
+      }
+    ]
+  },
+  n: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M -0.21 0.4884 L -0.21 1.00 L -0.21 0.66 ' +
+           'C -0.17 0.54 -0.08 0.4884 0.02 0.4884 ' +
+           'C 0.14 0.4884 0.21 0.57 0.21 0.71 L 0.21 1.00'
+      }
+    ]
+  },
+  o: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M 0.00 0.4884 C -0.15 0.4884 -0.25 0.60 -0.25 0.7442 ' +
+           'C -0.25 0.89 -0.15 1.00 0.00 1.00 ' +
+           'C 0.15 1.00 0.25 0.89 0.25 0.7442 ' +
+           'C 0.25 0.60 0.15 0.4884 0.00 0.4884 Z'
+      }
+    ]
+  },
+  p: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M -0.22 0.4884 L -0.22 1.4884 L -0.22 0.65 ' +
+           'C -0.18 0.54 -0.09 0.4884 0.02 0.4884 ' +
+           'C 0.17 0.4884 0.26 0.60 0.26 0.7442 ' +
+           'C 0.26 0.89 0.17 1.00 0.02 1.00 ' +
+           'C -0.09 1.00 -0.18 0.94 -0.22 0.84'
+      }
+    ]
+  },
+  q: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M 0.22 0.65 C 0.18 0.54 0.09 0.4884 -0.02 0.4884 ' +
+           'C -0.17 0.4884 -0.26 0.60 -0.26 0.7442 ' +
+           'C -0.26 0.89 -0.17 1.00 -0.02 1.00 ' +
+           'C 0.09 1.00 0.18 0.94 0.22 0.84 L 0.22 0.4884 L 0.22 1.4884'
+      }
+    ]
+  },
+  r: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M -0.13 0.4884 L -0.13 1.00 L -0.13 0.67 ' +
+           'C -0.10 0.54 -0.02 0.4884 0.08 0.4884 ' +
+           'C 0.12 0.4884 0.15 0.495 0.17 0.51'
+      }
+    ]
+  },
+  s: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M 0.18 0.59 C 0.14 0.52 0.08 0.4884 0.00 0.4884 ' +
+           'C -0.11 0.4884 -0.18 0.54 -0.18 0.62 ' +
+           'C -0.18 0.70 -0.09 0.73 0.01 0.75 ' +
+           'C 0.12 0.78 0.20 0.81 0.20 0.89 ' +
+           'C 0.20 0.96 0.12 1.00 0.00 1.00 ' +
+           'C -0.10 1.00 -0.17 0.96 -0.20 0.89'
+      }
+    ]
+  },
+  t: {
+    strokes: [
+      { lift: true, d: 'M 0.00 0.18 L 0.00 1.00' },
+      { lift: false, d: 'M -0.17 0.4884 L 0.17 0.4884' }
+    ]
+  },
+  u: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M -0.21 0.4884 L -0.21 0.80 C -0.21 0.93 -0.13 1.00 -0.01 1.00 ' +
+           'C 0.10 1.00 0.18 0.93 0.21 0.82 L 0.21 0.4884 L 0.21 1.00'
+      }
+    ]
+  },
+  v: {
+    strokes: [
+      { lift: false, d: 'M -0.21 0.4884 L 0.00 1.00 L 0.21 0.4884' }
+    ]
+  },
+  w: {
+    strokes: [
+      { lift: false, d: 'M -0.32 0.4884 L -0.16 1.00 L 0.00 0.58 L 0.16 1.00 L 0.32 0.4884' }
+    ]
+  },
+  x: {
+    strokes: [
+      { lift: true, d: 'M -0.20 0.4884 L 0.20 1.00' },
+      { lift: false, d: 'M 0.20 0.4884 L -0.20 1.00' }
+    ]
+  },
+  y: {
+    strokes: [
+      { lift: true, d: 'M -0.20 0.4884 L 0.00 1.00' },
+      { lift: false, d: 'M 0.20 0.4884 L -0.14 1.4884' }
+    ]
+  },
+  z: {
+    strokes: [
+      { lift: false, d: 'M -0.19 0.4884 L 0.19 0.4884 L -0.19 1.00 L 0.20 1.00' }
+    ]
+  }
+};
+
+// Combined uppercase + lowercase block dataset for Paired Block mode (Aa–Zz)
+const BLOCK_PAIRED_STROKES = Object.assign({}, BLOCK_UPPER_STROKES, BLOCK_LOWER_STROKES);
+
+/**
+ * Convert an array of [x, y] canvas coordinates into a smooth SVG cubic Bézier path string.
+ * Uses Catmull-Rom tangent interpolation with automatic cusp detection (cosAngle < 0.2)
+ * so sharp turns and retraced stems stay crisp without looping or overshooting.
+ */
+function pointsToSmoothSVGPath(pts) {
+  if (!pts || pts.length === 0) return '';
+
+  // Filter out consecutive duplicate points
+  const clean = [pts[0]];
+  for (let i = 1; i < pts.length; i++) {
+    const prev = clean[clean.length - 1];
+    const curr = pts[i];
+    if (Math.hypot(curr[0] - prev[0], curr[1] - prev[1]) > 0.25) {
+      clean.push(curr);
+    }
+  }
+
+  if (clean.length === 1) {
+    return 'M ' + clean[0][0].toFixed(2) + ' ' + clean[0][1].toFixed(2);
+  }
+  if (clean.length === 2) {
+    return 'M ' + clean[0][0].toFixed(2) + ' ' + clean[0][1].toFixed(2) +
+           ' L ' + clean[1][0].toFixed(2) + ' ' + clean[1][1].toFixed(2);
+  }
+
+  // Detect sharp corners / directional reversals (cosine < 0.2, i.e., angle > ~78 deg)
+  const n = clean.length;
+  const isCusp = new Array(n).fill(false);
+  isCusp[0] = true;
+  isCusp[n - 1] = true;
+
+  for (let i = 1; i < n - 1; i++) {
+    const p0 = clean[i - 1];
+    const p1 = clean[i];
+    const p2 = clean[i + 1];
+    const v1x = p1[0] - p0[0];
+    const v1y = p1[1] - p0[1];
+    const v2x = p2[0] - p1[0];
+    const v2y = p2[1] - p1[1];
+    const len1 = Math.hypot(v1x, v1y);
+    const len2 = Math.hypot(v2x, v2y);
+    if (len1 > 0 && len2 > 0) {
+      const cosAngle = (v1x * v2x + v1y * v2y) / (len1 * len2);
+      if (cosAngle < 0.2) {
+        isCusp[i] = true;
+      }
+    }
+  }
+
+  // Lightly smooth non-cusp interior points to remove sampling jitter
+  const smoothed = clean.map(function(p, i) {
+    if (isCusp[i]) return [p[0], p[1]];
+    const prev = clean[i - 1];
+    const next = clean[i + 1];
+    return [
+      0.18 * prev[0] + 0.64 * p[0] + 0.18 * next[0],
+      0.18 * prev[1] + 0.64 * p[1] + 0.18 * next[1]
+    ];
+  });
+
+  // Build cubic Bézier segments with zero tangents at cusp vertices
+  const tension = 0.24;
+  let d = 'M ' + smoothed[0][0].toFixed(2) + ' ' + smoothed[0][1].toFixed(2);
+
+  for (let i = 0; i < n - 1; i++) {
+    const p1 = smoothed[i];
+    const p2 = smoothed[i + 1];
+    const p0 = isCusp[i] ? p1 : smoothed[i - 1];
+    const p3 = isCusp[i + 1] ? p2 : smoothed[i + 2];
+
+    let cp1x = isCusp[i] ? p1[0] : p1[0] + (p2[0] - p0[0]) * tension;
+    let cp1y = isCusp[i] ? p1[1] : p1[1] + (p2[1] - p0[1]) * tension;
+    let cp2x = isCusp[i + 1] ? p2[0] : p2[0] - (p3[0] - p1[0]) * tension;
+    let cp2y = isCusp[i + 1] ? p2[1] : p2[1] - (p3[1] - p1[1]) * tension;
+
+    // Clamp handle lengths to prevent overshoot loops on tight segments
+    const segLen = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+    const maxHandle = segLen * 0.45;
+    const h1Len = Math.hypot(cp1x - p1[0], cp1y - p1[1]);
+    if (h1Len > maxHandle && h1Len > 0) {
+      const s = maxHandle / h1Len;
+      cp1x = p1[0] + (cp1x - p1[0]) * s;
+      cp1y = p1[1] + (cp1y - p1[1]) * s;
+    }
+    const h2Len = Math.hypot(cp2x - p2[0], cp2y - p2[1]);
+    if (h2Len > maxHandle && h2Len > 0) {
+      const s = maxHandle / h2Len;
+      cp2x = p2[0] + (cp2x - p2[0]) * s;
+      cp2y = p2[1] + (cp2y - p2[1]) * s;
+    }
+
+    d += ' C ' +
+      cp1x.toFixed(2) + ' ' + cp1y.toFixed(2) + ', ' +
+      cp2x.toFixed(2) + ' ' + cp2y.toFixed(2) + ', ' +
+      p2[0].toFixed(2) + ' ' + p2[1].toFixed(2);
+  }
+
+  return d;
+}
+
+// Map normalized cursive points into SVG canvas space and generate a smooth spline path
+function buildCursivePath(points, layout) {
+  if (!points || points.length === 0) return '';
+  const mapped = points.map(function(p) {
+    return [
+      layout.x + p[0] * layout.scaleX,
+      layout.y + p[1] * layout.scaleY
+    ];
+  });
+  return pointsToSmoothSVGPath(mapped);
+}
+
+// Custom uppercase cursive stroke overrides normalized to full cap height (y: 0.00 -> LINE_TOP, 1.00 -> LINE_BASE)
+const CUSTOM_STROKES = {
+  B: {
+    strokes: [
+      {
+        lift: false,
+        pts: [
+          [0.14, 0.25], [0.26, 0.20], [0.38, 0.11], [0.45, 0.00],
+          [0.39, 0.16], [0.31, 0.40], [0.22, 0.66], [0.12, 0.89], [0.07, 1.00],
+          [0.13, 0.87], [0.22, 0.64], [0.31, 0.40], [0.41, 0.18],
+          [0.54, 0.06], [0.68, 0.00], [0.81, 0.00], [0.89, 0.06],
+          [0.91, 0.18], [0.85, 0.32], [0.73, 0.43], [0.58, 0.50],
+          [0.45, 0.51], [0.40, 0.47], [0.43, 0.41], [0.53, 0.40],
+          [0.65, 0.44], [0.73, 0.54], [0.74, 0.67], [0.68, 0.82],
+          [0.57, 0.94], [0.43, 1.00], [0.29, 0.99], [0.20, 0.92],
+          [0.19, 0.85], [0.26, 0.83], [0.40, 0.86], [0.58, 0.87],
+          [0.77, 0.83], [0.92, 0.76]
+        ]
+      }
+    ]
+  },
+  E: {
+    strokes: [
+      {
+        lift: false,
+        pts: [
+          [0.640, 0.210], [0.648, 0.199], [0.657, 0.184], [0.664, 0.164],
+          [0.668, 0.141], [0.667, 0.116], [0.661, 0.090], [0.649, 0.065],
+          [0.631, 0.042], [0.608, 0.024], [0.580, 0.010], [0.548, 0.002],
+          [0.514, 0.000], [0.478, 0.003], [0.442, 0.012], [0.406, 0.026],
+          [0.371, 0.045], [0.339, 0.070], [0.310, 0.099], [0.286, 0.132],
+          [0.267, 0.169], [0.254, 0.208], [0.248, 0.248], [0.250, 0.287],
+          [0.260, 0.323], [0.278, 0.357], [0.303, 0.386], [0.334, 0.411],
+          [0.370, 0.430], [0.410, 0.445], [0.452, 0.455], [0.494, 0.459],
+          [0.532, 0.457], [0.562, 0.449], [0.580, 0.433], [0.584, 0.415],
+          [0.573, 0.397], [0.548, 0.383], [0.512, 0.375], [0.468, 0.376],
+          [0.420, 0.386], [0.372, 0.403], [0.326, 0.429], [0.284, 0.463],
+          [0.248, 0.504], [0.220, 0.551], [0.200, 0.603], [0.190, 0.658],
+          [0.191, 0.714], [0.203, 0.768], [0.226, 0.818], [0.260, 0.861],
+          [0.304, 0.896], [0.356, 0.920], [0.414, 0.933], [0.474, 0.934],
+          [0.534, 0.923], [0.590, 0.899], [0.640, 0.864], [0.682, 0.821],
+          [0.716, 0.772], [0.742, 0.718]
+        ]
+      }
+    ]
+  },
+  F: {
+    strokes: [
+      {
+        lift: true,
+        pts: [
+          [0.64, 0.20], [0.56, 0.39], [0.47, 0.60], [0.37, 0.80],
+          [0.27, 0.95], [0.17, 1.00], [0.07, 0.94], [0.02, 0.80],
+          [0.03, 0.70], [0.11, 0.72], [0.22, 0.75], [0.33, 0.74]
+        ]
+      },
+      {
+        lift: true,
+        pts: [
+          [0.29, 0.16], [0.30, 0.08], [0.37, 0.00], [0.48, 0.00],
+          [0.60, 0.06], [0.72, 0.12], [0.84, 0.08], [0.95, 0.00]
+        ]
+      },
+      {
+        lift: false,
+        pts: [
+          [0.40, 0.54], [0.52, 0.47], [0.64, 0.40], [0.73, 0.38],
+          [0.69, 0.49], [0.62, 0.61]
+        ]
+      }
+    ]
+  },
+  I: {
+    strokes: [
+      {
+        lift: false,
+        pts: [
+          [0.52, 0.84], [0.52, 0.63], [0.56, 0.41], [0.64, 0.20],
+          [0.75, 0.06], [0.85, 0.00], [0.89, 0.06], [0.86, 0.22],
+          [0.79, 0.45], [0.69, 0.67], [0.57, 0.86], [0.43, 0.97],
+          [0.28, 1.00], [0.16, 0.93], [0.11, 0.81], [0.12, 0.72],
+          [0.20, 0.74], [0.31, 0.76], [0.41, 0.72]
+        ]
+      }
+    ]
+  },
+  K: {
+    strokes: [
+      {
+        lift: true,
+        pts: [
+          [0.25, 0.10], [0.28, 0.04], [0.33, 0.01], [0.38, 0.00],
+          [0.42, 0.03], [0.43, 0.09], [0.41, 0.16], [0.38, 0.26],
+          [0.34, 0.38], [0.30, 0.51], [0.25, 0.65], [0.20, 0.79],
+          [0.15, 0.91], [0.11, 1.00]
+        ]
+      },
+      {
+        lift: false,
+        pts: [
+          [0.92, 0.00], [0.82, 0.06], [0.71, 0.14], [0.59, 0.25],
+          [0.48, 0.35], [0.39, 0.44], [0.33, 0.46], [0.29, 0.43],
+          [0.29, 0.38], [0.34, 0.34], [0.41, 0.36], [0.46, 0.42],
+          [0.47, 0.49], [0.44, 0.59], [0.39, 0.71], [0.36, 0.82],
+          [0.37, 0.92], [0.42, 0.99], [0.51, 1.00], [0.62, 0.96],
+          [0.73, 0.87], [0.82, 0.75]
+        ]
+      }
+    ]
+  },
+  P: {
+    strokes: [
+      {
+        lift: true,
+        pts: [
+          [0.24, 0.20], [0.33, 0.13], [0.42, 0.05], [0.48, 0.00],
+          [0.43, 0.17], [0.37, 0.38], [0.30, 0.60], [0.24, 0.80],
+          [0.19, 1.00]
+        ]
+      },
+      {
+        lift: false,
+        pts: [
+          [0.43, 0.20], [0.48, 0.07], [0.55, 0.00], [0.63, 0.00],
+          [0.70, 0.05], [0.75, 0.14], [0.76, 0.23], [0.72, 0.33],
+          [0.64, 0.41], [0.53, 0.48], [0.41, 0.51], [0.30, 0.50],
+          [0.23, 0.45]
+        ]
+      }
+    ]
+  },
+  R: {
+    strokes: [
+      {
+        lift: true,
+        pts: [
+          [0.230, 0.300], [0.285, 0.242], [0.345, 0.172], [0.395, 0.102],
+          [0.425, 0.048], [0.415, 0.112], [0.385, 0.220], [0.345, 0.348],
+          [0.300, 0.488], [0.252, 0.628], [0.200, 0.768], [0.145, 0.896],
+          [0.095, 0.985]
+        ]
+      },
+      {
+        lift: false,
+        pts: [
+          [0.310, 0.230], [0.365, 0.155], [0.435, 0.080], [0.515, 0.022],
+          [0.595, 0.000], [0.668, 0.018], [0.722, 0.068], [0.746, 0.144],
+          [0.732, 0.230], [0.684, 0.316], [0.610, 0.392], [0.520, 0.446],
+          [0.430, 0.475], [0.355, 0.478], [0.308, 0.453], [0.298, 0.413],
+          [0.324, 0.378], [0.372, 0.370], [0.425, 0.392], [0.464, 0.438],
+          [0.474, 0.500], [0.452, 0.580], [0.412, 0.672], [0.376, 0.768],
+          [0.364, 0.854], [0.384, 0.922], [0.432, 0.959], [0.500, 0.957],
+          [0.575, 0.922], [0.648, 0.860], [0.712, 0.780]
+        ]
+      }
+    ]
+  },
+  Z: {
+    strokes: [
+      {
+        lift: false,
+        pts: [
+          [0.240, 0.140], [0.285, 0.065], [0.365, 0.015], [0.465, 0.000],
+          [0.565, 0.020], [0.640, 0.075], [0.668, 0.155], [0.645, 0.270],
+          [0.585, 0.390], [0.505, 0.505], [0.420, 0.605], [0.340, 0.680],
+          [0.275, 0.720], [0.235, 0.705], [0.232, 0.655], [0.270, 0.600],
+          [0.340, 0.575], [0.425, 0.585], [0.505, 0.635], [0.562, 0.715],
+          [0.582, 0.825], [0.560, 0.960], [0.505, 1.110], [0.425, 1.255],
+          [0.335, 1.385], [0.250, 1.468], [0.195, 1.488], [0.185, 1.445],
+          [0.220, 1.365], [0.295, 1.265], [0.395, 1.160], [0.505, 1.065],
+          [0.620, 0.985], [0.735, 0.915]
+        ]
+      }
+    ]
+  }
+};
+
+let strokeData = null;
+let category = 'block_upper';
+let baseStyle = 'block_upper';
+let selectedIndices = new Set([0, 4, 8, 14, 20]);
+let activeIndices = letters.map(function(_, i) { return i; });
+let pos = 0;
+let animTimers = [];
+let animationToken = 0;
+let ink = [];
+let drawing = false;
+let traceOn = true;
+const canvas = byId('practice');
+
+function activeStyle() {
+  return category === 'custom' ? baseStyle : category;
+}
+function isBlockStyle(style) {
+  const s = style || activeStyle();
+  return s === 'block_upper' || s === 'block_lower' || s === 'block_paired';
+}
+function getStrokeDataset() {
+  const style = activeStyle();
+  if (style === 'block_upper') return BLOCK_UPPER_STROKES;
+  if (style === 'block_lower') return BLOCK_LOWER_STROKES;
+  if (style === 'block_paired') return BLOCK_PAIRED_STROKES;
+  return strokeData;
+}
+function setCategoryMode(newCat) {
+  if (newCat === 'custom' && selectedIndices.size === 0) {
+    openLetterPicker();
+    return;
+  }
+  category = newCat;
+  if (newCat !== 'custom') baseStyle = newCat;
+  pos = 0;
+  byId('category').value = category;
+  updatePills();
+  render();
+}
+function updatePills() {
+  const st = activeStyle();
+  byId('pillBlockUpper').classList.toggle('active', st === 'block_upper');
+  byId('pillBlockLower').classList.toggle('active', st === 'block_lower');
+  byId('pillBlockPaired').classList.toggle('active', st === 'block_paired');
+  byId('pillCursiveUpper').classList.toggle('active', st === 'upper');
+}
+function updateActiveIndices() {
+  if (category === 'custom') {
+    const arr = Array.from(selectedIndices).sort(function(a, b) { return a - b; });
+    activeIndices = arr.length ? arr : [0];
+  } else {
+    baseStyle = category;
+    activeIndices = letters.map(function(_, i) { return i; });
+  }
+  if (pos >= activeIndices.length) pos = 0;
+}
+function currentLetterIndex() {
+  return activeIndices[pos] !== undefined ? activeIndices[pos] : 0;
+}
+function formatLabel(letterIdx) {
+  const ch = letters[letterIdx];
+  const style = activeStyle();
+  if (style === 'upper' || style === 'block_upper') return ch;
+  if (style === 'lower' || style === 'block_lower') return ch.toLowerCase();
+  return ch + ch.toLowerCase();
+}
+function currentKeys() {
+  const ch = letters[currentLetterIndex()];
+  const style = activeStyle();
+  if (style === 'upper' || style === 'block_upper') return [ch];
+  if (style === 'lower' || style === 'block_lower') return [ch.toLowerCase()];
+  return [ch, ch.toLowerCase()];
+}
+function currentText() {
+  return formatLabel(currentLetterIndex());
+}
+function stopAnimation() {
+  animationToken++;
+  animTimers.forEach(clearTimeout);
+  animTimers = [];
+}
+function updateSelectedBadges() {
+  byId('pickedBadge').textContent = selectedIndices.size;
+  const customOpt = byId('category').querySelector('option[value="custom"]');
+  if (customOpt) {
+    customOpt.textContent = 'My Practice Set (' + selectedIndices.size + ' selected)';
+  }
+  byId('openPicker').classList.toggle('active', category === 'custom');
+}
+function drawBar() {
+  updateActiveIndices();
+  updateSelectedBadges();
+  updatePills();
+  const block = isBlockStyle();
+  const bar = byId('letterBar');
+  bar.replaceChildren();
+  activeIndices.forEach(function(letterIdx, i) {
+    const isPicked = selectedIndices.has(letterIdx);
+    const isActive = i === pos;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.pos = String(i);
+    if (block) btn.classList.add('block-font');
+    if (isActive) btn.classList.add('active');
+    if (isPicked) btn.classList.add('picked');
+    btn.title = isPicked ? 'In My Practice Set' : 'Click to view';
+    btn.textContent = formatLabel(letterIdx);
+    if (isPicked) {
+      const dot = document.createElement('span');
+      dot.className = 'dot';
+      btn.appendChild(dot);
+    }
+    btn.addEventListener('click', function() {
+      pos = i;
+      render();
+    });
+    bar.appendChild(btn);
+  });
+  const sel = byId('letterSelect');
+  sel.replaceChildren();
+  activeIndices.forEach(function(letterIdx, i) {
+    const opt = document.createElement('option');
+    opt.value = String(i);
+    opt.textContent = formatLabel(letterIdx);
+    sel.appendChild(opt);
+  });
+  sel.value = String(pos);
+}
+function getNormalizedLayout(keys, boxW, boxH) {
+  const dataset = getStrokeDataset();
+  if (!dataset) return null;
+  const all = [];
+  let cursorX = 0;
+  const letterOffsets = [];
+
+  keys.forEach(function(key, ki) {
+    const letter = dataset[key];
+    const keyPts = [];
+    if (letter && letter.strokes) {
+      letter.strokes.forEach(function(s) {
+        if (!s.pts) return;
+        s.pts.forEach(function(p) {
+          keyPts.push(p);
+        });
+      });
+    }
+    if (!keyPts.length) {
+      letterOffsets.push(cursorX);
+      return;
+    }
+    const kMinX = Math.min.apply(null, keyPts.map(function(p) { return p[0]; }));
+    const kMaxX = Math.max.apply(null, keyPts.map(function(p) { return p[0]; }));
+    const offset = ki === 0 ? 0 : (cursorX - kMinX);
+    letterOffsets.push(offset);
+    keyPts.forEach(function(p) {
+      all.push([p[0] + offset, p[1]]);
+    });
+    cursorX = kMaxX + offset + 0.28;
+  });
+
+  if (!all.length) return null;
+  const minX = Math.min.apply(null, all.map(function(p) { return p[0]; }));
+  const maxX = Math.max.apply(null, all.map(function(p) { return p[0]; }));
+  const width = maxX - minX || 1;
+
+  // Anchor vertical metrics directly to the ruled lines:
+  // y = 0.00 -> LINE_TOP (90), y = 1.00 -> LINE_BASE (305), y = 1.4884 -> LINE_DESC (410)
+  const scaleY = CAP_H;
+  const availW = boxW * 0.86;
+  const scaleX = Math.min(scaleY, availW / width);
+  const drawnW = width * scaleX;
+
+  return {
+    x: (boxW - drawnW) / 2 - minX * scaleX,
+    y: LINE_TOP,
+    scaleX: scaleX,
+    scaleY: scaleY,
+    letterOffsets: letterOffsets
+  };
+}
+function drawRuledPaper(svg) {
+  const band = document.createElementNS(SVG_NS, 'rect');
+  band.setAttribute('x', '32');
+  band.setAttribute('y', String(LINE_MID));
+  band.setAttribute('width', '736');
+  band.setAttribute('height', String(LINE_BASE - LINE_MID));
+  band.setAttribute('fill', '#f8fafc');
+  svg.appendChild(band);
+  const rules = [
+    { y: LINE_TOP,  c: '#94a3b8', w: 2.2, dash: 'none' },
+    { y: LINE_MID,  c: '#cbd5e1', w: 2.4, dash: '3 9' },
+    { y: LINE_BASE, c: '#38bdf8', w: 2.8, dash: 'none' },
+    { y: LINE_DESC, c: '#94a3b8', w: 2.2, dash: 'none' }
+  ];
+  rules.forEach(function(r) {
+    const line = document.createElementNS(SVG_NS, 'line');
+    line.setAttribute('x1', '32');
+    line.setAttribute('x2', '768');
+    line.setAttribute('y1', r.y);
+    line.setAttribute('y2', r.y);
+    line.setAttribute('stroke', r.c);
+    line.setAttribute('stroke-width', r.w);
+    if (r.dash !== 'none') {
+      line.setAttribute('stroke-dasharray', r.dash);
+      line.setAttribute('stroke-linecap', 'round');
+    }
+    svg.appendChild(line);
+  });
+}
+function render() {
+  stopAnimation();
+  drawBar();
+  const total = activeIndices.length;
+  byId('position').textContent = (pos + 1) + ' / ' + total;
+  const style = activeStyle();
+  const block = isBlockStyle(style);
+  const styleLabel =
+    style === 'upper' ? 'Uppercase cursive' :
+    style === 'lower' ? 'Lowercase cursive' :
+    style === 'block_upper' ? 'Block uppercase' :
+    style === 'block_lower' ? 'Block lowercase' :
+    style === 'block_paired' ? 'Paired block' :
+    'Uppercase + lowercase cursive';
+  byId('demoHeading').textContent = block ? 'Watch the block strokes' : 'Watch the cursive strokes';
+  byId('practiceMeta').textContent = block
+    ? 'Follow the block model, then practise from memory'
+    : 'Follow the cursive model, then practise from memory';
+  byId('letterName').textContent = currentText() + ' · ' + styleLabel;
+  if (category === 'custom') {
+    byId('subtitle').textContent =
+      'PRACTICE SET · ' + selectedIndices.size + ' SELECTED (' + style.replace('_', ' ').toUpperCase() + ')';
+  } else if (style === 'upper') {
+    byId('subtitle').textContent = 'UPPERCASE CURSIVE · A–Z';
+  } else if (style === 'lower') {
+    byId('subtitle').textContent = 'LOWERCASE CURSIVE · a–z';
+  } else if (style === 'block_upper') {
+    byId('subtitle').textContent = 'BLOCK UPPERCASE · A–Z';
+  } else if (style === 'block_lower') {
+    byId('subtitle').textContent = 'BLOCK LOWERCASE · a–z';
+  } else if (style === 'block_paired') {
+    byId('subtitle').textContent = 'PAIRED BLOCK · Aa–Zz';
+  } else {
+    byId('subtitle').textContent = 'PAIRED CURSIVE · Aa–Zz';
+  }
+  clearPractice();
+  byId('loading').style.display = 'none';
+  byId('demoSvg').replaceChildren();
+  const dataset = getStrokeDataset();
+  if (!dataset) {
+    byId('loading').style.display = 'grid';
+    byId('loading').textContent = 'Stroke data is not available. Check your internet connection and reload.';
+    return;
+  }
+  const keys = currentKeys();
+  const layout = block ? null : getNormalizedLayout(keys, 800, 500);
+  if (!block && !layout) {
+    byId('status').textContent = 'This letter is not included in the stroke data.';
+    return;
+  }
+  const svg = byId('demoSvg');
+  svg.setAttribute('viewBox', '0 0 800 500');
+  drawRuledPaper(svg);
+  const ghostGroup = document.createElementNS(SVG_NS, 'g');
+  ghostGroup.setAttribute('data-role', 'ghost-guide');
+  const inkGroup = document.createElementNS(SVG_NS, 'g');
+  inkGroup.setAttribute('data-role', 'animated-ink');
+  svg.appendChild(ghostGroup);
+  svg.appendChild(inkGroup);
+  const strokeWidth = block ? '13' : (style === 'paired' ? '12' : '14');
+  const strokeColor = block ? '#111827' : '#244578';
+  const ghostColor = '#b8bec7';
+  const allPaths = [];
+  keys.forEach(function(key, ki) {
+    const item = dataset[key];
+    if (!item) return;
+
+    // Position uppercase on the left (-0.34 * CAP_H) and lowercase on the right (+0.34 * CAP_H) in Paired Block
+    const blockOffsetX = (block && keys.length === 2)
+      ? (ki === 0 ? -0.34 * CAP_H : 0.34 * CAP_H)
+      : 0;
+
+    item.strokes.forEach(function(s, si) {
+      if (block) {
+        const isLastStrokeOfFirstLetter = (keys.length === 2 && ki === 0 && si === item.strokes.length - 1);
+        const shouldLift = s.lift === true || isLastStrokeOfFirstLetter;
+
+        if (s.dot) {
+          const cx = BLOCK_CX + blockOffsetX + s.cx * CAP_H;
+          const cy = LINE_TOP + s.cy * CAP_H;
+          const ghostDot = document.createElementNS(SVG_NS, 'circle');
+          ghostDot.setAttribute('cx', cx.toFixed(2));
+          ghostDot.setAttribute('cy', cy.toFixed(2));
+          ghostDot.setAttribute('r', '8.5');
+          ghostDot.setAttribute('fill', ghostColor);
+          ghostGroup.appendChild(ghostDot);
+          const dot = document.createElementNS(SVG_NS, 'circle');
+          dot.setAttribute('cx', cx.toFixed(2));
+          dot.setAttribute('cy', cy.toFixed(2));
+          dot.setAttribute('r', '8.5');
+          dot.setAttribute('fill', strokeColor);
+          dot.setAttribute('opacity', '0');
+          inkGroup.appendChild(dot);
+          allPaths.push({ dot: dot, key: key, si: si, lift: shouldLift, len: 90, isBlock: true });
+          return;
+        }
+        const pathD = buildBlockPath(s.d, blockOffsetX);
+        const ghostPath = document.createElementNS(SVG_NS, 'path');
+        ghostPath.setAttribute('d', pathD);
+        ghostPath.setAttribute('fill', 'none');
+        ghostPath.setAttribute('stroke', ghostColor);
+        ghostPath.setAttribute('stroke-width', strokeWidth);
+        ghostPath.setAttribute('stroke-linecap', 'round');
+        ghostPath.setAttribute('stroke-linejoin', 'round');
+        ghostGroup.appendChild(ghostPath);
+        const path = document.createElementNS(SVG_NS, 'path');
+        path.setAttribute('d', pathD);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', strokeColor);
+        path.setAttribute('stroke-width', strokeWidth);
+        path.setAttribute('stroke-linecap', 'round');
+        path.setAttribute('stroke-linejoin', 'round');
+        inkGroup.appendChild(path);
+        const len = path.getTotalLength ? path.getTotalLength() : 600;
+        path.style.strokeDasharray = len;
+        path.style.strokeDashoffset = len;
+        path.dataset.length = len;
+        allPaths.push({ path: path, key: key, si: si, lift: shouldLift, len: len, isBlock: true });
+        return;
+      }
+      const xOffset = layout.letterOffsets[ki] || 0;
+      const pts = s.pts.map(function(p) { return [p[0] + xOffset, p[1]]; });
+      if (pts.length === 1 && (key === 'i' || key === 'j')) {
+        const cx = layout.x + pts[0][0] * layout.scaleX;
+        const cy = layout.y + pts[0][1] * layout.scaleY;
+        const ghostDot = document.createElementNS(SVG_NS, 'circle');
+        ghostDot.setAttribute('cx', cx);
+        ghostDot.setAttribute('cy', cy);
+        ghostDot.setAttribute('r', style === 'paired' ? '11' : '12');
+        ghostDot.setAttribute('fill', ghostColor);
+        ghostGroup.appendChild(ghostDot);
+        const dot = document.createElementNS(SVG_NS, 'circle');
+        dot.setAttribute('cx', cx);
+        dot.setAttribute('cy', cy);
+        dot.setAttribute('r', style === 'paired' ? '11' : '12');
+        dot.setAttribute('fill', strokeColor);
+        dot.setAttribute('opacity', '0');
+        inkGroup.appendChild(dot);
+        allPaths.push({ dot: dot, key: key, si: si, lift: s.lift === true, len: 180, isBlock: false });
+        return;
+      }
+      const pathD = buildCursivePath(pts, layout);
+      const ghostPath = document.createElementNS(SVG_NS, 'path');
+      ghostPath.setAttribute('d', pathD);
+      ghostPath.setAttribute('fill', 'none');
+      ghostPath.setAttribute('stroke', ghostColor);
+      ghostPath.setAttribute('stroke-width', strokeWidth);
+      ghostPath.setAttribute('stroke-linecap', 'round');
+      ghostPath.setAttribute('stroke-linejoin', 'round');
+      ghostGroup.appendChild(ghostPath);
+      const path = document.createElementNS(SVG_NS, 'path');
+      path.setAttribute('d', pathD);
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', strokeColor);
+      path.setAttribute('stroke-width', strokeWidth);
+      path.setAttribute('stroke-linecap', 'round');
+      path.setAttribute('stroke-linejoin', 'round');
+      inkGroup.appendChild(path);
+      const len = path.getTotalLength ? path.getTotalLength() : 1000;
+      path.style.strokeDasharray = len;
+      path.style.strokeDashoffset = len;
+      path.dataset.length = len;
+      allPaths.push({ path: path, key: key, si: si, lift: s.lift === true, len: len, isBlock: false });
+    });
+  });
+  byId('strokeLabel').textContent = allPaths.length + ' writing movement' + (allPaths.length === 1 ? '' : 's');
+  byId('status').textContent = 'Watch the pen travel in the correct stroke order and direction.';
+  animatePaths(allPaths);
+  redraw();
+}
+function animatePaths(paths) {
+  const token = ++animationToken;
+  let elapsed = 220;
+  paths.forEach(function(entry, i) {
+    const duration = entry.isBlock
+      ? (entry.dot ? 260 : Math.max(650, Math.min(1800, entry.len * 2.4)))
+      : (entry.dot ? 360 : Math.max(1400, Math.min(3400, entry.len * 2.8)));
+    const delay = elapsed;
+    const timer = setTimeout(function() {
+      if (token !== animationToken) return;
+      if (entry.dot) {
+        entry.dot.style.transition = 'opacity ' + duration + 'ms ease-out';
+        entry.dot.style.opacity = '1';
+      } else {
+        const p = entry.path;
+        p.style.transition = 'stroke-dashoffset ' + duration + 'ms cubic-bezier(0.25, 0.1, 0.25, 1)';
+        p.style.strokeDashoffset = '0';
+      }
+      byId('status').textContent =
+        entry.key + ' · Stroke ' + (i + 1) + ' of ' + paths.length + (entry.lift ? ' · lift pen' : '');
+    }, delay);
+    animTimers.push(timer);
+    elapsed += duration + (entry.lift ? 220 : 60);
+  });
+  const end = setTimeout(function() {
+    if (token === animationToken) {
+      byId('status').textContent = 'Letter complete — try writing it yourself.';
+    }
+  }, elapsed + 100);
+  animTimers.push(end);
+}
+function replay() {
+  render();
+}
+byId('replay').onclick = replay;
+byId('speak').onclick = function() {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(letters[currentLetterIndex()]);
+  u.lang = 'en-US';
+  u.rate = 0.78;
+  window.speechSynthesis.speak(u);
+};
+function move(d) {
+  const len = activeIndices.length;
+  pos = (pos + d + len) % len;
+  render();
+}
+byId('prev').onclick = function() { move(-1); };
+byId('next').onclick = function() { move(1); };
+byId('letterSelect').onchange = function(e) {
+  pos = +e.target.value;
+  render();
+};
+byId('category').onchange = function(e) {
+  setCategoryMode(e.target.value);
+};
+byId('pillBlockUpper').onclick = function() { setCategoryMode('block_upper'); };
+byId('pillBlockLower').onclick = function() { setCategoryMode('block_lower'); };
+byId('pillBlockPaired').onclick = function() { setCategoryMode('block_paired'); };
+byId('pillCursiveUpper').onclick = function() { setCategoryMode('upper'); };
+function resizeCanvas() {
+  redraw();
+}
+function svgElement(name, attrs) {
+  const node = document.createElementNS(SVG_NS, name);
+  if (attrs) {
+    Object.entries(attrs).forEach(function(entry) {
+      node.setAttribute(entry[0], String(entry[1]));
+    });
+  }
+  return node;
+}
+function drawGuides() {
+  canvas.replaceChildren();
+  canvas.setAttribute('viewBox', '0 0 800 500');
+  canvas.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  canvas.appendChild(svgElement('rect', {
+    x: 32, y: LINE_MID, width: 736, height: LINE_BASE - LINE_MID,
+    fill: '#f8fafc'
+  }));
+  const guideLines = [
+    { y: LINE_TOP,  color: '#94a3b8', width: 2.2, dash: null },
+    { y: LINE_MID,  color: '#cbd5e1', width: 2.4, dash: '3 9' },
+    { y: LINE_BASE, color: '#38bdf8', width: 2.8, dash: null },
+    { y: LINE_DESC, color: '#94a3b8', width: 2.2, dash: null }
+  ];
+  guideLines.forEach(function(g) {
+    const line = svgElement('line', {
+      x1: 32, x2: 768, y1: g.y, y2: g.y,
+      stroke: g.color, 'stroke-width': g.width
+    });
+    if (g.dash) {
+      line.setAttribute('stroke-dasharray', g.dash);
+      line.setAttribute('stroke-linecap', 'round');
+    }
+    canvas.appendChild(line);
+  });
+  if (traceOn) {
+    const ghostGroup = byId('demoSvg').querySelector('[data-role="ghost-guide"]');
+    const sourceNodes = ghostGroup
+      ? ghostGroup.querySelectorAll('path, circle')
+      : byId('demoSvg').querySelectorAll('path, circle');
+    sourceNodes.forEach(function(sourceNode) {
+      if (sourceNode.tagName.toLowerCase() === 'circle') {
+        const guideDot = svgElement('circle', {
+          cx: sourceNode.getAttribute('cx'),
+          cy: sourceNode.getAttribute('cy'),
+          r: sourceNode.getAttribute('r') || 8.5,
+          fill: '#cbd5e1'
+        });
+        canvas.appendChild(guideDot);
+        return;
+      }
+      const d = sourceNode.getAttribute('d');
+      if (!d) return;
+      const guidePath = svgElement('path', {
+        d: d,
+        fill: 'none',
+        stroke: '#cbd5e1',
+        'stroke-width': sourceNode.getAttribute('stroke-width') || 13,
+        'stroke-linecap': sourceNode.getAttribute('stroke-linecap') || 'round',
+        'stroke-linejoin': sourceNode.getAttribute('stroke-linejoin') || 'round'
+      });
+      canvas.appendChild(guidePath);
+    });
+  }
+}
+function redraw() {
+  drawGuides();
+  ink.forEach(function(stroke) {
+    if (!stroke.length) return;
+    if (stroke.length === 1) {
+      canvas.appendChild(svgElement('circle', {
+        cx: stroke[0][0].toFixed(2),
+        cy: stroke[0][1].toFixed(2),
+        r: 4.5,
+        fill: '#111827'
+      }));
+      return;
+    }
+    const d = pointsToSmoothSVGPath(stroke);
+    if (!d) return;
+    const path = svgElement('path', {
+      d: d,
+      fill: 'none',
+      stroke: '#111827',
+      'stroke-width': 9,
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round',
+      'vector-effect': 'none'
+    });
+    canvas.appendChild(path);
+  });
+}
+function clearPractice() {
+  ink = [];
+  redraw();
+  byId('feedback').textContent = 'Watch the letter, then practise it in the writing area.';
+}
+function point(e) {
+  const matrix = canvas.getScreenCTM();
+  if (!matrix) return [0, 0];
+  const screenPoint = canvas.createSVGPoint();
+  screenPoint.x = e.clientX;
+  screenPoint.y = e.clientY;
+  const local = screenPoint.matrixTransform(matrix.inverse());
+  return [
+    Math.max(0, Math.min(800, local.x)),
+    Math.max(0, Math.min(500, local.y))
+  ];
+}
+canvas.addEventListener('pointerdown', function(e) {
+  if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+  drawing = true;
+  canvas.setPointerCapture(e.pointerId);
+  ink.push([point(e)]);
+  redraw();
+});
+canvas.addEventListener('pointermove', function(e) {
+  if (!drawing) return;
+  ink[ink.length - 1].push(point(e));
+  redraw();
+});
+canvas.addEventListener('pointerup', function() { drawing = false; });
+canvas.addEventListener('pointercancel', function() { drawing = false; });
+canvas.addEventListener('lostpointercapture', function() { drawing = false; });
+byId('traceToggle').onclick = function() {
+  traceOn = !traceOn;
+  byId('traceToggle').textContent = traceOn ? 'Hide tracing guide' : 'Show tracing guide';
+  byId('traceToggle').setAttribute('aria-pressed', String(traceOn));
+  redraw();
+};
+byId('clear').onclick = clearPractice;
+byId('undo').onclick = function() {
+  ink.pop();
+  redraw();
+};
+byId('done').onclick = function() {
+  byId('feedback').textContent = ink.length
+    ? '✓ Nice work! Keep practising each letter smoothly.'
+    : 'Write the letter in the practice area first.';
+};
+let tempSelection = new Set();
+function renderPickerGrid() {
+  const style = activeStyle();
+  const block = isBlockStyle(style);
+  const grid = byId('pickerGrid');
+  grid.replaceChildren();
+  byId('modalNotice').classList.remove('show');
+  letters.forEach(function(ch, idx) {
+    const label = style === 'upper' || style === 'block_upper'
+      ? ch
+      : (style === 'lower' || style === 'block_lower')
+      ? ch.toLowerCase()
+      : ch + ch.toLowerCase();
+    const isSel = tempSelection.has(idx);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.idx = String(idx);
+    if (block) btn.classList.add('block-font');
+    if (isSel) btn.classList.add('selected');
+    btn.setAttribute('aria-pressed', String(isSel));
+    btn.textContent = label;
+    btn.addEventListener('click', function() {
+      if (tempSelection.has(idx)) tempSelection.delete(idx);
+      else tempSelection.add(idx);
+      renderPickerGrid();
+    });
+    grid.appendChild(btn);
+  });
+  byId('modalCount').textContent =
+    tempSelection.size + ' letter' + (tempSelection.size === 1 ? '' : 's') + ' selected';
+}
+function openLetterPicker() {
+  tempSelection = new Set(selectedIndices);
+  renderPickerGrid();
+  byId('pickerModal').classList.add('open');
+}
+function closeLetterPicker() {
+  byId('pickerModal').classList.remove('open');
+  byId('category').value = category;
+}
+byId('openPicker').onclick = openLetterPicker;
+byId('closePicker').onclick = closeLetterPicker;
+byId('cancelPicker').onclick = closeLetterPicker;
+byId('pickerModal').addEventListener('click', function(e) {
+  if (e.target === byId('pickerModal')) closeLetterPicker();
+});
+byId('pickVowels').onclick = function() {
+  tempSelection = new Set([0, 4, 8, 14, 20]);
+  renderPickerGrid();
+};
+byId('pickLoops').onclick = function() {
+  tempSelection = new Set([1, 3, 5, 7, 10, 11]);
+  renderPickerGrid();
+};
+byId('pickAll').onclick = function() {
+  tempSelection = new Set(letters.map(function(_, i) { return i; }));
+  renderPickerGrid();
+};
+byId('pickNone').onclick = function() {
+  tempSelection.clear();
+  renderPickerGrid();
+};
+byId('applyPicker').onclick = function() {
+  if (tempSelection.size === 0) {
+    byId('modalNotice').classList.add('show');
+    return;
+  }
+  byId('modalNotice').classList.remove('show');
+  selectedIndices = new Set(tempSelection);
+  category = 'custom';
+  byId('category').value = 'custom';
+  pos = 0;
+  byId('pickerModal').classList.remove('open');
+  updatePills();
+  render();
+};
+window.addEventListener('resize', resizeCanvas);
+async function init() {
+  resizeCanvas();
+  byId('loading').style.display = 'none';
+  render();
+  try {
+    const response = await fetch(DATA_URL, { cache: 'force-cache' });
+    if (!response.ok) throw new Error('Could not load stroke data');
+    const json = await response.json();
+    strokeData = Object.assign({}, json, CUSTOM_STROKES);
+    if (!isBlockStyle()) render();
+  } catch (err) {
+    strokeData = Object.assign({}, CUSTOM_STROKES);
+    if (!isBlockStyle()) {
+      byId('loading').style.display = 'grid';
+      byId('loading').textContent =
+        'Unable to load the cursive stroke-order data. You can still use Block A–Z, Block a–z, or Block Aa–Zz, or check your connection and reload.';
+      byId('status').textContent = 'Cursive stroke data could not be loaded.';
+      byId('strokeLabel').textContent = 'Offline / unavailable';
+    }
+  }
+}
+init();
+</script>
+</body>
+</html>
