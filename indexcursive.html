@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cursive Alphabet Writing Guide — prepared by Dr. George Cabrera</title>
+<title>Alphabet Writing Guide (Block &amp; Cursive) — prepared by Dr. George Cabrera</title>
 <style>
 :root {
   --ink: #243b63;
@@ -77,10 +77,32 @@ header {
 }
 .controls {
   display: flex;
-  gap: 7px;
+  gap: 6px;
   align-items: center;
   flex-wrap: wrap;
   justify-content: center;
+}
+.mode-pills {
+  display: flex;
+  gap: 4px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 3px;
+}
+.mode-pill {
+  border: 0;
+  background: transparent;
+  color: #334155;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 8px;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+.mode-pill.active {
+  background: #3156b8;
+  color: white;
 }
 select {
   border: 1px solid #cbd5e1;
@@ -126,6 +148,11 @@ select {
   color: #334155;
   position: relative;
   transition: all 0.12s ease;
+}
+.letterbar button.block-font {
+  font-family: Arial, 'Trebuchet MS', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
 }
 .letterbar button:hover {
   background: #eef2ff;
@@ -306,8 +333,6 @@ footer {
   text-align: center;
   padding: 1px;
 }
-
-/* Practice Set Picker Modal */
 .modalBackdrop {
   position: fixed;
   inset: 0;
@@ -366,6 +391,11 @@ footer {
   color: #334155;
   transition: all 0.12s ease;
 }
+.modalGrid button.block-font {
+  font-family: Arial, 'Trebuchet MS', sans-serif;
+  font-weight: 700;
+  font-size: 17px;
+}
 .modalGrid button.selected {
   background: #3156b8;
   color: white;
@@ -386,7 +416,19 @@ footer {
   font-weight: 700;
   color: #0f766e;
 }
-
+.modalNotice {
+  display: none;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 10px;
+  border-radius: 8px;
+}
+.modalNotice.show {
+  display: block;
+}
 @media (max-width: 760px) {
   html, body {
     overflow: auto;
@@ -418,12 +460,21 @@ footer {
     <div class="brand">
       <div class="logo">✒</div>
       <div>
-        <h1>Cursive Alphabet Writing Guide <span style="font-weight:500;color:#64748b">— prepared by Dr. George Cabrera</span></h1>
-        <p id="subtitle">UPPERCASE CURSIVE · A–Z</p>
+        <h1>Alphabet Writing Guide <span style="font-weight:500;color:#64748b">— prepared by Dr. George Cabrera</span></h1>
+        <p id="subtitle">BLOCK UPPERCASE · A–Z</p>
       </div>
     </div>
     <div class="controls">
+      <div class="mode-pills" role="group" aria-label="Quick writing style">
+        <button type="button" class="mode-pill active" id="pillBlockUpper">Block A–Z</button>
+        <button type="button" class="mode-pill" id="pillBlockLower">Block a–z</button>
+        <button type="button" class="mode-pill" id="pillBlockPaired">Block Aa–Zz</button>
+        <button type="button" class="mode-pill" id="pillCursiveUpper">Cursive A–Z</button>
+      </div>
       <select id="category" aria-label="Alphabet category">
+        <option value="block_upper" selected>Block uppercase · A–Z</option>
+        <option value="block_lower">Block lowercase · a–z</option>
+        <option value="block_paired">Paired block · Aa–Zz</option>
         <option value="upper">Uppercase cursive · A–Z</option>
         <option value="lower">Lowercase cursive · a–z</option>
         <option value="paired">Paired cursive · Aa–Zz</option>
@@ -443,14 +494,14 @@ footer {
     <section class="panel">
       <div class="panelhead">
         <div>
-          <h2>Watch the cursive strokes</h2>
-          <div class="meta" id="letterName">A · Uppercase cursive</div>
+          <h2 id="demoHeading">Watch the block strokes</h2>
+          <div class="meta" id="letterName">A · Block uppercase</div>
         </div>
         <div class="strokeTag" id="strokeLabel">Loading…</div>
       </div>
       <div class="stage" id="stage">
-        <svg id="demoSvg" viewBox="0 0 800 500" role="img" aria-label="Animated cursive letter writing"></svg>
-        <div class="stageMessage" id="loading">Loading the cursive stroke-order guide…</div>
+        <svg id="demoSvg" viewBox="0 0 800 500" role="img" aria-label="Animated letter writing"></svg>
+        <div class="stageMessage" id="loading">Loading the stroke-order guide…</div>
       </div>
       <div class="status" id="status" aria-live="polite">Preparing stroke data…</div>
       <div class="btnrow">
@@ -465,12 +516,12 @@ footer {
       <div class="panelhead">
         <div>
           <h2>Your turn — trace and write</h2>
-          <div class="meta">Follow the cursive model, then practise from memory</div>
+          <div class="meta" id="practiceMeta">Follow the block model, then practise from memory</div>
         </div>
         <button class="smallbtn" id="traceToggle" aria-pressed="true">Hide tracing guide</button>
       </div>
       <div class="practiceWrap">
-        <svg id="practice" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Cursive handwriting practice area"></svg>
+        <svg id="practice" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Handwriting practice area"></svg>
         <div class="practiceHint">Finger · stylus · mouse</div>
       </div>
       <div class="btnrow">
@@ -482,10 +533,9 @@ footer {
     </section>
   </main>
 
-  <footer>Stroke order and direction are based on a hand-traced cursive teaching model. Cursive styles can vary by school and handwriting method.</footer>
+  <footer>Block letter stroke guide with smooth curve geometry and cursive practice support.</footer>
 </div>
 
-<!-- Letter Selection Modal -->
 <div class="modalBackdrop" id="pickerModal" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
   <div class="modal">
     <div class="modalHead">
@@ -502,6 +552,7 @@ footer {
       <button type="button" class="smallbtn" id="pickNone">Clear All</button>
     </div>
     <div class="modalGrid" id="pickerGrid"></div>
+    <div class="modalNotice" id="modalNotice" role="alert">Please select at least 1 letter to practice.</div>
     <div class="modalFoot">
       <div class="modalCount" id="modalCount">0 letters selected</div>
       <div style="display:flex;gap:8px;">
@@ -514,332 +565,795 @@ footer {
 
 <script>
 'use strict';
-const DATA_URL = 'https://raw.githubusercontent.com/motizzle/how-to-write-letters/main/data/traced.json';
+const DATA_URL = [
+  'https:', '', 'raw.githubusercontent.com', 'motizzle',
+  'how-to-write-letters', 'main', 'data', 'traced.json'
+].join('/');
+const SVG_NS = ['http:', '', 'www.w3.org', '2000', 'svg'].join('/');
 const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
+const LINE_TOP = 90;
+const LINE_MID = 195;
+const LINE_BASE = 305;
+const LINE_DESC = 410;
+const CAP_H = LINE_BASE - LINE_TOP;
+const BLOCK_CX = 400;
 
+function byId(id) {
+  return document.getElementById(id);
+}
+
+// Convert normalized block coordinates into SVG path commands with optional horizontal offset
+function buildBlockPath(dTemplate, offsetX = 0) {
+  return dTemplate.replace(/([MLCAZ])\s*([^MLCAZ]*)/gi, function(_, cmd, args) {
+    const upper = cmd.toUpperCase();
+    if (upper === 'Z') return 'Z';
+    const nums = args.trim().split(/[\s,]+/).filter(Boolean).map(Number);
+    if (upper === 'M' || upper === 'L') {
+      const out = [];
+      for (let i = 0; i < nums.length; i += 2) {
+        const x = (BLOCK_CX + offsetX + nums[i] * CAP_H).toFixed(2);
+        const y = (LINE_TOP + nums[i + 1] * CAP_H).toFixed(2);
+        out.push(x + ' ' + y);
+      }
+      return upper + out.join(' ');
+    }
+    if (upper === 'C') {
+      const out = [];
+      for (let i = 0; i < nums.length; i += 6) {
+        const x1 = (BLOCK_CX + offsetX + nums[i] * CAP_H).toFixed(2);
+        const y1 = (LINE_TOP + nums[i + 1] * CAP_H).toFixed(2);
+        const x2 = (BLOCK_CX + offsetX + nums[i + 2] * CAP_H).toFixed(2);
+        const y2 = (LINE_TOP + nums[i + 3] * CAP_H).toFixed(2);
+        const x3 = (BLOCK_CX + offsetX + nums[i + 4] * CAP_H).toFixed(2);
+        const y3 = (LINE_TOP + nums[i + 5] * CAP_H).toFixed(2);
+        out.push(x1 + ' ' + y1 + ', ' + x2 + ' ' + y2 + ', ' + x3 + ' ' + y3);
+      }
+      return 'C' + out.join(' ');
+    }
+    return '';
+  });
+}
+
+// Uppercase block letter stroke definitions (O and Q draw counterclockwise from top center)
+const BLOCK_UPPER_STROKES = {
+  A: {
+    strokes: [
+      { lift: true, d: 'M 0.00 0.00 L -0.34 1.00' },
+      { lift: true, d: 'M 0.00 0.00 L 0.34 1.00' },
+      { lift: false, d: 'M -0.22 0.65 L 0.22 0.65' }
+    ]
+  },
+  B: {
+    strokes: [
+      { lift: true, d: 'M -0.28 0.00 L -0.28 1.00' },
+      {
+        lift: false,
+        d: 'M -0.28 0.00 L 0.04 0.00 C 0.32 0.00 0.32 0.48 0.04 0.48 ' +
+           'L -0.28 0.48 L 0.07 0.48 C 0.37 0.48 0.37 1.00 0.07 1.00 L -0.28 1.00'
+      }
+    ]
+  },
+  C: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M 0.32 0.22 C 0.24 0.06 0.14 0.00 0.00 0.00 ' +
+           'C -0.24 0.00 -0.35 0.22 -0.35 0.50 ' +
+           'C -0.35 0.78 -0.24 1.00 0.00 1.00 ' +
+           'C 0.14 1.00 0.24 0.94 0.32 0.78'
+      }
+    ]
+  },
+  D: {
+    strokes: [
+      { lift: true, d: 'M -0.28 0.00 L -0.28 1.00' },
+      {
+        lift: false,
+        d: 'M -0.28 0.00 L -0.02 0.00 C 0.34 0.00 0.34 1.00 -0.02 1.00 L -0.28 1.00'
+      }
+    ]
+  },
+  E: {
+    strokes: [
+      { lift: true, d: 'M -0.24 0.00 L -0.24 1.00' },
+      { lift: true, d: 'M -0.24 0.00 L 0.26 0.00' },
+      { lift: true, d: 'M -0.24 0.49 L 0.20 0.49' },
+      { lift: false, d: 'M -0.24 1.00 L 0.28 1.00' }
+    ]
+  },
+  F: {
+    strokes: [
+      { lift: true, d: 'M -0.24 0.00 L -0.24 1.00' },
+      { lift: true, d: 'M -0.24 0.00 L 0.26 0.00' },
+      { lift: false, d: 'M -0.24 0.49 L 0.20 0.49' }
+    ]
+  },
+  G: {
+    strokes: [
+      {
+        lift: true,
+        d: 'M 0.32 0.22 C 0.24 0.06 0.14 0.00 0.00 0.00 ' +
+           'C -0.24 0.00 -0.36 0.22 -0.36 0.50 ' +
+           'C -0.36 0.78 -0.24 1.00 0.02 1.00 ' +
+           'C 0.22 1.00 0.34 0.86 0.34 0.54'
+      },
+      { lift: false, d: 'M 0.04 0.54 L 0.34 0.54 L 0.34 1.00' }
+    ]
+  },
+  H: {
+    strokes: [
+      { lift: true, d: 'M -0.28 0.00 L -0.28 1.00' },
+      { lift: true, d: 'M 0.28 0.00 L 0.28 1.00' },
+      { lift: false, d: 'M -0.28 0.49 L 0.28 0.49' }
+    ]
+  },
+  I: {
+    strokes: [
+      { lift: true, d: 'M -0.18 0.00 L 0.18 0.00' },
+      { lift: true, d: 'M 0.00 0.00 L 0.00 1.00' },
+      { lift: false, d: 'M -0.18 1.00 L 0.18 1.00' }
+    ]
+  },
+  J: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M 0.18 0.00 L 0.18 0.72 C 0.18 0.92 0.08 1.00 -0.06 1.00 ' +
+           'C -0.20 1.00 -0.28 0.90 -0.28 0.74'
+      }
+    ]
+  },
+  K: {
+    strokes: [
+      { lift: true, d: 'M -0.26 0.00 L -0.26 1.00' },
+      { lift: true, d: 'M 0.28 0.00 L -0.26 0.54' },
+      { lift: false, d: 'M -0.14 0.42 L 0.30 1.00' }
+    ]
+  },
+  L: {
+    strokes: [
+      { lift: false, d: 'M -0.24 0.00 L -0.24 1.00 L 0.26 1.00' }
+    ]
+  },
+  M: {
+    strokes: [
+      { lift: false, d: 'M -0.36 1.00 L -0.36 0.00 L 0.00 0.86 L 0.36 0.00 L 0.36 1.00' }
+    ]
+  },
+  N: {
+    strokes: [
+      { lift: false, d: 'M -0.28 1.00 L -0.28 0.00 L 0.28 1.00 L 0.28 0.00' }
+    ]
+  },
+  O: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M 0.00 0.00 C -0.25 0.00 -0.36 0.22 -0.36 0.50 ' +
+           'C -0.36 0.78 -0.25 1.00 0.00 1.00 ' +
+           'C 0.25 1.00 0.36 0.78 0.36 0.50 ' +
+           'C 0.36 0.22 0.25 0.00 0.00 0.00 Z'
+      }
+    ]
+  },
+  P: {
+    strokes: [
+      { lift: true, d: 'M -0.26 0.00 L -0.26 1.00' },
+      {
+        lift: false,
+        d: 'M -0.26 0.00 L 0.04 0.00 C 0.32 0.00 0.32 0.52 0.04 0.52 L -0.26 0.52'
+      }
+    ]
+  },
+  Q: {
+    strokes: [
+      {
+        lift: true,
+        d: 'M 0.00 0.00 C -0.25 0.00 -0.36 0.22 -0.36 0.50 ' +
+           'C -0.36 0.78 -0.25 1.00 0.00 1.00 ' +
+           'C 0.25 1.00 0.36 0.78 0.36 0.50 ' +
+           'C 0.36 0.22 0.25 0.00 0.00 0.00 Z'
+      },
+      { lift: false, d: 'M 0.12 0.76 L 0.36 1.04' }
+    ]
+  },
+  R: {
+    strokes: [
+      { lift: true, d: 'M -0.26 0.00 L -0.26 1.00' },
+      {
+        lift: false,
+        d: 'M -0.26 0.00 L 0.04 0.00 C 0.32 0.00 0.32 0.50 0.04 0.50 ' +
+           'L -0.26 0.50 L 0.02 0.50 L 0.30 1.00'
+      }
+    ]
+  },
+  S: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M 0.28 0.18 C 0.22 0.05 0.12 0.00 0.00 0.00 ' +
+           'C -0.18 0.00 -0.28 0.10 -0.28 0.24 ' +
+           'C -0.28 0.40 -0.14 0.46 0.02 0.50 ' +
+           'C 0.20 0.55 0.30 0.62 0.30 0.78 ' +
+           'C 0.30 0.92 0.18 1.00 0.00 1.00 ' +
+           'C -0.15 1.00 -0.26 0.93 -0.31 0.80'
+      }
+    ]
+  },
+  T: {
+    strokes: [
+      { lift: true, d: 'M -0.30 0.00 L 0.30 0.00' },
+      { lift: false, d: 'M 0.00 0.00 L 0.00 1.00' }
+    ]
+  },
+  U: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M -0.28 0.00 L -0.28 0.68 C -0.28 0.90 -0.16 1.00 0.00 1.00 ' +
+           'C 0.16 1.00 0.28 0.90 0.28 0.68 L 0.28 0.00'
+      }
+    ]
+  },
+  V: {
+    strokes: [
+      { lift: false, d: 'M -0.32 0.00 L 0.00 1.00 L 0.32 0.00' }
+    ]
+  },
+  W: {
+    strokes: [
+      { lift: false, d: 'M -0.44 0.00 L -0.22 1.00 L 0.00 0.24 L 0.22 1.00 L 0.44 0.00' }
+    ]
+  },
+  X: {
+    strokes: [
+      { lift: true, d: 'M -0.30 0.00 L 0.30 1.00' },
+      { lift: false, d: 'M 0.30 0.00 L -0.30 1.00' }
+    ]
+  },
+  Y: {
+    strokes: [
+      { lift: true, d: 'M -0.30 0.00 L 0.00 0.48' },
+      { lift: false, d: 'M 0.30 0.00 L 0.00 0.48 L 0.00 1.00' }
+    ]
+  },
+  Z: {
+    strokes: [
+      { lift: false, d: 'M -0.28 0.00 L 0.28 0.00 L -0.28 1.00 L 0.30 1.00' }
+    ]
+  }
+};
+
+// Lowercase block letter stroke definitions (o draws counterclockwise from top center)
+const BLOCK_LOWER_STROKES = {
+  a: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M 0.22 0.63 C 0.18 0.53 0.10 0.4884 0.00 0.4884 ' +
+           'C -0.15 0.4884 -0.24 0.60 -0.24 0.7442 ' +
+           'C -0.24 0.89 -0.15 1.00 0.00 1.00 ' +
+           'C 0.11 1.00 0.19 0.93 0.22 0.83 L 0.22 0.4884 L 0.22 1.00'
+      }
+    ]
+  },
+  b: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M -0.22 0.00 L -0.22 1.00 L -0.22 0.65 ' +
+           'C -0.18 0.54 -0.09 0.4884 0.02 0.4884 ' +
+           'C 0.17 0.4884 0.26 0.60 0.26 0.7442 ' +
+           'C 0.26 0.89 0.17 1.00 0.02 1.00 ' +
+           'C -0.09 1.00 -0.18 0.94 -0.22 0.84'
+      }
+    ]
+  },
+  c: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M 0.22 0.61 C 0.17 0.52 0.10 0.4884 0.01 0.4884 ' +
+           'C -0.14 0.4884 -0.23 0.60 -0.23 0.7442 ' +
+           'C -0.23 0.89 -0.14 1.00 0.01 1.00 ' +
+           'C 0.10 1.00 0.17 0.96 0.22 0.87'
+      }
+    ]
+  },
+  d: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M 0.22 0.65 C 0.18 0.54 0.09 0.4884 -0.02 0.4884 ' +
+           'C -0.17 0.4884 -0.26 0.60 -0.26 0.7442 ' +
+           'C -0.26 0.89 -0.17 1.00 -0.02 1.00 ' +
+           'C 0.09 1.00 0.18 0.94 0.22 0.84 L 0.22 0.00 L 0.22 1.00'
+      }
+    ]
+  },
+  e: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M -0.22 0.73 L 0.23 0.73 C 0.23 0.58 0.14 0.4884 0.00 0.4884 ' +
+           'C -0.14 0.4884 -0.23 0.60 -0.23 0.7442 ' +
+           'C -0.23 0.89 -0.14 1.00 0.01 1.00 ' +
+           'C 0.11 1.00 0.18 0.96 0.22 0.88'
+      }
+    ]
+  },
+  f: {
+    strokes: [
+      {
+        lift: true,
+        d: 'M 0.18 0.12 C 0.15 0.03 0.09 0.00 0.03 0.00 ' +
+           'C -0.05 0.00 -0.09 0.06 -0.09 0.18 L -0.09 1.00'
+      },
+      { lift: false, d: 'M -0.21 0.4884 L 0.12 0.4884' }
+    ]
+  },
+  g: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M 0.22 0.64 C 0.18 0.54 0.09 0.4884 -0.02 0.4884 ' +
+           'C -0.17 0.4884 -0.26 0.60 -0.26 0.7442 ' +
+           'C -0.26 0.89 -0.17 1.00 -0.02 1.00 ' +
+           'C 0.09 1.00 0.18 0.94 0.22 0.84 L 0.22 0.4884 L 0.22 1.24 ' +
+           'C 0.22 1.40 0.12 1.4884 -0.02 1.4884 ' +
+           'C -0.13 1.4884 -0.21 1.43 -0.24 1.33'
+      }
+    ]
+  },
+  h: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M -0.22 0.00 L -0.22 1.00 L -0.22 0.66 ' +
+           'C -0.18 0.54 -0.09 0.4884 0.02 0.4884 ' +
+           'C 0.15 0.4884 0.22 0.57 0.22 0.71 L 0.22 1.00'
+      }
+    ]
+  },
+  i: {
+    strokes: [
+      { lift: true, d: 'M 0.00 0.4884 L 0.00 1.00' },
+      { lift: false, dot: true, cx: 0.00, cy: 0.28 }
+    ]
+  },
+  j: {
+    strokes: [
+      {
+        lift: true,
+        d: 'M 0.06 0.4884 L 0.06 1.26 C 0.06 1.41 -0.02 1.4884 -0.13 1.4884 ' +
+           'C -0.21 1.4884 -0.26 1.44 -0.28 1.36'
+      },
+      { lift: false, dot: true, cx: 0.06, cy: 0.28 }
+    ]
+  },
+  k: {
+    strokes: [
+      { lift: true, d: 'M -0.20 0.00 L -0.20 1.00' },
+      { lift: true, d: 'M 0.18 0.4884 L -0.20 0.77' },
+      { lift: false, d: 'M -0.08 0.68 L 0.20 1.00' }
+    ]
+  },
+  l: {
+    strokes: [
+      { lift: false, d: 'M 0.00 0.00 L 0.00 1.00' }
+    ]
+  },
+  m: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M -0.34 0.4884 L -0.34 1.00 L -0.34 0.65 ' +
+           'C -0.31 0.54 -0.24 0.4884 -0.16 0.4884 ' +
+           'C -0.06 0.4884 0.00 0.56 0.00 0.69 L 0.00 1.00 L 0.00 0.65 ' +
+           'C 0.03 0.54 0.10 0.4884 0.18 0.4884 ' +
+           'C 0.28 0.4884 0.34 0.56 0.34 0.69 L 0.34 1.00'
+      }
+    ]
+  },
+  n: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M -0.21 0.4884 L -0.21 1.00 L -0.21 0.66 ' +
+           'C -0.17 0.54 -0.08 0.4884 0.02 0.4884 ' +
+           'C 0.14 0.4884 0.21 0.57 0.21 0.71 L 0.21 1.00'
+      }
+    ]
+  },
+  o: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M 0.00 0.4884 C -0.15 0.4884 -0.25 0.60 -0.25 0.7442 ' +
+           'C -0.25 0.89 -0.15 1.00 0.00 1.00 ' +
+           'C 0.15 1.00 0.25 0.89 0.25 0.7442 ' +
+           'C 0.25 0.60 0.15 0.4884 0.00 0.4884 Z'
+      }
+    ]
+  },
+  p: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M -0.22 0.4884 L -0.22 1.4884 L -0.22 0.65 ' +
+           'C -0.18 0.54 -0.09 0.4884 0.02 0.4884 ' +
+           'C 0.17 0.4884 0.26 0.60 0.26 0.7442 ' +
+           'C 0.26 0.89 0.17 1.00 0.02 1.00 ' +
+           'C -0.09 1.00 -0.18 0.94 -0.22 0.84'
+      }
+    ]
+  },
+  q: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M 0.22 0.65 C 0.18 0.54 0.09 0.4884 -0.02 0.4884 ' +
+           'C -0.17 0.4884 -0.26 0.60 -0.26 0.7442 ' +
+           'C -0.26 0.89 -0.17 1.00 -0.02 1.00 ' +
+           'C 0.09 1.00 0.18 0.94 0.22 0.84 L 0.22 0.4884 L 0.22 1.4884'
+      }
+    ]
+  },
+  r: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M -0.13 0.4884 L -0.13 1.00 L -0.13 0.67 ' +
+           'C -0.10 0.54 -0.02 0.4884 0.08 0.4884 ' +
+           'C 0.12 0.4884 0.15 0.495 0.17 0.51'
+      }
+    ]
+  },
+  s: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M 0.18 0.59 C 0.14 0.52 0.08 0.4884 0.00 0.4884 ' +
+           'C -0.11 0.4884 -0.18 0.54 -0.18 0.62 ' +
+           'C -0.18 0.70 -0.09 0.73 0.01 0.75 ' +
+           'C 0.12 0.78 0.20 0.81 0.20 0.89 ' +
+           'C 0.20 0.96 0.12 1.00 0.00 1.00 ' +
+           'C -0.10 1.00 -0.17 0.96 -0.20 0.89'
+      }
+    ]
+  },
+  t: {
+    strokes: [
+      { lift: true, d: 'M 0.00 0.18 L 0.00 1.00' },
+      { lift: false, d: 'M -0.17 0.4884 L 0.17 0.4884' }
+    ]
+  },
+  u: {
+    strokes: [
+      {
+        lift: false,
+        d: 'M -0.21 0.4884 L -0.21 0.80 C -0.21 0.93 -0.13 1.00 -0.01 1.00 ' +
+           'C 0.10 1.00 0.18 0.93 0.21 0.82 L 0.21 0.4884 L 0.21 1.00'
+      }
+    ]
+  },
+  v: {
+    strokes: [
+      { lift: false, d: 'M -0.21 0.4884 L 0.00 1.00 L 0.21 0.4884' }
+    ]
+  },
+  w: {
+    strokes: [
+      { lift: false, d: 'M -0.32 0.4884 L -0.16 1.00 L 0.00 0.58 L 0.16 1.00 L 0.32 0.4884' }
+    ]
+  },
+  x: {
+    strokes: [
+      { lift: true, d: 'M -0.20 0.4884 L 0.20 1.00' },
+      { lift: false, d: 'M 0.20 0.4884 L -0.20 1.00' }
+    ]
+  },
+  y: {
+    strokes: [
+      { lift: true, d: 'M -0.20 0.4884 L 0.00 1.00' },
+      { lift: false, d: 'M 0.20 0.4884 L -0.14 1.4884' }
+    ]
+  },
+  z: {
+    strokes: [
+      { lift: false, d: 'M -0.19 0.4884 L 0.19 0.4884 L -0.19 1.00 L 0.20 1.00' }
+    ]
+  }
+};
+
+// Combined uppercase + lowercase block dataset for Paired Block mode (Aa–Zz)
+const BLOCK_PAIRED_STROKES = Object.assign({}, BLOCK_UPPER_STROKES, BLOCK_LOWER_STROKES);
+
+/**
+ * Convert an array of [x, y] canvas coordinates into a smooth SVG cubic Bézier path string.
+ * Uses Catmull-Rom tangent interpolation with automatic cusp detection (cosAngle < 0.2)
+ * so sharp turns and retraced stems stay crisp without looping or overshooting.
+ */
+function pointsToSmoothSVGPath(pts) {
+  if (!pts || pts.length === 0) return '';
+
+  // Filter out consecutive duplicate points
+  const clean = [pts[0]];
+  for (let i = 1; i < pts.length; i++) {
+    const prev = clean[clean.length - 1];
+    const curr = pts[i];
+    if (Math.hypot(curr[0] - prev[0], curr[1] - prev[1]) > 0.25) {
+      clean.push(curr);
+    }
+  }
+
+  if (clean.length === 1) {
+    return 'M ' + clean[0][0].toFixed(2) + ' ' + clean[0][1].toFixed(2);
+  }
+  if (clean.length === 2) {
+    return 'M ' + clean[0][0].toFixed(2) + ' ' + clean[0][1].toFixed(2) +
+           ' L ' + clean[1][0].toFixed(2) + ' ' + clean[1][1].toFixed(2);
+  }
+
+  // Detect sharp corners / directional reversals (cosine < 0.2, i.e., angle > ~78 deg)
+  const n = clean.length;
+  const isCusp = new Array(n).fill(false);
+  isCusp[0] = true;
+  isCusp[n - 1] = true;
+
+  for (let i = 1; i < n - 1; i++) {
+    const p0 = clean[i - 1];
+    const p1 = clean[i];
+    const p2 = clean[i + 1];
+    const v1x = p1[0] - p0[0];
+    const v1y = p1[1] - p0[1];
+    const v2x = p2[0] - p1[0];
+    const v2y = p2[1] - p1[1];
+    const len1 = Math.hypot(v1x, v1y);
+    const len2 = Math.hypot(v2x, v2y);
+    if (len1 > 0 && len2 > 0) {
+      const cosAngle = (v1x * v2x + v1y * v2y) / (len1 * len2);
+      if (cosAngle < 0.2) {
+        isCusp[i] = true;
+      }
+    }
+  }
+
+  // Lightly smooth non-cusp interior points to remove sampling jitter
+  const smoothed = clean.map(function(p, i) {
+    if (isCusp[i]) return [p[0], p[1]];
+    const prev = clean[i - 1];
+    const next = clean[i + 1];
+    return [
+      0.18 * prev[0] + 0.64 * p[0] + 0.18 * next[0],
+      0.18 * prev[1] + 0.64 * p[1] + 0.18 * next[1]
+    ];
+  });
+
+  // Build cubic Bézier segments with zero tangents at cusp vertices
+  const tension = 0.24;
+  let d = 'M ' + smoothed[0][0].toFixed(2) + ' ' + smoothed[0][1].toFixed(2);
+
+  for (let i = 0; i < n - 1; i++) {
+    const p1 = smoothed[i];
+    const p2 = smoothed[i + 1];
+    const p0 = isCusp[i] ? p1 : smoothed[i - 1];
+    const p3 = isCusp[i + 1] ? p2 : smoothed[i + 2];
+
+    let cp1x = isCusp[i] ? p1[0] : p1[0] + (p2[0] - p0[0]) * tension;
+    let cp1y = isCusp[i] ? p1[1] : p1[1] + (p2[1] - p0[1]) * tension;
+    let cp2x = isCusp[i + 1] ? p2[0] : p2[0] - (p3[0] - p1[0]) * tension;
+    let cp2y = isCusp[i + 1] ? p2[1] : p2[1] - (p3[1] - p1[1]) * tension;
+
+    // Clamp handle lengths to prevent overshoot loops on tight segments
+    const segLen = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+    const maxHandle = segLen * 0.45;
+    const h1Len = Math.hypot(cp1x - p1[0], cp1y - p1[1]);
+    if (h1Len > maxHandle && h1Len > 0) {
+      const s = maxHandle / h1Len;
+      cp1x = p1[0] + (cp1x - p1[0]) * s;
+      cp1y = p1[1] + (cp1y - p1[1]) * s;
+    }
+    const h2Len = Math.hypot(cp2x - p2[0], cp2y - p2[1]);
+    if (h2Len > maxHandle && h2Len > 0) {
+      const s = maxHandle / h2Len;
+      cp2x = p2[0] + (cp2x - p2[0]) * s;
+      cp2y = p2[1] + (cp2y - p2[1]) * s;
+    }
+
+    d += ' C ' +
+      cp1x.toFixed(2) + ' ' + cp1y.toFixed(2) + ', ' +
+      cp2x.toFixed(2) + ' ' + cp2y.toFixed(2) + ', ' +
+      p2[0].toFixed(2) + ' ' + p2[1].toFixed(2);
+  }
+
+  return d;
+}
+
+// Map normalized cursive points into SVG canvas space and generate a smooth spline path
+function buildCursivePath(points, layout) {
+  if (!points || points.length === 0) return '';
+  const mapped = points.map(function(p) {
+    return [
+      layout.x + p[0] * layout.scaleX,
+      layout.y + p[1] * layout.scaleY
+    ];
+  });
+  return pointsToSmoothSVGPath(mapped);
+}
+
+// Custom uppercase cursive stroke overrides normalized to full cap height (y: 0.00 -> LINE_TOP, 1.00 -> LINE_BASE)
 const CUSTOM_STROKES = {
-  // Image 1: Capital B (Single continuous movement: up-right entry -> down slant to baseline -> retrace up -> upper bowl -> midline loop -> lower bowl -> baseline boat tail)
   B: {
     strokes: [
       {
         lift: false,
         pts: [
-          [0.14, 0.28], [0.26, 0.24], [0.38, 0.16], [0.45, 0.08],
-          [0.39, 0.22], [0.31, 0.44], [0.22, 0.68], [0.12, 0.90], [0.07, 1.00],
-          [0.13, 0.88], [0.22, 0.66], [0.31, 0.44], [0.41, 0.24],
-          [0.54, 0.12], [0.68, 0.05], [0.81, 0.04], [0.89, 0.10],
-          [0.91, 0.21], [0.85, 0.34], [0.73, 0.44], [0.58, 0.51],
-          [0.45, 0.52], [0.40, 0.48], [0.43, 0.42], [0.53, 0.41],
-          [0.65, 0.45], [0.73, 0.54], [0.74, 0.67], [0.68, 0.81],
-          [0.57, 0.93], [0.43, 0.99], [0.29, 0.98], [0.20, 0.91],
-          [0.19, 0.84], [0.26, 0.82], [0.40, 0.85], [0.58, 0.86],
-          [0.77, 0.82], [0.92, 0.75]
+          [0.14, 0.25], [0.26, 0.20], [0.38, 0.11], [0.45, 0.00],
+          [0.39, 0.16], [0.31, 0.40], [0.22, 0.66], [0.12, 0.89], [0.07, 1.00],
+          [0.13, 0.87], [0.22, 0.64], [0.31, 0.40], [0.41, 0.18],
+          [0.54, 0.06], [0.68, 0.00], [0.81, 0.00], [0.89, 0.06],
+          [0.91, 0.18], [0.85, 0.32], [0.73, 0.43], [0.58, 0.50],
+          [0.45, 0.51], [0.40, 0.47], [0.43, 0.41], [0.53, 0.40],
+          [0.65, 0.44], [0.73, 0.54], [0.74, 0.67], [0.68, 0.82],
+          [0.57, 0.94], [0.43, 1.00], [0.29, 0.99], [0.20, 0.92],
+          [0.19, 0.85], [0.26, 0.83], [0.40, 0.86], [0.58, 0.87],
+          [0.77, 0.83], [0.92, 0.76]
         ]
       }
     ]
   },
-
-  // Uppercase E: starts at the upper-right hook, curves up and left into the
-  // top bowl, swings inward to make a compact horizontal loop across the middle,
-  // curves down into a broad lower bowl, and stops at the short c-like tail.
   E: {
     strokes: [
       {
         lift: false,
         pts: [
-          // 1. Start at the upper-right hook (slight downward curve before turning up-left)
-          [0.6400, 0.2680],
-          [0.6480, 0.2580],
-          [0.6570, 0.2440],
-          [0.6640, 0.2260],
-          [0.6680, 0.2050],
-          [0.6670, 0.1820],
-          [0.6610, 0.1580],
-          [0.6490, 0.1350],
-          // 2. Arc upward to top cap line, then sweep smoothly left and down
-          [0.6310, 0.1140],
-          [0.6080, 0.0970],
-          [0.5800, 0.0840],
-          [0.5480, 0.0760],
-          [0.5140, 0.0740],
-          [0.4780, 0.0770],
-          [0.4420, 0.0850],
-          [0.4060, 0.0980],
-          [0.3710, 0.1160],
-          [0.3390, 0.1390],
-          [0.3100, 0.1660],
-          [0.2860, 0.1970],
-          [0.2670, 0.2310],
-          [0.2540, 0.2670],
-          [0.2480, 0.3040],
-          [0.2500, 0.3400],
-          [0.2600, 0.3740],
-          // 3. Swing inward toward the center around middle height
-          [0.2780, 0.4050],
-          [0.3030, 0.4320],
-          [0.3340, 0.4550],
-          [0.3700, 0.4730],
-          [0.4100, 0.4870],
-          // 4. Form the compact horizontal middle loop to the right and cross back over
-          [0.4520, 0.4960],
-          [0.4940, 0.5000],
-          [0.5320, 0.4980],
-          [0.5620, 0.4900],
-          [0.5800, 0.4760],
-          [0.5840, 0.4590],
-          [0.5730, 0.4420],
-          [0.5480, 0.4290],
-          [0.5120, 0.4220],
-          [0.4680, 0.4230],
-          [0.4200, 0.4320],
-          [0.3720, 0.4480],
-          // 5. Exit the middle loop, sweep down and left into a broad lower bowl
-          [0.3260, 0.4720],
-          [0.2840, 0.5030],
-          [0.2480, 0.5410],
-          [0.2200, 0.5850],
-          [0.2000, 0.6330],
-          [0.1900, 0.6840],
-          [0.1910, 0.7360],
-          [0.2030, 0.7860],
-          [0.2260, 0.8320],
-          [0.2600, 0.8720],
-          [0.3040, 0.9040],
-          [0.3560, 0.9270],
-          [0.4140, 0.9390],
-          [0.4740, 0.9400],
-          [0.5340, 0.9290],
-          [0.5900, 0.9070],
-          [0.6400, 0.8750],
-          // 6. Curve smoothly right/up like lowercase 'c' and stop at the arrow point
-          [0.6820, 0.8350],
-          [0.7160, 0.7890],
-          [0.7420, 0.7390]
+          [0.640, 0.210], [0.648, 0.199], [0.657, 0.184], [0.664, 0.164],
+          [0.668, 0.141], [0.667, 0.116], [0.661, 0.090], [0.649, 0.065],
+          [0.631, 0.042], [0.608, 0.024], [0.580, 0.010], [0.548, 0.002],
+          [0.514, 0.000], [0.478, 0.003], [0.442, 0.012], [0.406, 0.026],
+          [0.371, 0.045], [0.339, 0.070], [0.310, 0.099], [0.286, 0.132],
+          [0.267, 0.169], [0.254, 0.208], [0.248, 0.248], [0.250, 0.287],
+          [0.260, 0.323], [0.278, 0.357], [0.303, 0.386], [0.334, 0.411],
+          [0.370, 0.430], [0.410, 0.445], [0.452, 0.455], [0.494, 0.459],
+          [0.532, 0.457], [0.562, 0.449], [0.580, 0.433], [0.584, 0.415],
+          [0.573, 0.397], [0.548, 0.383], [0.512, 0.375], [0.468, 0.376],
+          [0.420, 0.386], [0.372, 0.403], [0.326, 0.429], [0.284, 0.463],
+          [0.248, 0.504], [0.220, 0.551], [0.200, 0.603], [0.190, 0.658],
+          [0.191, 0.714], [0.203, 0.768], [0.226, 0.818], [0.260, 0.861],
+          [0.304, 0.896], [0.356, 0.920], [0.414, 0.933], [0.474, 0.934],
+          [0.534, 0.923], [0.590, 0.899], [0.640, 0.864], [0.682, 0.821],
+          [0.716, 0.772], [0.742, 0.718]
         ]
       }
     ]
   },
-
-  // Image 3: Capital F (3 strokes: 1 = vertical stem + bottom boat hook; 2 = top wavy cap & down-left hook; 3 = midline crossbar with downward tick)
   F: {
     strokes: [
       {
         lift: true,
         pts: [
-          [0.64, 0.24], [0.56, 0.42], [0.47, 0.62], [0.37, 0.81],
-          [0.27, 0.95], [0.17, 1.00], [0.07, 0.94], [0.02, 0.81],
-          [0.03, 0.72], [0.11, 0.74], [0.22, 0.76], [0.33, 0.75]
+          [0.64, 0.20], [0.56, 0.39], [0.47, 0.60], [0.37, 0.80],
+          [0.27, 0.95], [0.17, 1.00], [0.07, 0.94], [0.02, 0.80],
+          [0.03, 0.70], [0.11, 0.72], [0.22, 0.75], [0.33, 0.74]
         ]
       },
       {
         lift: true,
-        // Second stroke travels from left to right.
         pts: [
-          [0.29, 0.20], [0.30, 0.13], [0.37, 0.05], [0.48, 0.05],
-          [0.60, 0.11], [0.72, 0.16], [0.84, 0.13], [0.95, 0.05]
+          [0.29, 0.16], [0.30, 0.08], [0.37, 0.00], [0.48, 0.00],
+          [0.60, 0.06], [0.72, 0.12], [0.84, 0.08], [0.95, 0.00]
         ]
       },
       {
         lift: false,
         pts: [
-          [0.40, 0.56], [0.52, 0.49], [0.64, 0.43], [0.73, 0.41],
-          [0.69, 0.51], [0.62, 0.63]
+          [0.40, 0.54], [0.52, 0.47], [0.64, 0.40], [0.73, 0.38],
+          [0.69, 0.49], [0.62, 0.61]
         ]
       }
     ]
   },
-
-  // Image 4: Capital I (Single continuous movement: up-right from lower-middle -> top right ascender turn -> down-left spine to baseline -> bottom boat loop -> finish)
   I: {
     strokes: [
       {
         lift: false,
         pts: [
-          [0.52, 0.84], [0.52, 0.64], [0.56, 0.42], [0.64, 0.22],
-          [0.75, 0.08], [0.85, 0.02], [0.89, 0.08], [0.86, 0.24],
-          [0.79, 0.46], [0.69, 0.68], [0.57, 0.86], [0.43, 0.97],
-          [0.28, 1.00], [0.16, 0.93], [0.11, 0.81], [0.12, 0.73],
-          [0.20, 0.75], [0.31, 0.76], [0.41, 0.73]
+          [0.52, 0.84], [0.52, 0.63], [0.56, 0.41], [0.64, 0.20],
+          [0.75, 0.06], [0.85, 0.00], [0.89, 0.06], [0.86, 0.22],
+          [0.79, 0.45], [0.69, 0.67], [0.57, 0.86], [0.43, 0.97],
+          [0.28, 1.00], [0.16, 0.93], [0.11, 0.81], [0.12, 0.72],
+          [0.20, 0.74], [0.31, 0.76], [0.41, 0.72]
         ]
       }
     ]
   },
-
-  // Image 5: Capital K (2 strokes: 1 = upper-left cane hook -> top line -> down-left stem; 2 = top-right down-left to midline -> loop left/up -> cross right -> down to baseline -> rising right exit tail)
   K: {
     strokes: [
       {
         lift: true,
         pts: [
-          [0.25, 0.16], [0.28, 0.11], [0.33, 0.08], [0.38, 0.07],
-          [0.42, 0.10], [0.43, 0.15], [0.41, 0.22], [0.38, 0.31],
-          [0.34, 0.42], [0.30, 0.54], [0.25, 0.67], [0.20, 0.80],
-          [0.15, 0.92], [0.11, 1.00]
+          [0.25, 0.10], [0.28, 0.04], [0.33, 0.01], [0.38, 0.00],
+          [0.42, 0.03], [0.43, 0.09], [0.41, 0.16], [0.38, 0.26],
+          [0.34, 0.38], [0.30, 0.51], [0.25, 0.65], [0.20, 0.79],
+          [0.15, 0.91], [0.11, 1.00]
         ]
       },
       {
         lift: false,
         pts: [
-          [0.92, 0.04], [0.82, 0.10], [0.71, 0.18], [0.59, 0.28],
-          [0.48, 0.38], [0.39, 0.46], [0.33, 0.48], [0.29, 0.45],
-          [0.29, 0.40], [0.34, 0.37], [0.41, 0.39], [0.46, 0.44],
-          [0.47, 0.51], [0.44, 0.60], [0.39, 0.71], [0.36, 0.82],
-          [0.37, 0.91], [0.42, 0.97], [0.51, 0.98], [0.62, 0.94],
-          [0.73, 0.86], [0.82, 0.75]
+          [0.92, 0.00], [0.82, 0.06], [0.71, 0.14], [0.59, 0.25],
+          [0.48, 0.35], [0.39, 0.44], [0.33, 0.46], [0.29, 0.43],
+          [0.29, 0.38], [0.34, 0.34], [0.41, 0.36], [0.46, 0.42],
+          [0.47, 0.49], [0.44, 0.59], [0.39, 0.71], [0.36, 0.82],
+          [0.37, 0.92], [0.42, 0.99], [0.51, 1.00], [0.62, 0.96],
+          [0.73, 0.87], [0.82, 0.75]
         ]
       }
     ]
   },
-
-  // Uppercase P (2 strokes matching clip):
-  // Stroke 1: Starts upper-left above midline, angles up-right to the top peak,
-  //           then slants down-left to the baseline.
-  // Stroke 2: Starts from the upper stem, curves up-right to the top line,
-  //           rounds smoothly over to the right, sweeps down-left across the
-  //           stem, and finishes cleanly on the stem (not inside the loop).
   P: {
     strokes: [
       {
         lift: true,
         pts: [
-          [0.24, 0.25], [0.33, 0.18], [0.42, 0.11], [0.48, 0.06],
-          [0.43, 0.22], [0.37, 0.42], [0.30, 0.62], [0.24, 0.81],
+          [0.24, 0.20], [0.33, 0.13], [0.42, 0.05], [0.48, 0.00],
+          [0.43, 0.17], [0.37, 0.38], [0.30, 0.60], [0.24, 0.80],
           [0.19, 1.00]
         ]
       },
       {
         lift: false,
         pts: [
-          [0.43, 0.24], [0.48, 0.12], [0.55, 0.05], [0.63, 0.05],
-          [0.70, 0.10], [0.75, 0.18], [0.76, 0.27], [0.72, 0.36],
-          [0.64, 0.44], [0.53, 0.50], [0.41, 0.53], [0.30, 0.52],
-          [0.23, 0.47]
+          [0.43, 0.20], [0.48, 0.07], [0.55, 0.00], [0.63, 0.00],
+          [0.70, 0.05], [0.75, 0.14], [0.76, 0.23], [0.72, 0.33],
+          [0.64, 0.41], [0.53, 0.48], [0.41, 0.51], [0.30, 0.50],
+          [0.23, 0.45]
         ]
       }
     ]
   },
-
-  // Uppercase R (2 strokes matching traditional cursive model):
-  // Stroke 1: Diagonal entry from upper-left up-right to top peak, then slanted
-  //           down-left stem to the baseline.
-  // Stroke 2: Starts at upper-left near the stem, curves up-right into a
-  //           rounded upper bowl touching the top line, sweeps down-left to
-  //           cross the stem around the midline, forms a compact oval loop
-  //           wrapping to the left of the stem and crossing right, then
-  //           curves down to the baseline and rises into a short right tail.
   R: {
     strokes: [
       {
         lift: true,
         pts: [
-          [0.2300, 0.3400],
-          [0.2850, 0.2850],
-          [0.3450, 0.2200],
-          [0.3950, 0.1550],
-          [0.4250, 0.1050],
-          [0.4150, 0.1650],
-          [0.3850, 0.2650],
-          [0.3450, 0.3850],
-          [0.3000, 0.5150],
-          [0.2520, 0.6450],
-          [0.2000, 0.7750],
-          [0.1450, 0.8950],
-          [0.0950, 0.9750]
+          [0.230, 0.300], [0.285, 0.242], [0.345, 0.172], [0.395, 0.102],
+          [0.425, 0.048], [0.415, 0.112], [0.385, 0.220], [0.345, 0.348],
+          [0.300, 0.488], [0.252, 0.628], [0.200, 0.768], [0.145, 0.896],
+          [0.095, 0.985]
         ]
       },
       {
         lift: false,
         pts: [
-          // 1. Start upper-left and sweep up-right into the top bowl
-          [0.3100, 0.2750],
-          [0.3650, 0.2050],
-          [0.4350, 0.1350],
-          [0.5150, 0.0820],
-          [0.5950, 0.0620],
-          [0.6680, 0.0780],
-          [0.7220, 0.1250],
-          // 2. Round down-right and sweep diagonally down-left across the stem
-          [0.7460, 0.1950],
-          [0.7320, 0.2750],
-          [0.6840, 0.3550],
-          [0.6100, 0.4250],
-          [0.5200, 0.4750],
-          [0.4300, 0.5020],
-          // 3. Form compact loop left of the stem around the midline and cross back right
-          [0.3550, 0.5050],
-          [0.3080, 0.4820],
-          [0.2980, 0.4450],
-          [0.3240, 0.4120],
-          [0.3720, 0.4050],
-          [0.4250, 0.4250],
-          [0.4640, 0.4680],
-          // 4. Curve down to the baseline and finish with a short upward-right tail
-          [0.4740, 0.5250],
-          [0.4520, 0.6000],
-          [0.4120, 0.6850],
-          [0.3760, 0.7750],
-          [0.3640, 0.8550],
-          [0.3840, 0.9180],
-          [0.4320, 0.9520],
-          [0.5000, 0.9500],
-          [0.5750, 0.9180],
-          [0.6480, 0.8600],
-          [0.7120, 0.7850]
+          [0.310, 0.230], [0.365, 0.155], [0.435, 0.080], [0.515, 0.022],
+          [0.595, 0.000], [0.668, 0.018], [0.722, 0.068], [0.746, 0.144],
+          [0.732, 0.230], [0.684, 0.316], [0.610, 0.392], [0.520, 0.446],
+          [0.430, 0.475], [0.355, 0.478], [0.308, 0.453], [0.298, 0.413],
+          [0.324, 0.378], [0.372, 0.370], [0.425, 0.392], [0.464, 0.438],
+          [0.474, 0.500], [0.452, 0.580], [0.412, 0.672], [0.376, 0.768],
+          [0.364, 0.854], [0.384, 0.922], [0.432, 0.959], [0.500, 0.957],
+          [0.575, 0.922], [0.648, 0.860], [0.712, 0.780]
         ]
       }
     ]
   },
-
-  // Uppercase Z (Single continuous movement matching attached model:
-  // starts below top line -> arcs up-right to top line -> sweeps down-left across midline ->
-  // forms left loop resting on the baseline -> descends diagonally down-left to descender line ->
-  // loops back up-right crossing at the baseline and finishes with a rising right exit tail)
   Z: {
     strokes: [
       {
         lift: false,
         pts: [
-          [0.4650, 0.1450],
-          [0.4950, 0.0950],
-          [0.5450, 0.0600],
-          [0.6050, 0.0500],
-          [0.6650, 0.0680],
-          [0.7080, 0.1150],
-          [0.7220, 0.1800],
-          [0.7020, 0.2550],
-          [0.6550, 0.3350],
-          [0.5920, 0.4150],
-          [0.5250, 0.4900],
-          [0.4620, 0.5550],
-          // Left oval loop resting on the baseline (y ~ 0.685)
-          [0.4020, 0.6150],
-          [0.3420, 0.6620],
-          [0.2880, 0.6850],
-          [0.2500, 0.6720],
-          [0.2420, 0.6320],
-          [0.2680, 0.5850],
-          [0.3180, 0.5520],
-          [0.3820, 0.5420],
-          [0.4480, 0.5550],
-          [0.5050, 0.5880],
-          // Descend diagonally down-left to the descender line (y = 1.00)
-          [0.5420, 0.6380],
-          [0.5480, 0.7020],
-          [0.5220, 0.7750],
-          [0.4720, 0.8500],
-          [0.4050, 0.9180],
-          [0.3320, 0.9720],
-          [0.2680, 1.0000],
-          [0.2320, 0.9920],
-          [0.2360, 0.9550],
-          [0.2780, 0.9000],
-          [0.3480, 0.8320],
-          [0.4320, 0.7620],
-          // Cross right at the baseline and finish with rising right tail
-          [0.5220, 0.6950],
-          [0.6120, 0.6380],
-          [0.7020, 0.5920]
+          [0.240, 0.140], [0.285, 0.065], [0.365, 0.015], [0.465, 0.000],
+          [0.565, 0.020], [0.640, 0.075], [0.668, 0.155], [0.645, 0.270],
+          [0.585, 0.390], [0.505, 0.505], [0.420, 0.605], [0.340, 0.680],
+          [0.275, 0.720], [0.235, 0.705], [0.232, 0.655], [0.270, 0.600],
+          [0.340, 0.575], [0.425, 0.585], [0.505, 0.635], [0.562, 0.715],
+          [0.582, 0.825], [0.560, 0.960], [0.505, 1.110], [0.425, 1.255],
+          [0.335, 1.385], [0.250, 1.468], [0.195, 1.488], [0.185, 1.445],
+          [0.220, 1.365], [0.295, 1.265], [0.395, 1.160], [0.505, 1.065],
+          [0.620, 0.985], [0.735, 0.915]
         ]
       }
     ]
@@ -847,295 +1361,420 @@ const CUSTOM_STROKES = {
 };
 
 let strokeData = null;
-let category = 'upper';     // 'upper' | 'lower' | 'paired' | 'custom'
-let baseStyle = 'upper';    // remembers upper/lower/paired when switching into 'custom'
-let selectedIndices = new Set([0, 4, 8, 14, 20]); // default helpful selection (vowels)
-let activeIndices = letters.map((_, i) => i);
-let pos = 0;                // position inside activeIndices
+let category = 'block_upper';
+let baseStyle = 'block_upper';
+let selectedIndices = new Set([0, 4, 8, 14, 20]);
+let activeIndices = letters.map(function(_, i) { return i; });
+let pos = 0;
 let animTimers = [];
 let animationToken = 0;
 let ink = [];
 let drawing = false;
-let traceOn = true;         // enabled by default so students immediately see aligned guide
+let traceOn = true;
+const canvas = byId('practice');
 
-const $ = id => document.getElementById(id);
-const canvas = $('practice');
-const SVG_NS = 'http://www.w3.org/2000/svg';
-
+function activeStyle() {
+  return category === 'custom' ? baseStyle : category;
+}
+function isBlockStyle(style) {
+  const s = style || activeStyle();
+  return s === 'block_upper' || s === 'block_lower' || s === 'block_paired';
+}
+function getStrokeDataset() {
+  const style = activeStyle();
+  if (style === 'block_upper') return BLOCK_UPPER_STROKES;
+  if (style === 'block_lower') return BLOCK_LOWER_STROKES;
+  if (style === 'block_paired') return BLOCK_PAIRED_STROKES;
+  return strokeData;
+}
+function setCategoryMode(newCat) {
+  if (newCat === 'custom' && selectedIndices.size === 0) {
+    openLetterPicker();
+    return;
+  }
+  category = newCat;
+  if (newCat !== 'custom') baseStyle = newCat;
+  pos = 0;
+  byId('category').value = category;
+  updatePills();
+  render();
+}
+function updatePills() {
+  const st = activeStyle();
+  byId('pillBlockUpper').classList.toggle('active', st === 'block_upper');
+  byId('pillBlockLower').classList.toggle('active', st === 'block_lower');
+  byId('pillBlockPaired').classList.toggle('active', st === 'block_paired');
+  byId('pillCursiveUpper').classList.toggle('active', st === 'upper');
+}
 function updateActiveIndices() {
   if (category === 'custom') {
-    const arr = Array.from(selectedIndices).sort((a, b) => a - b);
+    const arr = Array.from(selectedIndices).sort(function(a, b) { return a - b; });
     activeIndices = arr.length ? arr : [0];
   } else {
     baseStyle = category;
-    activeIndices = letters.map((_, i) => i);
+    activeIndices = letters.map(function(_, i) { return i; });
   }
   if (pos >= activeIndices.length) pos = 0;
 }
-
 function currentLetterIndex() {
-  return activeIndices[pos] ?? 0;
+  return activeIndices[pos] !== undefined ? activeIndices[pos] : 0;
 }
-
 function formatLabel(letterIdx) {
   const ch = letters[letterIdx];
-  const style = category === 'custom' ? baseStyle : category;
-  if (style === 'upper') return ch;
-  if (style === 'lower') return ch.toLowerCase();
+  const style = activeStyle();
+  if (style === 'upper' || style === 'block_upper') return ch;
+  if (style === 'lower' || style === 'block_lower') return ch.toLowerCase();
   return ch + ch.toLowerCase();
 }
-
 function currentKeys() {
   const ch = letters[currentLetterIndex()];
-  const style = category === 'custom' ? baseStyle : category;
-  if (style === 'upper') return [ch];
-  if (style === 'lower') return [ch.toLowerCase()];
+  const style = activeStyle();
+  if (style === 'upper' || style === 'block_upper') return [ch];
+  if (style === 'lower' || style === 'block_lower') return [ch.toLowerCase()];
   return [ch, ch.toLowerCase()];
 }
-
 function currentText() {
   return formatLabel(currentLetterIndex());
 }
-
 function stopAnimation() {
   animationToken++;
   animTimers.forEach(clearTimeout);
   animTimers = [];
 }
-
 function updateSelectedBadges() {
-  $('pickedBadge').textContent = selectedIndices.size;
-  const customOpt = $('category').querySelector('option[value="custom"]');
+  byId('pickedBadge').textContent = selectedIndices.size;
+  const customOpt = byId('category').querySelector('option[value="custom"]');
   if (customOpt) {
-    customOpt.textContent = `My Practice Set (${selectedIndices.size} selected)`;
+    customOpt.textContent = 'My Practice Set (' + selectedIndices.size + ' selected)';
   }
-  $('openPicker').classList.toggle('active', category === 'custom');
+  byId('openPicker').classList.toggle('active', category === 'custom');
 }
-
 function drawBar() {
   updateActiveIndices();
   updateSelectedBadges();
-
-  $('letterBar').innerHTML = activeIndices.map((letterIdx, i) => {
+  updatePills();
+  const block = isBlockStyle();
+  const bar = byId('letterBar');
+  bar.replaceChildren();
+  activeIndices.forEach(function(letterIdx, i) {
     const isPicked = selectedIndices.has(letterIdx);
     const isActive = i === pos;
-    return `<button type="button" data-pos="${i}" class="${isActive ? 'active' : ''} ${isPicked ? 'picked' : ''}" title="${isPicked ? 'In My Practice Set' : 'Click to view'}">${formatLabel(letterIdx)}${isPicked ? '<span class="dot"></span>' : ''}</button>`;
-  }).join('');
-
-  $('letterBar').querySelectorAll('button').forEach(b => {
-    b.addEventListener('click', () => {
-      pos = +b.dataset.pos;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.pos = String(i);
+    if (block) btn.classList.add('block-font');
+    if (isActive) btn.classList.add('active');
+    if (isPicked) btn.classList.add('picked');
+    btn.title = isPicked ? 'In My Practice Set' : 'Click to view';
+    btn.textContent = formatLabel(letterIdx);
+    if (isPicked) {
+      const dot = document.createElement('span');
+      dot.className = 'dot';
+      btn.appendChild(dot);
+    }
+    btn.addEventListener('click', function() {
+      pos = i;
       render();
     });
+    bar.appendChild(btn);
   });
-
-  $('letterSelect').innerHTML = activeIndices.map((letterIdx, i) =>
-    `<option value="${i}">${formatLabel(letterIdx)}</option>`
-  ).join('');
-  $('letterSelect').value = pos;
+  const sel = byId('letterSelect');
+  sel.replaceChildren();
+  activeIndices.forEach(function(letterIdx, i) {
+    const opt = document.createElement('option');
+    opt.value = String(i);
+    opt.textContent = formatLabel(letterIdx);
+    sel.appendChild(opt);
+  });
+  sel.value = String(pos);
 }
-
-/**
- * Computes normalized layout inside a target box (boxW x boxH) with safe padding
- * so strokes NEVER clip or overflow outside the ruling lines or box borders.
- */
 function getNormalizedLayout(keys, boxW, boxH) {
-  if (!strokeData) return null;
+  const dataset = getStrokeDataset();
+  if (!dataset) return null;
   const all = [];
-  const gapFactor = 1.45;
+  let cursorX = 0;
+  const letterOffsets = [];
 
-  keys.forEach((key, ki) => {
-    const letter = strokeData[key];
+  keys.forEach(function(key, ki) {
+    const letter = dataset[key];
+    const keyPts = [];
     if (letter && letter.strokes) {
-      letter.strokes.forEach(s => {
-        s.pts.forEach(p => {
-          all.push([p[0] + ki * gapFactor, p[1]]);
+      letter.strokes.forEach(function(s) {
+        if (!s.pts) return;
+        s.pts.forEach(function(p) {
+          keyPts.push(p);
         });
       });
     }
+    if (!keyPts.length) {
+      letterOffsets.push(cursorX);
+      return;
+    }
+    const kMinX = Math.min.apply(null, keyPts.map(function(p) { return p[0]; }));
+    const kMaxX = Math.max.apply(null, keyPts.map(function(p) { return p[0]; }));
+    const offset = ki === 0 ? 0 : (cursorX - kMinX);
+    letterOffsets.push(offset);
+    keyPts.forEach(function(p) {
+      all.push([p[0] + offset, p[1]]);
+    });
+    cursorX = kMaxX + offset + 0.28;
   });
 
   if (!all.length) return null;
-
-  const minX = Math.min(...all.map(p => p[0]));
-  const maxX = Math.max(...all.map(p => p[0]));
-  const minY = Math.min(...all.map(p => p[1]));
-  const maxY = Math.max(...all.map(p => p[1]));
-
+  const minX = Math.min.apply(null, all.map(function(p) { return p[0]; }));
+  const maxX = Math.max.apply(null, all.map(function(p) { return p[0]; }));
   const width = maxX - minX || 1;
-  const height = maxY - minY || 1;
 
-  // Keep generous margins inside the box (top/bottom 18%, left/right 14%) so stroke caps never clip
-  const availW = boxW * 0.72;
-  const availH = boxH * 0.64;
-  const scale = Math.min(availW / width, availH / height);
-
-  const drawnW = width * scale;
-  const drawnH = height * scale;
+  // Anchor vertical metrics directly to the ruled lines:
+  // y = 0.00 -> LINE_TOP (90), y = 1.00 -> LINE_BASE (305), y = 1.4884 -> LINE_DESC (410)
+  const scaleY = CAP_H;
+  const availW = boxW * 0.86;
+  const scaleX = Math.min(scaleY, availW / width);
+  const drawnW = width * scaleX;
 
   return {
-    x: (boxW - drawnW) / 2 - minX * scale,
-    y: (boxH - drawnH) / 2 - minY * scale,
-    scale,
-    gapFactor
+    x: (boxW - drawnW) / 2 - minX * scaleX,
+    y: LINE_TOP,
+    scaleX: scaleX,
+    scaleY: scaleY,
+    letterOffsets: letterOffsets
   };
 }
-
-function makePath(points, layout) {
-  if (!points || points.length < 2) return '';
-  return points
-    .map((p, i) => `${i ? 'L' : 'M'}${(layout.x + p[0] * layout.scale).toFixed(2)} ${(layout.y + p[1] * layout.scale).toFixed(2)}`)
-    .join(' ');
-}
-
-function render() {
-  stopAnimation();
-  drawBar();
-
-  const total = activeIndices.length;
-  $('position').textContent = `${pos + 1} / ${total}`;
-
-  const style = category === 'custom' ? baseStyle : category;
-  const styleLabel = style === 'upper' ? 'Uppercase' : style === 'lower' ? 'Lowercase' : 'Uppercase + lowercase';
-  $('letterName').textContent = `${currentText()} · ${styleLabel} cursive`;
-
-  if (category === 'custom') {
-    $('subtitle').textContent = `PRACTICE SET · ${selectedIndices.size} SELECTED LETTERS`;
-  } else {
-    $('subtitle').textContent = style === 'upper'
-      ? 'UPPERCASE CURSIVE · A–Z'
-      : style === 'lower'
-      ? 'LOWERCASE CURSIVE · a–z'
-      : 'PAIRED CURSIVE · Aa–Zz';
-  }
-
-  clearPractice();
-  $('loading').style.display = 'none';
-  $('demoSvg').innerHTML = '';
-
-  if (!strokeData) {
-    $('loading').style.display = 'grid';
-    $('loading').textContent = 'Cursive stroke data is not available. Check your internet connection and reload.';
-    return;
-  }
-
-  const keys = currentKeys();
-  const layout = getNormalizedLayout(keys, 800, 500);
-  if (!layout) {
-    $('status').textContent = 'This letter is not included in the stroke data.';
-    return;
-  }
-
-  const svg = $('demoSvg');
-  svg.setAttribute('viewBox', '0 0 800 500');
-  const ns = 'http://www.w3.org/2000/svg';
-
-  // Four standard handwriting guide lines (ascender, midline, baseline, descender)
+function drawRuledPaper(svg) {
+  const band = document.createElementNS(SVG_NS, 'rect');
+  band.setAttribute('x', '32');
+  band.setAttribute('y', String(LINE_MID));
+  band.setAttribute('width', '736');
+  band.setAttribute('height', String(LINE_BASE - LINE_MID));
+  band.setAttribute('fill', '#f8fafc');
+  svg.appendChild(band);
   const rules = [
-    { y: 90,  c: '#cbd5e1', w: 1.8, dash: 'none' },   // top line
-    { y: 195, c: '#93c5fd', w: 2.0, dash: '8 8' },    // midline
-    { y: 305, c: '#3b82f6', w: 2.4, dash: 'none' },   // baseline
-    { y: 410, c: '#cbd5e1', w: 1.8, dash: '8 8' }     // descender line
+    { y: LINE_TOP,  c: '#94a3b8', w: 2.2, dash: 'none' },
+    { y: LINE_MID,  c: '#cbd5e1', w: 2.4, dash: '3 9' },
+    { y: LINE_BASE, c: '#38bdf8', w: 2.8, dash: 'none' },
+    { y: LINE_DESC, c: '#94a3b8', w: 2.2, dash: 'none' }
   ];
-  rules.forEach(r => {
-    const line = document.createElementNS(ns, 'line');
+  rules.forEach(function(r) {
+    const line = document.createElementNS(SVG_NS, 'line');
     line.setAttribute('x1', '32');
     line.setAttribute('x2', '768');
     line.setAttribute('y1', r.y);
     line.setAttribute('y2', r.y);
     line.setAttribute('stroke', r.c);
     line.setAttribute('stroke-width', r.w);
-    if (r.dash !== 'none') line.setAttribute('stroke-dasharray', r.dash);
+    if (r.dash !== 'none') {
+      line.setAttribute('stroke-dasharray', r.dash);
+      line.setAttribute('stroke-linecap', 'round');
+    }
     svg.appendChild(line);
   });
-
+}
+function render() {
+  stopAnimation();
+  drawBar();
+  const total = activeIndices.length;
+  byId('position').textContent = (pos + 1) + ' / ' + total;
+  const style = activeStyle();
+  const block = isBlockStyle(style);
+  const styleLabel =
+    style === 'upper' ? 'Uppercase cursive' :
+    style === 'lower' ? 'Lowercase cursive' :
+    style === 'block_upper' ? 'Block uppercase' :
+    style === 'block_lower' ? 'Block lowercase' :
+    style === 'block_paired' ? 'Paired block' :
+    'Uppercase + lowercase cursive';
+  byId('demoHeading').textContent = block ? 'Watch the block strokes' : 'Watch the cursive strokes';
+  byId('practiceMeta').textContent = block
+    ? 'Follow the block model, then practise from memory'
+    : 'Follow the cursive model, then practise from memory';
+  byId('letterName').textContent = currentText() + ' · ' + styleLabel;
+  if (category === 'custom') {
+    byId('subtitle').textContent =
+      'PRACTICE SET · ' + selectedIndices.size + ' SELECTED (' + style.replace('_', ' ').toUpperCase() + ')';
+  } else if (style === 'upper') {
+    byId('subtitle').textContent = 'UPPERCASE CURSIVE · A–Z';
+  } else if (style === 'lower') {
+    byId('subtitle').textContent = 'LOWERCASE CURSIVE · a–z';
+  } else if (style === 'block_upper') {
+    byId('subtitle').textContent = 'BLOCK UPPERCASE · A–Z';
+  } else if (style === 'block_lower') {
+    byId('subtitle').textContent = 'BLOCK LOWERCASE · a–z';
+  } else if (style === 'block_paired') {
+    byId('subtitle').textContent = 'PAIRED BLOCK · Aa–Zz';
+  } else {
+    byId('subtitle').textContent = 'PAIRED CURSIVE · Aa–Zz';
+  }
+  clearPractice();
+  byId('loading').style.display = 'none';
+  byId('demoSvg').replaceChildren();
+  const dataset = getStrokeDataset();
+  if (!dataset) {
+    byId('loading').style.display = 'grid';
+    byId('loading').textContent = 'Stroke data is not available. Check your internet connection and reload.';
+    return;
+  }
+  const keys = currentKeys();
+  const layout = block ? null : getNormalizedLayout(keys, 800, 500);
+  if (!block && !layout) {
+    byId('status').textContent = 'This letter is not included in the stroke data.';
+    return;
+  }
+  const svg = byId('demoSvg');
+  svg.setAttribute('viewBox', '0 0 800 500');
+  drawRuledPaper(svg);
+  const ghostGroup = document.createElementNS(SVG_NS, 'g');
+  ghostGroup.setAttribute('data-role', 'ghost-guide');
+  const inkGroup = document.createElementNS(SVG_NS, 'g');
+  inkGroup.setAttribute('data-role', 'animated-ink');
+  svg.appendChild(ghostGroup);
+  svg.appendChild(inkGroup);
+  const strokeWidth = block ? '13' : (style === 'paired' ? '12' : '14');
+  const strokeColor = block ? '#111827' : '#244578';
+  const ghostColor = '#b8bec7';
   const allPaths = [];
-  keys.forEach((key, ki) => {
-    const item = strokeData[key];
+  keys.forEach(function(key, ki) {
+    const item = dataset[key];
     if (!item) return;
-    item.strokes.forEach((s, si) => {
-      const pts = s.pts.map(p => [p[0] + ki * layout.gapFactor, p[1]]);
 
-      // A dot is a real SVG circle, not a near-zero-length path.
-      // This keeps lowercase i/j dots visible and independently traceable.
+    // Position uppercase on the left (-0.34 * CAP_H) and lowercase on the right (+0.34 * CAP_H) in Paired Block
+    const blockOffsetX = (block && keys.length === 2)
+      ? (ki === 0 ? -0.34 * CAP_H : 0.34 * CAP_H)
+      : 0;
+
+    item.strokes.forEach(function(s, si) {
+      if (block) {
+        const isLastStrokeOfFirstLetter = (keys.length === 2 && ki === 0 && si === item.strokes.length - 1);
+        const shouldLift = s.lift === true || isLastStrokeOfFirstLetter;
+
+        if (s.dot) {
+          const cx = BLOCK_CX + blockOffsetX + s.cx * CAP_H;
+          const cy = LINE_TOP + s.cy * CAP_H;
+          const ghostDot = document.createElementNS(SVG_NS, 'circle');
+          ghostDot.setAttribute('cx', cx.toFixed(2));
+          ghostDot.setAttribute('cy', cy.toFixed(2));
+          ghostDot.setAttribute('r', '8.5');
+          ghostDot.setAttribute('fill', ghostColor);
+          ghostGroup.appendChild(ghostDot);
+          const dot = document.createElementNS(SVG_NS, 'circle');
+          dot.setAttribute('cx', cx.toFixed(2));
+          dot.setAttribute('cy', cy.toFixed(2));
+          dot.setAttribute('r', '8.5');
+          dot.setAttribute('fill', strokeColor);
+          dot.setAttribute('opacity', '0');
+          inkGroup.appendChild(dot);
+          allPaths.push({ dot: dot, key: key, si: si, lift: shouldLift, len: 90, isBlock: true });
+          return;
+        }
+        const pathD = buildBlockPath(s.d, blockOffsetX);
+        const ghostPath = document.createElementNS(SVG_NS, 'path');
+        ghostPath.setAttribute('d', pathD);
+        ghostPath.setAttribute('fill', 'none');
+        ghostPath.setAttribute('stroke', ghostColor);
+        ghostPath.setAttribute('stroke-width', strokeWidth);
+        ghostPath.setAttribute('stroke-linecap', 'round');
+        ghostPath.setAttribute('stroke-linejoin', 'round');
+        ghostGroup.appendChild(ghostPath);
+        const path = document.createElementNS(SVG_NS, 'path');
+        path.setAttribute('d', pathD);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', strokeColor);
+        path.setAttribute('stroke-width', strokeWidth);
+        path.setAttribute('stroke-linecap', 'round');
+        path.setAttribute('stroke-linejoin', 'round');
+        inkGroup.appendChild(path);
+        const len = path.getTotalLength ? path.getTotalLength() : 600;
+        path.style.strokeDasharray = len;
+        path.style.strokeDashoffset = len;
+        path.dataset.length = len;
+        allPaths.push({ path: path, key: key, si: si, lift: shouldLift, len: len, isBlock: true });
+        return;
+      }
+      const xOffset = layout.letterOffsets[ki] || 0;
+      const pts = s.pts.map(function(p) { return [p[0] + xOffset, p[1]]; });
       if (pts.length === 1 && (key === 'i' || key === 'j')) {
-        const cx = layout.x + pts[0][0] * layout.scale;
-        const cy = layout.y + pts[0][1] * layout.scale;
-        const dot = document.createElementNS(ns, 'circle');
+        const cx = layout.x + pts[0][0] * layout.scaleX;
+        const cy = layout.y + pts[0][1] * layout.scaleY;
+        const ghostDot = document.createElementNS(SVG_NS, 'circle');
+        ghostDot.setAttribute('cx', cx);
+        ghostDot.setAttribute('cy', cy);
+        ghostDot.setAttribute('r', style === 'paired' ? '11' : '12');
+        ghostDot.setAttribute('fill', ghostColor);
+        ghostGroup.appendChild(ghostDot);
+        const dot = document.createElementNS(SVG_NS, 'circle');
         dot.setAttribute('cx', cx);
         dot.setAttribute('cy', cy);
         dot.setAttribute('r', style === 'paired' ? '11' : '12');
-        dot.setAttribute('fill', '#244578');
+        dot.setAttribute('fill', strokeColor);
         dot.setAttribute('opacity', '0');
-        svg.appendChild(dot);
-        allPaths.push({ dot, key, si, lift: s.lift === true, len: 420 });
+        inkGroup.appendChild(dot);
+        allPaths.push({ dot: dot, key: key, si: si, lift: s.lift === true, len: 180, isBlock: false });
         return;
       }
-
-      const path = document.createElementNS(ns, 'path');
-      path.setAttribute('d', makePath(pts, layout));
+      const pathD = buildCursivePath(pts, layout);
+      const ghostPath = document.createElementNS(SVG_NS, 'path');
+      ghostPath.setAttribute('d', pathD);
+      ghostPath.setAttribute('fill', 'none');
+      ghostPath.setAttribute('stroke', ghostColor);
+      ghostPath.setAttribute('stroke-width', strokeWidth);
+      ghostPath.setAttribute('stroke-linecap', 'round');
+      ghostPath.setAttribute('stroke-linejoin', 'round');
+      ghostGroup.appendChild(ghostPath);
+      const path = document.createElementNS(SVG_NS, 'path');
+      path.setAttribute('d', pathD);
       path.setAttribute('fill', 'none');
-      path.setAttribute('stroke', '#244578');
-      path.setAttribute('stroke-width', style === 'paired' ? '12' : '14');
+      path.setAttribute('stroke', strokeColor);
+      path.setAttribute('stroke-width', strokeWidth);
       path.setAttribute('stroke-linecap', 'round');
       path.setAttribute('stroke-linejoin', 'round');
-      path.setAttribute('opacity', '0.98');
-      svg.appendChild(path);
-
+      inkGroup.appendChild(path);
       const len = path.getTotalLength ? path.getTotalLength() : 1000;
       path.style.strokeDasharray = len;
       path.style.strokeDashoffset = len;
       path.dataset.length = len;
-      allPaths.push({ path, key, si, lift: s.lift === true, len });
+      allPaths.push({ path: path, key: key, si: si, lift: s.lift === true, len: len, isBlock: false });
     });
   });
-
-  $('strokeLabel').textContent = `${allPaths.length} writing movement${allPaths.length === 1 ? '' : 's'}`;
-  $('status').textContent = 'Watch the pen travel in the correct stroke order and direction.';
+  byId('strokeLabel').textContent = allPaths.length + ' writing movement' + (allPaths.length === 1 ? '' : 's');
+  byId('status').textContent = 'Watch the pen travel in the correct stroke order and direction.';
   animatePaths(allPaths);
-  // Refresh the practice SVG only after the new letter's demo paths exist.
-  // This prevents the tracing panel from retaining the previous letter's paths.
   redraw();
 }
-
 function animatePaths(paths) {
   const token = ++animationToken;
-  let elapsed = 0;
-
-  paths.forEach((entry, i) => {
-    // Extra-slow teaching pace so students can follow the pen movement.
-    const duration = Math.max(10000, Math.min(18000, entry.len * 14.0));
+  let elapsed = 220;
+  paths.forEach(function(entry, i) {
+    const duration = entry.isBlock
+      ? (entry.dot ? 260 : Math.max(650, Math.min(1800, entry.len * 2.4)))
+      : (entry.dot ? 360 : Math.max(1400, Math.min(3400, entry.len * 2.8)));
     const delay = elapsed;
-    const timer = setTimeout(() => {
+    const timer = setTimeout(function() {
       if (token !== animationToken) return;
       if (entry.dot) {
-        entry.dot.style.transition = `opacity ${duration}ms ease-out`;
-        entry.dot.style.opacity = '0.98';
+        entry.dot.style.transition = 'opacity ' + duration + 'ms ease-out';
+        entry.dot.style.opacity = '1';
       } else {
         const p = entry.path;
-        p.style.transition = `stroke-dashoffset ${duration}ms cubic-bezier(.35,.05,.25,1)`;
+        p.style.transition = 'stroke-dashoffset ' + duration + 'ms cubic-bezier(0.25, 0.1, 0.25, 1)';
         p.style.strokeDashoffset = '0';
       }
-      $('status').textContent = `${entry.key} · Stroke ${i + 1} of ${paths.length}${entry.lift ? ' · lift pen' : ''}`;
+      byId('status').textContent =
+        entry.key + ' · Stroke ' + (i + 1) + ' of ' + paths.length + (entry.lift ? ' · lift pen' : '');
     }, delay);
     animTimers.push(timer);
-    elapsed += duration + (entry.lift ? 260 : 100);
+    elapsed += duration + (entry.lift ? 220 : 60);
   });
-
-  const end = setTimeout(() => {
+  const end = setTimeout(function() {
     if (token === animationToken) {
-      $('status').textContent = 'Letter complete — try writing it yourself.';
+      byId('status').textContent = 'Letter complete — try writing it yourself.';
     }
   }, elapsed + 100);
   animTimers.push(end);
 }
-
 function replay() {
   render();
 }
-
-$('replay').onclick = replay;
-$('speak').onclick = () => {
+byId('replay').onclick = replay;
+byId('speak').onclick = function() {
   if (!('speechSynthesis' in window)) return;
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(letters[currentLetterIndex()]);
@@ -1143,109 +1782,111 @@ $('speak').onclick = () => {
   u.rate = 0.78;
   window.speechSynthesis.speak(u);
 };
-
 function move(d) {
   const len = activeIndices.length;
   pos = (pos + d + len) % len;
   render();
 }
-
-$('prev').onclick = () => move(-1);
-$('next').onclick = () => move(1);
-$('letterSelect').onchange = e => {
+byId('prev').onclick = function() { move(-1); };
+byId('next').onclick = function() { move(1); };
+byId('letterSelect').onchange = function(e) {
   pos = +e.target.value;
   render();
 };
-$('category').onchange = e => {
-  const val = e.target.value;
-  if (val === 'custom' && selectedIndices.size === 0) {
-    openLetterPicker();
-    return;
-  }
-  category = val;
-  pos = 0;
-  render();
+byId('category').onchange = function(e) {
+  setCategoryMode(e.target.value);
 };
-
-/* Practice SVG — guide and student ink share ONE coordinate system.
-   Pointer coordinates are transformed through getScreenCTM().inverse(), so
-   browser zoom, display scaling, responsive sizing and letterboxing cannot
-   introduce a second, mismatched coordinate conversion. */
+byId('pillBlockUpper').onclick = function() { setCategoryMode('block_upper'); };
+byId('pillBlockLower').onclick = function() { setCategoryMode('block_lower'); };
+byId('pillBlockPaired').onclick = function() { setCategoryMode('block_paired'); };
+byId('pillCursiveUpper').onclick = function() { setCategoryMode('upper'); };
 function resizeCanvas() {
   redraw();
 }
-
-function svgElement(name, attrs = {}) {
+function svgElement(name, attrs) {
   const node = document.createElementNS(SVG_NS, name);
-  Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, String(value)));
+  if (attrs) {
+    Object.entries(attrs).forEach(function(entry) {
+      node.setAttribute(entry[0], String(entry[1]));
+    });
+  }
   return node;
 }
-
 function drawGuides() {
   canvas.replaceChildren();
   canvas.setAttribute('viewBox', '0 0 800 500');
   canvas.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-
+  canvas.appendChild(svgElement('rect', {
+    x: 32, y: LINE_MID, width: 736, height: LINE_BASE - LINE_MID,
+    fill: '#f8fafc'
+  }));
   const guideLines = [
-    { y: 90, color: '#cbd5e1', width: 1.8, dash: null },
-    { y: 195, color: '#93c5fd', width: 2.0, dash: '8 8' },
-    { y: 305, color: '#3b82f6', width: 2.4, dash: null },
-    { y: 410, color: '#cbd5e1', width: 1.8, dash: '8 8' }
+    { y: LINE_TOP,  color: '#94a3b8', width: 2.2, dash: null },
+    { y: LINE_MID,  color: '#cbd5e1', width: 2.4, dash: '3 9' },
+    { y: LINE_BASE, color: '#38bdf8', width: 2.8, dash: null },
+    { y: LINE_DESC, color: '#94a3b8', width: 2.2, dash: null }
   ];
-
-  guideLines.forEach(g => {
+  guideLines.forEach(function(g) {
     const line = svgElement('line', {
       x1: 32, x2: 768, y1: g.y, y2: g.y,
       stroke: g.color, 'stroke-width': g.width
     });
-    if (g.dash) line.setAttribute('stroke-dasharray', g.dash);
+    if (g.dash) {
+      line.setAttribute('stroke-dasharray', g.dash);
+      line.setAttribute('stroke-linecap', 'round');
+    }
     canvas.appendChild(line);
   });
-
   if (traceOn) {
-    // Copy the actual demo paths, not reconstructed points or approximations.
-    $('demoSvg').querySelectorAll('path, circle').forEach(sourcePath => {
-      // Copy dot circles as circles so students can see and trace them clearly.
-      if (sourcePath.tagName.toLowerCase() === 'circle') {
+    const ghostGroup = byId('demoSvg').querySelector('[data-role="ghost-guide"]');
+    const sourceNodes = ghostGroup
+      ? ghostGroup.querySelectorAll('path, circle')
+      : byId('demoSvg').querySelectorAll('path, circle');
+    sourceNodes.forEach(function(sourceNode) {
+      if (sourceNode.tagName.toLowerCase() === 'circle') {
         const guideDot = svgElement('circle', {
-          cx: sourcePath.getAttribute('cx'),
-          cy: sourcePath.getAttribute('cy'),
-          r: sourcePath.getAttribute('r') || 12,
-          fill: 'rgba(148, 163, 184, 0.58)'
+          cx: sourceNode.getAttribute('cx'),
+          cy: sourceNode.getAttribute('cy'),
+          r: sourceNode.getAttribute('r') || 8.5,
+          fill: '#cbd5e1'
         });
         canvas.appendChild(guideDot);
         return;
       }
-      const d = sourcePath.getAttribute('d');
+      const d = sourceNode.getAttribute('d');
       if (!d) return;
       const guidePath = svgElement('path', {
-        d,
+        d: d,
         fill: 'none',
-        stroke: 'rgba(148, 163, 184, 0.48)',
-        'stroke-width': sourcePath.getAttribute('stroke-width') || 14,
-        'stroke-linecap': sourcePath.getAttribute('stroke-linecap') || 'round',
-        'stroke-linejoin': sourcePath.getAttribute('stroke-linejoin') || 'round'
+        stroke: '#cbd5e1',
+        'stroke-width': sourceNode.getAttribute('stroke-width') || 13,
+        'stroke-linecap': sourceNode.getAttribute('stroke-linecap') || 'round',
+        'stroke-linejoin': sourceNode.getAttribute('stroke-linejoin') || 'round'
       });
       canvas.appendChild(guidePath);
     });
   }
 }
-
 function redraw() {
   drawGuides();
-
-  // Ink is authored directly in the SVG's own viewBox coordinates. It is
-  // therefore transformed by exactly the same SVG viewport as the guide.
-  ink.forEach(stroke => {
+  ink.forEach(function(stroke) {
     if (!stroke.length) return;
-    const d = stroke.map((p, i) =>
-      `${i === 0 ? 'M' : 'L'} ${p[0].toFixed(3)} ${p[1].toFixed(3)}`
-    ).join(' ');
+    if (stroke.length === 1) {
+      canvas.appendChild(svgElement('circle', {
+        cx: stroke[0][0].toFixed(2),
+        cy: stroke[0][1].toFixed(2),
+        r: 4.5,
+        fill: '#111827'
+      }));
+      return;
+    }
+    const d = pointsToSmoothSVGPath(stroke);
+    if (!d) return;
     const path = svgElement('path', {
-      d,
+      d: d,
       fill: 'none',
-      stroke: '#183153',
-      'stroke-width': 8,
+      stroke: '#111827',
+      'stroke-width': 9,
       'stroke-linecap': 'round',
       'stroke-linejoin': 'round',
       'vector-effect': 'none'
@@ -1253,19 +1894,12 @@ function redraw() {
     canvas.appendChild(path);
   });
 }
-
 function clearPractice() {
   ink = [];
   redraw();
-  $('feedback').textContent = 'Watch the letter, then practise it in the writing area.';
+  byId('feedback').textContent = 'Watch the letter, then practise it in the writing area.';
 }
-
-// Store coordinates normalized to the same 800 × 500 viewBox used by
-// both the demonstration SVG and the tracing guide (not the raw canvas box).
 function point(e) {
-  // Convert the real screen pointer position through the SVG's actual
-  // screen transformation matrix. This is the authoritative mapping used
-  // by the browser for the displayed tracing guide itself.
   const matrix = canvas.getScreenCTM();
   if (!matrix) return [0, 0];
   const screenPoint = canvas.createSVGPoint();
@@ -1277,133 +1911,133 @@ function point(e) {
     Math.max(0, Math.min(500, local.y))
   ];
 }
-
-canvas.addEventListener('pointerdown', e => {
+canvas.addEventListener('pointerdown', function(e) {
   if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
   drawing = true;
   canvas.setPointerCapture(e.pointerId);
   ink.push([point(e)]);
   redraw();
 });
-canvas.addEventListener('pointermove', e => {
+canvas.addEventListener('pointermove', function(e) {
   if (!drawing) return;
   ink[ink.length - 1].push(point(e));
   redraw();
 });
-canvas.addEventListener('pointerup', () => { drawing = false; });
-canvas.addEventListener('pointercancel', () => { drawing = false; });
-canvas.addEventListener('lostpointercapture', () => { drawing = false; });
-
-
-$('traceToggle').onclick = () => {
+canvas.addEventListener('pointerup', function() { drawing = false; });
+canvas.addEventListener('pointercancel', function() { drawing = false; });
+canvas.addEventListener('lostpointercapture', function() { drawing = false; });
+byId('traceToggle').onclick = function() {
   traceOn = !traceOn;
-  $('traceToggle').textContent = traceOn ? 'Hide tracing guide' : 'Show tracing guide';
-  $('traceToggle').setAttribute('aria-pressed', String(traceOn));
+  byId('traceToggle').textContent = traceOn ? 'Hide tracing guide' : 'Show tracing guide';
+  byId('traceToggle').setAttribute('aria-pressed', String(traceOn));
   redraw();
 };
-
-$('clear').onclick = clearPractice;
-$('undo').onclick = () => {
+byId('clear').onclick = clearPractice;
+byId('undo').onclick = function() {
   ink.pop();
   redraw();
 };
-$('done').onclick = () => {
-  $('feedback').textContent = ink.length
+byId('done').onclick = function() {
+  byId('feedback').textContent = ink.length
     ? '✓ Nice work! Keep practising each letter smoothly.'
     : 'Write the letter in the practice area first.';
 };
-
-/* Letter Choices Picker Modal Logic */
 let tempSelection = new Set();
-
 function renderPickerGrid() {
-  const style = category === 'custom' ? baseStyle : category;
-  $('pickerGrid').innerHTML = letters.map((ch, idx) => {
-    const label = style === 'upper' ? ch : style === 'lower' ? ch.toLowerCase() : ch + ch.toLowerCase();
+  const style = activeStyle();
+  const block = isBlockStyle(style);
+  const grid = byId('pickerGrid');
+  grid.replaceChildren();
+  byId('modalNotice').classList.remove('show');
+  letters.forEach(function(ch, idx) {
+    const label = style === 'upper' || style === 'block_upper'
+      ? ch
+      : (style === 'lower' || style === 'block_lower')
+      ? ch.toLowerCase()
+      : ch + ch.toLowerCase();
     const isSel = tempSelection.has(idx);
-    return `<button type="button" data-idx="${idx}" class="${isSel ? 'selected' : ''}" aria-pressed="${isSel}">${label}</button>`;
-  }).join('');
-
-  $('pickerGrid').querySelectorAll('button').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const idx = +btn.dataset.idx;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.idx = String(idx);
+    if (block) btn.classList.add('block-font');
+    if (isSel) btn.classList.add('selected');
+    btn.setAttribute('aria-pressed', String(isSel));
+    btn.textContent = label;
+    btn.addEventListener('click', function() {
       if (tempSelection.has(idx)) tempSelection.delete(idx);
       else tempSelection.add(idx);
       renderPickerGrid();
     });
+    grid.appendChild(btn);
   });
-
-  $('modalCount').textContent = `${tempSelection.size} letter${tempSelection.size === 1 ? '' : 's'} selected`;
+  byId('modalCount').textContent =
+    tempSelection.size + ' letter' + (tempSelection.size === 1 ? '' : 's') + ' selected';
 }
-
 function openLetterPicker() {
   tempSelection = new Set(selectedIndices);
   renderPickerGrid();
-  $('pickerModal').classList.add('open');
+  byId('pickerModal').classList.add('open');
 }
-
 function closeLetterPicker() {
-  $('pickerModal').classList.remove('open');
-  $('category').value = category;
+  byId('pickerModal').classList.remove('open');
+  byId('category').value = category;
 }
-
-$('openPicker').onclick = openLetterPicker;
-$('closePicker').onclick = closeLetterPicker;
-$('cancelPicker').onclick = closeLetterPicker;
-$('pickerModal').addEventListener('click', e => {
-  if (e.target === $('pickerModal')) closeLetterPicker();
+byId('openPicker').onclick = openLetterPicker;
+byId('closePicker').onclick = closeLetterPicker;
+byId('cancelPicker').onclick = closeLetterPicker;
+byId('pickerModal').addEventListener('click', function(e) {
+  if (e.target === byId('pickerModal')) closeLetterPicker();
 });
-
-$('pickVowels').onclick = () => {
-  tempSelection = new Set([0, 4, 8, 14, 20]); // A, E, I, O, U
+byId('pickVowels').onclick = function() {
+  tempSelection = new Set([0, 4, 8, 14, 20]);
   renderPickerGrid();
 };
-$('pickLoops').onclick = () => {
-  tempSelection = new Set([1, 3, 5, 7, 10, 11]); // B, D, F, H, K, L
+byId('pickLoops').onclick = function() {
+  tempSelection = new Set([1, 3, 5, 7, 10, 11]);
   renderPickerGrid();
 };
-$('pickAll').onclick = () => {
-  tempSelection = new Set(letters.map((_, i) => i));
+byId('pickAll').onclick = function() {
+  tempSelection = new Set(letters.map(function(_, i) { return i; }));
   renderPickerGrid();
 };
-$('pickNone').onclick = () => {
+byId('pickNone').onclick = function() {
   tempSelection.clear();
   renderPickerGrid();
 };
-
-$('applyPicker').onclick = () => {
+byId('applyPicker').onclick = function() {
   if (tempSelection.size === 0) {
-    alert('Please select at least 1 letter to practice.');
+    byId('modalNotice').classList.add('show');
     return;
   }
+  byId('modalNotice').classList.remove('show');
   selectedIndices = new Set(tempSelection);
   category = 'custom';
-  $('category').value = 'custom';
+  byId('category').value = 'custom';
   pos = 0;
-  $('pickerModal').classList.remove('open');
+  byId('pickerModal').classList.remove('open');
+  updatePills();
   render();
 };
-
 window.addEventListener('resize', resizeCanvas);
-
 async function init() {
   resizeCanvas();
+  byId('loading').style.display = 'none';
+  render();
   try {
     const response = await fetch(DATA_URL, { cache: 'force-cache' });
     if (!response.ok) throw new Error('Could not load stroke data');
     const json = await response.json();
-
-    // Lowercase i/j dots remain single-point strokes and are rendered
-    // as explicit SVG circles in both the animation and tracing guide.
-
     strokeData = Object.assign({}, json, CUSTOM_STROKES);
-    $('loading').style.display = 'none';
-    render();
+    if (!isBlockStyle()) render();
   } catch (err) {
-    $('loading').style.display = 'grid';
-    $('loading').textContent = 'Unable to load the cursive stroke-order data. Please check your internet connection, then reload this page.';
-    $('status').textContent = 'Stroke data could not be loaded.';
-    $('strokeLabel').textContent = 'Offline / unavailable';
+    strokeData = Object.assign({}, CUSTOM_STROKES);
+    if (!isBlockStyle()) {
+      byId('loading').style.display = 'grid';
+      byId('loading').textContent =
+        'Unable to load the cursive stroke-order data. You can still use Block A–Z, Block a–z, or Block Aa–Zz, or check your connection and reload.';
+      byId('status').textContent = 'Cursive stroke data could not be loaded.';
+      byId('strokeLabel').textContent = 'Offline / unavailable';
+    }
   }
 }
 init();
