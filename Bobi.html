@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOBI — American English Conversation Partner</title>
+  <style>
+    :root {
+      --bg: #eef4fb;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --accent: #10b981;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 20px 12px;
+    }
+
+    #phoneFrame {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border-radius: 28px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--primary);
+    }
+    header p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .icon-btns button {
+      background: #f1f5f9;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-left: 4px;
+    }
+    .icon-btns button:hover { background: #e2e8f0; }
+
+    /* 3D Bobi Avatar Stage */
+    .bobi-avatar-stage {
+      position: relative;
+      width: 260px;
+      height: 260px;
+      margin: 8px auto 14px;
+      border-radius: 50%;
+      overflow: hidden;
+      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.18);
+      border: 4px solid #dbeafe;
+      background: #f8fafc;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    #phoneFrame.speaking .bobi-avatar-stage {
+      border-color: var(--accent);
+      transform: scale(1.02);
+    }
+
+    .bobi-portrait-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 12%;
+      display: block;
+      user-select: none;
+    }
+
+    /* Soft skin-tone patch that blends over static closed smile while speaking */
+    .bobi-mouth-patch {
+      position: absolute;
+      top: 47.2%;
+      left: 49.6%;
+      width: 22%;
+      height: 11%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, #f4c3a4 48%, rgba(244, 195, 164, 0) 80%);
+      opacity: 0;
+      transition: opacity 0.06s ease;
+      pointer-events: none;
+    }
+
+    .bobi-mouth-overlay {
+      position: absolute;
+      top: 47.2%;
+      left: 49.6%;
+      width: 21%;
+      height: auto;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      overflow: visible;
+      opacity: 0;
+      transition: opacity 0.06s ease;
+    }
+
+    .bobi-avatar-stage.active-mouth .bobi-mouth-patch,
+    .bobi-avatar-stage.active-mouth .bobi-mouth-overlay {
+      opacity: 1;
+    }
+
+    .status-pill {
+      text-align: center;
+      font-size: 0.9rem;
+      background: #f1f5f9;
+      padding: 10px 14px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chat-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .chat-box input {
+      flex: 1;
+      padding: 11px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      font-size: 0.95rem;
+    }
+    .chat-box button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      padding: 0 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .controls-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .mic-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28);
+    }
+    .mic-btn.listening { background: #ef4444; }
+
+    .log-area {
+      max-height: 150px;
+      overflow-y: auto;
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+    .log-entry { margin-bottom: 6px; }
+    .log-entry strong { color: var(--primary); }
+
+    /* Modal Sheets */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: white;
+      width: 100%;
+      max-width: 420px;
+      max-height: 85vh;
+      overflow-y: auto;
+      border-radius: 22px;
+      padding: 20px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .modal-head h2 { margin: 0; font-size: 1.1rem; }
+    .close-btn {
+      background: #f1f5f9;
+      border: none;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      cursor: pointer;
+    }
+
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin: 10px 0 4px; }
+    select, textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      font-size: 0.9rem;
+    }
+    .primary-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      border: none;
+      border-radius: 14px;
+      background: var(--primary);
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Phonics Grid */
+    .phonics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .phoneme-card {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 6px;
+      text-align: center;
+      cursor: pointer;
+      background: #f8fafc;
+    }
+    .phoneme-card.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+    .phoneme-card-code { font-weight: 700; font-size: 0.8rem; color: var(--primary); }
+    .phoneme-card-sample { font-size: 0.72rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div id="phoneFrame">
+    <header>
+      <div>
+        <h1>BOBI</h1>
+        <p>American English Conversation Partner</p>
+      </div>
+      <div class="icon-btns">
+        <button id="openPhonicsBtn" title="44 Mouth Shapes">👄</button>
+        <button id="openSettingsBtn" title="Voice Settings">⚙️</button>
+      </div>
+    </header>
+
+    <!-- 3D Portrait + Dynamic Lip-Sync Overlay -->
+    <div id="bobiAvatarStage" class="bobi-avatar-stage">
+      <img id="bobiPortrait" class="bobi-portrait-img" src="bobi-avatar.png" alt="Bobi" />
+      <div class="bobi-mouth-patch"></div>
+      <svg id="bobiMouthSvg" class="bobi-mouth-overlay" viewBox="0 0 100 60"></svg>
+    </div>
+
+    <div id="statusText" class="status-pill">Ready! Type below or tap Talk to chat with Bobi.</div>
+
+    <div class="controls-row">
+      <button id="micBtn" class="mic-btn">📞 Talk to Bobi</button>
+    </div>
+
+    <div class="chat-box">
+      <input id="userInput" type="text" placeholder="Say something to Bobi..." />
+      <button id="sendBtn">Send</button>
+    </div>
+
+    <div id="chatLog" class="log-area">
+      <div class="log-entry"><strong>Bobi:</strong> Hi! I'm Bobi! Wanna practice English with me today?</div>
+    </div>
+  </div>
+
+  <!-- 44 Shapes Modal -->
+  <div id="phonicsOverlay" class="overlay">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Bobi's Phonic Mouth Shapes</h2>
+        <button id="closePhonicsBtn" class="close-btn">✕</button>
+      </div>
+      <div id="phonicsGrid" class="phonics-grid"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsOverlay" class="overlay">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Bobi Voice & Lip-Sync Tester</h2>
+        <button id="closeSettingsBtn" class="close-btn">✕</button>
+      </div>
+      <p style="font-size:0.82rem; color:#475569; margin-top:0;">
+        Tip: For the most realistic child voice on Windows, open this file in <strong>Microsoft Edge</strong> and choose <strong>Microsoft Ana</strong>.
+      </p>
+      <label for="bobiVoiceSelect">Bobi's Voice</label>
+      <select id="bobiVoiceSelect"></select>
+
+      <label for="testPhraseInput">Test Phrase</label>
+      <textarea id="testPhraseInput" rows="2">Hi! I'm Bobi! Look at my mouth move when I talk!</textarea>
+
+      <button id="testSpeakBtn" class="primary-btn">🔊 Speak & Sync</button>
+    </div>
+  </div>
+
+  <script>
+    const byId = (id) => document.getElementById(id);
+
+    // Core Viseme / Mouth Poses
+    const REST_POSE = { id: 0, code: 'REST', open: 0.0, w: 22, round: 0, upperT: 0, tongueTip: 0, dur: 90, sample: 'rest' };
+    const PHONEMES = [
+      { id: 1,  code: 'AA', open: 0.90, w: 24, round: 0.1, upperT: 0.2, tongueTip: 0.0, dur: 115, sample: 'father' },
+      { id: 2,  code: 'AE', open: 0.78, w: 28, round: 0.0, upperT: 0.4, tongueTip: 0.0, dur: 110, sample: 'cat' },
+      { id: 3,  code: 'EE', open: 0.42, w: 31, round: 0.0, upperT: 0.8, tongueTip: 0.0, dur: 105, sample: 'see' },
+      { id: 4,  code: 'OH', open: 0.75, w: 18, round: 0.8, upperT: 0.0, tongueTip: 0.0, dur: 115, sample: 'go' },
+      { id: 5,  code: 'OO', open: 0.45, w: 14, round: 1.0, upperT: 0.0, tongueTip: 0.0, dur: 110, sample: 'blue' },
+      { id: 6,  code: 'MBP', open: 0.04, w: 24, round: 0.0, upperT: 0.0, tongueTip: 0.0, dur: 85, sample: 'mom' },
+      { id: 7,  code: 'FV', open: 0.22, w: 25, round: 0.0, upperT: 0.9, tongueTip: 0.0, dur: 90, sample: 'five' },
+      { id: 8,  code: 'TH', open: 0.35, w: 24, round: 0.0, upperT: 0.6, tongueTip: 0.9, dur: 95, sample: 'think' },
+Use code with caution.
+{ id: 9,  code: 'L',  open: 0.48, w: 23, round: 0.0, upperT: 0.5, tongueTip: 0.8, dur: 90, sample: 'like' },
+{ id: 10, code: 'SZ', open: 0.25, w: 26, round: 0.0, upperT: 0.8, tongueTip: 0.0, dur: 90, sample: 'sun' },
+{ id: 11, code: 'CH', open: 0.45, w: 19, round: 0.6, upperT: 0.5, tongueTip: 0.0, dur: 95, sample: 'cheese' },
+{ id: 12, code: 'R',  open: 0.40, w: 18, round: 0.6, upperT: 0.2, tongueTip: 0.2, dur: 95, sample: 'red' }
+];
+function buildMouthGeometry(p) {
+const h = Math.max(3, p.open * 26);
+const w = p.w;
+const upperY = 28 - h * 0.35;
+const lowerY = 28 + h * 0.65;
+const d = M ${50 - w} 28 Q 50 ${upperY - h * 0.35} ${50 + w} 28 Q 50 ${lowerY + h * 0.35} ${50 - w} 28 Z;
+return { d, upperY };
+}
+function renderMouthSvg(svgEl, p) {
+const geom = buildMouthGeometry(p);
+let markup = '';
+if (p.open > 0.12) {
+markup += <path d="${geom.d}" fill="#6e1423" stroke="#b85449" stroke-width="2.8" />;
+if (p.upperT > 0.3) {
+markup += <line x1="${(50 - p.w * 0.62).toFixed(1)}" y1="${(geom.upperY + 2.5).toFixed(1)}" x2="${(50 + p.w * 0.62).toFixed(1)}" y2="${(geom.upperY + 2.5).toFixed(1)}" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" />;
+}
+if (p.tongueTip > 0.3) {
+markup += <circle cx="50" cy="34" r="5" fill="#ff8598" />;
+}
+} else {
+markup += <path d="M ${50 - p.w} 28 Q 50 31 ${50 + p.w} 28" fill="none" stroke="#b85449" stroke-width="3" stroke-linecap="round" />;
+}
+svgEl.innerHTML = markup;
+}
+function setTargetPhoneme(p) {
+const svg = byId('bobiMouthSvg');
+const stage = byId('bobiAvatarStage');
+renderMouthSvg(svg, p);
+if (p && p.open > 0.05) {
+stage.classList.add('active-mouth');
+} else {
+stage.classList.remove('active-mouth');
+}
+}
+function textToPhonemeSequence(text) {
+const words = text.toUpperCase().replace(/[^A-Z\s]/g, '').split(/\s+/).filter(Boolean);
+const seq = [];
+words.forEach((word, wi) => {
+for (let i = 0; i < word.length; i++) {
+const ch = word[i];
+const next = word[i + 1] || '';
+if (ch === 'T' && next === 'H') { seq.push(PHONEMES[7]); i++; }
+else if ((ch === 'C' || ch === 'S') && next === 'H') { seq.push(PHONEMES[10]); i++; }
+else if ('MBP'.includes(ch)) seq.push(PHONEMES[5]);
+else if ('FV'.includes(ch)) seq.push(PHONEMES[6]);
+else if ('E'.includes(ch)) seq.push(PHONEMES[2]);
+else if ('A'.includes(ch)) seq.push(PHONEMES[1]);
+else if ('O'.includes(ch)) seq.push(PHONEMES[3]);
+else if ('U'.includes(ch)) seq.push(PHONEMES[4]);
+else if ('L'.includes(ch)) seq.push(PHONEMES[8]);
+else if ('R'.includes(ch)) seq.push(PHONEMES[11]);
+else if ('SZ'.includes(ch)) seq.push(PHONEMES[9]);
+else seq.push(PHONEMES[0]);
+}
+if (wi < words.length - 1) seq.push(REST_POSE);
+});
+seq.push(REST_POSE);
+return seq;
+}
+// Speech & Child/Boy Voice Selection
+let syncTimers = [];
+let isSpeaking = false;
+let preferredBobiVoiceName = '';
+function clearSyncTimers() {
+syncTimers.forEach(clearTimeout);
+syncTimers = [];
+}
+function stopSpeaking() {
+clearSyncTimers();
+isSpeaking = false;
+if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+setTargetPhoneme(REST_POSE);
+byId('phoneFrame').classList.remove('speaking');
+}
+function getBobiVoiceList() {
+if (!('speechSynthesis' in window)) return [];
+return window.speechSynthesis.getVoices().filter((v) => v.lang && /^en(-|_)/i.test(v.lang));
+}
+function getBestToddlerVoice(voices) {
+const priority = [
+/ana/i,                                   // Microsoft Edge natural child voice
+/child|kid|junior|justin|ivy/i,           // True child voices
+/aaron|daniel|matthew|liam|ryan|oliver/i, // Lighter male voices (sound like a young boy at pitch 1.5)
+/google us english|aria|jenny/i
+];
+for (const rx of priority) {
+const match = voices.find((v) => rx.test(v.name));
+if (match) return match;
+}
+return voices[0] || null;
+}
+function populateBobiVoicePicker() {
+const picker = byId('bobiVoiceSelect');
+if (!picker || !('speechSynthesis' in window)) return;
+const voices = getBobiVoiceList();
+const previous = preferredBobiVoiceName || picker.value;
+picker.replaceChildren();
+if (!voices.length) {
+const opt = document.createElement('option');
+opt.textContent = 'No English voices found on this device';
+picker.appendChild(opt);
+return;
+}
+voices.forEach((v) => {
+const opt = document.createElement('option');
+opt.value = v.name;
+const tag = /ana|child|kid|junior/i.test(v.name)
+? ' — child voice (best)'
+: /aaron|daniel|matthew|liam|ryan|oliver/i.test(v.name)
+? ' — boy-tuned voice'
+: '';
+opt.textContent = ${v.name} (${v.lang})${tag};
+picker.appendChild(opt);
+});
+const best = getBestToddlerVoice(voices);
+preferredBobiVoiceName = voices.some((v) => v.name === previous) ? previous : (best ? best.name : '');
+picker.value = preferredBobiVoiceName;
+}
+if ('speechSynthesis' in window) {
+populateBobiVoicePicker();
+window.speechSynthesis.addEventListener('voiceschanged', populateBobiVoicePicker);
+}
+byId('bobiVoiceSelect').addEventListener('change', function () {
+preferredBobiVoiceName = this.value;
+});
+function speakWithBobiLipSync(text, onDone) {
+stopSpeaking();
+const frame = byId('phoneFrame');
+frame.classList.add('speaking');
+isSpeaking = true;
+let completed = false;
+byId('statusText').textContent = text;
+const sequence = textToPhonemeSequence(text);
+function finishSpeech() {
+if (completed) return;
+completed = true;
+clearSyncTimers();
+isSpeaking = false;
+setTargetPhoneme(REST_POSE);
+frame.classList.remove('speaking');
+if (typeof onDone === 'function') onDone();
+}
+function runTimeline(rateMultiplier) {
+clearSyncTimers();
+let elapsed = 0;
+sequence.forEach((step) => {
+const t = setTimeout(() => { if (isSpeaking) setTargetPhoneme(step); }, elapsed);
+syncTimers.push(t);
+elapsed += step.dur * rateMultiplier;
+});
+syncTimers.push(setTimeout(() => { if (isSpeaking) setTargetPhoneme(REST_POSE); }, elapsed));
+}
+if ('speechSynthesis' in window) {
+const voices = getBobiVoiceList();
+const selected = voices.find((v) => v.name === preferredBobiVoiceName) || getBestToddlerVoice(voices);
+const utter = new SpeechSynthesisUtterance(text);
+utter.lang = 'en-US';
+if (selected) utter.voice = selected;
+const isNativeChild = selected && /ana|child|kid|junior/i.test(selected.name);
+const isLightMale = selected && /aaron|daniel|matthew|liam|ryan|oliver|david|mark/i.test(selected.name);
+utter.rate = 0.90;
+utter.pitch = isNativeChild ? 1.15 : (isLightMale ? 1.52 : 1.38);
+let started = false;
+utter.onstart = () => { if (!started) { started = true; runTimeline(1 / utter.rate); } };
+utter.onend = finishSpeech;
+utter.onerror = finishSpeech;
+window.speechSynthesis.speak(utter);
+setTimeout(() => { if (isSpeaking && !started) { started = true; runTimeline(1 / utter.rate); } }, 250);
+} else {
+runTimeline(1.1);
+syncTimers.push(setTimeout(finishSpeech, sequence.length * 100));
+}
+}
+// Simple Interactive Reply & Speech Recognition
+function addLogEntry(speaker, text) {
+const log = byId('chatLog');
+const div = document.createElement('div');
+div.className = 'log-entry';
+div.innerHTML = <strong>${speaker}:</strong> ${text};
+log.appendChild(div);
+log.scrollTop = log.scrollHeight;
+}
+function generateBobiReply(userMsg) {
+const lower = userMsg.toLowerCase();
+if (/hello|hi|hey/.test(lower)) return "Hi! I'm so happy to see you! What's your name?";
+if (/how are you/.test(lower)) return "I'm super good! Ready to practice English!";
+if (/name/.test(lower)) return "My name is Bobi! I'm a little boy who loves talking with you!";
+return Yay! You said: "${userMsg}". Can you tell me more?;
+}
+function handleUserMessage(msg) {
+const clean = msg.trim();
+if (!clean) return;
+addLogEntry('You', clean);
+const reply = generateBobiReply(clean);
+addLogEntry('Bobi', reply);
+speakWithBobiLipSync(reply);
+}
+byId('sendBtn').addEventListener('click', () => {
+const input = byId('userInput');
+handleUserMessage(input.value);
+input.value = '';
+});
+byId('userInput').addEventListener('keydown', (e) => {
+if (e.key === 'Enter') byId('sendBtn').click();
+});
+// Microphone Speech-to-Text
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SpeechRec) {
+const rec = new SpeechRec();
+rec.lang = 'en-US';
+const micBtn = byId('micBtn');
+micBtn.addEventListener('click', () => {
+stopSpeaking();
+micBtn.classList.add('listening');
+micBtn.textContent = 'Listening...';
+rec.start();
+});
+rec.onresult = (e) => {
+const transcript = e.results[0][0].transcript;
+handleUserMessage(transcript);
+};
+rec.onend = () => {
+micBtn.classList.remove('listening');
+micBtn.textContent = '📞 Talk to Bobi';
+};
+} else {
+byId('micBtn').style.display = 'none';
+}
+// Build Phonics Grid
+const grid = byId('phonicsGrid');
+PHONEMES.forEach((p) => {
+const card = document.createElement('div');
+card.className = 'phoneme-card';
+card.innerHTML = <div class="phoneme-card-code">${p.code}</div><div class="phoneme-card-sample">${p.sample}</div>;
+card.addEventListener('click', () => {
+byId('phonicsOverlay').classList.remove('open');
+speakWithBobiLipSync(p.sample);
+});
+grid.appendChild(card);
+});
+// Modal Controls
+byId('openPhonicsBtn').onclick = () => byId('phonicsOverlay').classList.add('open');
+byId('closePhonicsBtn').onclick = () => byId('phonicsOverlay').classList.remove('open');
+byId('openSettingsBtn').onclick = () => byId('settingsOverlay').classList.add('open');
+byId('closeSettingsBtn').onclick = () => byId('settingsOverlay').classList.remove('open');
+byId('testSpeakBtn').addEventListener('click', () => {
+const phrase = byId('testPhraseInput').value.trim() || 'Hello! I am Bobi.';
+byId('settingsOverlay').classList.remove('open');
+addLogEntry('Bobi', phrase);
+speakWithBobiLipSync(phrase);
+});
+setTargetPhoneme(REST_POSE);
