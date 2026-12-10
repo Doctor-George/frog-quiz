@@ -92,7 +92,6 @@
       user-select: none;
     }
 
-    /* Fallback prompt if bobi-avatar.png isn't found */
     .img-missing-hint {
       position: absolute;
       inset: 0;
@@ -211,7 +210,6 @@
     .log-entry { margin-bottom: 6px; }
     .log-entry strong { color: var(--primary); }
 
-    /* Modal Sheets */
     .overlay {
       display: none;
       position: fixed;
@@ -268,7 +266,6 @@
       cursor: pointer;
     }
 
-    /* Phonics Grid */
     .phonics-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -298,12 +295,11 @@
         <p>American English Conversation Partner</p>
       </div>
       <div class="icon-btns">
-        <button id="openPhonicsBtn" title="44 Mouth Shapes">👄</button>
+        <button id="openPhonicsBtn" title="Phonic Mouth Shapes">👄</button>
         <button id="openSettingsBtn" title="Voice Settings">⚙️</button>
       </div>
     </header>
 
-    <!-- 3D Portrait + Dynamic Lip-Sync Overlay -->
     <div id="bobiAvatarStage" class="bobi-avatar-stage">
       <img id="bobiPortrait" class="bobi-portrait-img" src="bobi-avatar.png" alt="Bobi" />
       <div id="imgMissingHint" class="img-missing-hint">
@@ -331,7 +327,6 @@
     </div>
   </div>
 
-  <!-- 44 Shapes Modal -->
   <div id="phonicsOverlay" class="overlay">
     <div class="modal">
       <div class="modal-head">
@@ -342,7 +337,6 @@
     </div>
   </div>
 
-  <!-- Settings Modal -->
   <div id="settingsOverlay" class="overlay">
     <div class="modal">
       <div class="modal-head">
@@ -365,32 +359,37 @@
   <script>
     const byId = (id) => document.getElementById(id);
 
-    // Auto-try alternate extensions or let user click to load Bobi's photo
     const portraitImg = byId('bobiPortrait');
     const missingHint = byId('imgMissingHint');
     const filePicker = byId('avatarFilePicker');
-    const fallbackNames = ['bobi-avatar.jpg', 'bobi-avatar.jpeg', 'bobi-avatar.webp', 'bobi.png', 'bobi.jpg'];
-Use code with caution.
-let fallbackIndex = 0;
-portraitImg.onerror = () => {
-if (fallbackIndex < fallbackNames.length) {
-portraitImg.src = fallbackNames[fallbackIndex++];
-} else {
-portraitImg.style.display = 'none';
-missingHint.style.display = 'flex';
+    const fallbackNames = new Array('bobi-avatar.jpg', 'bobi-avatar.jpeg', 'bobi-avatar.webp', 'bobi.png', 'bobi.jpg');
+    let fallbackIndex = 0;
+
+    function showMissingHint() {
+      portraitImg.style.display = 'none';
+      missingHint.style.display = 'flex';
+    }
+
+    portraitImg.onerror = () => {
+      if (fallbackIndex < fallbackNames.length) {
+        portraitImg.src = fallbackNames[fallbackIndex++];
+      } else {
+showMissingHint();
 }
 };
+if (portraitImg.complete && portraitImg.naturalWidth === 0) {
+showMissingHint();
+}
 missingHint.addEventListener('click', () => filePicker.click());
 filePicker.addEventListener('change', (e) => {
-const file = e.target.files[0];
+const file = e.target.files.item(0);
 if (!file) return;
 portraitImg.src = URL.createObjectURL(file);
 portraitImg.style.display = 'block';
 missingHint.style.display = 'none';
 });
-// Core Viseme / Mouth Poses
 const REST_POSE = { id: 0, code: 'REST', open: 0.0, w: 22, round: 0, upperT: 0, tongueTip: 0, dur: 90, sample: 'rest' };
-const PHONEMES = [
+const PHONEMES = new Array(
 { id: 1,  code: 'AA', open: 0.90, w: 24, round: 0.1, upperT: 0.2, tongueTip: 0.0, dur: 115, sample: 'father' },
 { id: 2,  code: 'AE', open: 0.78, w: 28, round: 0.0, upperT: 0.4, tongueTip: 0.0, dur: 110, sample: 'cat' },
 { id: 3,  code: 'EE', open: 0.42, w: 31, round: 0.0, upperT: 0.8, tongueTip: 0.0, dur: 105, sample: 'see' },
@@ -403,8 +402,9 @@ const PHONEMES = [
 { id: 10, code: 'SZ', open: 0.25, w: 26, round: 0.0, upperT: 0.8, tongueTip: 0.0, dur: 90, sample: 'sun' },
 { id: 11, code: 'CH', open: 0.45, w: 19, round: 0.6, upperT: 0.5, tongueTip: 0.0, dur: 95, sample: 'cheese' },
 { id: 12, code: 'R',  open: 0.40, w: 18, round: 0.6, upperT: 0.2, tongueTip: 0.2, dur: 95, sample: 'red' }
-];
-const byCode = Object.fromEntries(PHONEMES.map((p) => [p.code, p]));
+);
+const byCode = {};
+PHONEMES.forEach((p) => { byCode[p.code] = p; });
 function buildMouthGeometry(p) {
 const h = Math.max(3, p.open * 26);
 const w = p.w;
@@ -441,11 +441,11 @@ stage.classList.remove('active-mouth');
 }
 function textToPhonemeSequence(text) {
 const words = text.toUpperCase().replace(/[^A-Z\s]/g, '').split(/\s+/).filter(Boolean);
-const seq = [];
+const seq = new Array();
 words.forEach((word, wi) => {
 for (let i = 0; i < word.length; i++) {
-const ch = word[i];
-const next = word[i + 1] || '';
+const ch = word.charAt(i);
+const next = word.charAt(i + 1) || '';
 if (ch === 'T' && next === 'H') { seq.push(byCode.TH); i++; }
 else if ((ch === 'C' || ch === 'S') && next === 'H') { seq.push(byCode.CH); i++; }
 else if ('MBP'.includes(ch)) seq.push(byCode.MBP);
@@ -464,13 +464,12 @@ if (wi < words.length - 1) seq.push(REST_POSE);
 seq.push(REST_POSE);
 return seq;
 }
-// Speech & Child/Boy Voice Selection
-let syncTimers = [];
+let syncTimers = new Array();
 let isSpeaking = false;
 let preferredBobiVoiceName = '';
 function clearSyncTimers() {
 syncTimers.forEach(clearTimeout);
-syncTimers = [];
+syncTimers = new Array();
 }
 function stopSpeaking() {
 clearSyncTimers();
@@ -480,21 +479,21 @@ setTargetPhoneme(REST_POSE);
 byId('phoneFrame').classList.remove('speaking');
 }
 function getBobiVoiceList() {
-if (!('speechSynthesis' in window)) return [];
+if (!('speechSynthesis' in window)) return new Array();
 return window.speechSynthesis.getVoices().filter((v) => v.lang && /^en(-|_)/i.test(v.lang));
 }
 function getBestToddlerVoice(voices) {
-const priority = [
-/ana/i,                                   // Microsoft Edge natural child voice
-/child|kid|junior|justin|ivy/i,           // True child voices
-/aaron|daniel|matthew|liam|ryan|oliver/i, // Lighter male voices (sound like a young boy at pitch 1.5)
+const priority = new Array(
+/ana/i,
+/child|kid|junior|justin|ivy/i,
+/aaron|daniel|matthew|liam|ryan|oliver/i,
 /google us english|aria|jenny/i
-];
+);
 for (const rx of priority) {
 const match = voices.find((v) => rx.test(v.name));
 if (match) return match;
 }
-return voices[0] || null;
+return voices.at(0) || null;
 }
 function populateBobiVoicePicker() {
 const picker = byId('bobiVoiceSelect');
@@ -578,7 +577,6 @@ runTimeline(1.1);
 syncTimers.push(setTimeout(finishSpeech, sequence.length * 100));
 }
 }
-// Simple Interactive Reply & Speech Recognition
 function addLogEntry(speaker, text) {
 const log = byId('chatLog');
 const div = document.createElement('div');
@@ -610,7 +608,6 @@ input.value = '';
 byId('userInput').addEventListener('keydown', (e) => {
 if (e.key === 'Enter') byId('sendBtn').click();
 });
-// Microphone Speech-to-Text
 const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (SpeechRec) {
 const rec = new SpeechRec();
@@ -623,7 +620,7 @@ micBtn.textContent = 'Listening...';
 rec.start();
 });
 rec.onresult = (e) => {
-const transcript = e.results[0][0].transcript;
+const transcript = e.results.item(0).item(0).transcript;
 handleUserMessage(transcript);
 };
 rec.onend = () => {
@@ -633,7 +630,6 @@ micBtn.textContent = '📞 Talk to Bobi';
 } else {
 byId('micBtn').style.display = 'none';
 }
-// Build Phonics Grid
 const grid = byId('phonicsGrid');
 PHONEMES.forEach((p) => {
 const card = document.createElement('div');
@@ -645,7 +641,6 @@ speakWithBobiLipSync(p.sample);
 });
 grid.appendChild(card);
 });
-// Modal Controls
 byId('openPhonicsBtn').onclick = () => byId('phonicsOverlay').classList.add('open');
 byId('closePhonicsBtn').onclick = () => byId('phonicsOverlay').classList.remove('open');
 byId('openSettingsBtn').onclick = () => byId('settingsOverlay').classList.add('open');
