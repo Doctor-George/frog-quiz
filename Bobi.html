@@ -92,6 +92,26 @@
       user-select: none;
     }
 
+    /* Fallback prompt if bobi-avatar.png isn't found */
+    .img-missing-hint {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      cursor: pointer;
+      background: #f8fafc;
+    }
+    .img-missing-hint strong {
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
     /* Soft skin-tone patch that blends over static closed smile while speaking */
     .bobi-mouth-patch {
       position: absolute;
@@ -286,6 +306,11 @@
     <!-- 3D Portrait + Dynamic Lip-Sync Overlay -->
     <div id="bobiAvatarStage" class="bobi-avatar-stage">
       <img id="bobiPortrait" class="bobi-portrait-img" src="bobi-avatar.png" alt="Bobi" />
+      <div id="imgMissingHint" class="img-missing-hint">
+        <strong>Image not found</strong>
+        <span>Click here to select Bobi's photo from your computer</span>
+      </div>
+      <input type="file" id="avatarFilePicker" accept="image/*" style="display:none;" />
       <div class="bobi-mouth-patch"></div>
       <svg id="bobiMouthSvg" class="bobi-mouth-overlay" viewBox="0 0 100 60"></svg>
     </div>
@@ -340,23 +365,46 @@
   <script>
     const byId = (id) => document.getElementById(id);
 
-    // Core Viseme / Mouth Poses
-    const REST_POSE = { id: 0, code: 'REST', open: 0.0, w: 22, round: 0, upperT: 0, tongueTip: 0, dur: 90, sample: 'rest' };
-    const PHONEMES = [
-      { id: 1,  code: 'AA', open: 0.90, w: 24, round: 0.1, upperT: 0.2, tongueTip: 0.0, dur: 115, sample: 'father' },
-      { id: 2,  code: 'AE', open: 0.78, w: 28, round: 0.0, upperT: 0.4, tongueTip: 0.0, dur: 110, sample: 'cat' },
-      { id: 3,  code: 'EE', open: 0.42, w: 31, round: 0.0, upperT: 0.8, tongueTip: 0.0, dur: 105, sample: 'see' },
-      { id: 4,  code: 'OH', open: 0.75, w: 18, round: 0.8, upperT: 0.0, tongueTip: 0.0, dur: 115, sample: 'go' },
-      { id: 5,  code: 'OO', open: 0.45, w: 14, round: 1.0, upperT: 0.0, tongueTip: 0.0, dur: 110, sample: 'blue' },
-      { id: 6,  code: 'MBP', open: 0.04, w: 24, round: 0.0, upperT: 0.0, tongueTip: 0.0, dur: 85, sample: 'mom' },
-      { id: 7,  code: 'FV', open: 0.22, w: 25, round: 0.0, upperT: 0.9, tongueTip: 0.0, dur: 90, sample: 'five' },
-      { id: 8,  code: 'TH', open: 0.35, w: 24, round: 0.0, upperT: 0.6, tongueTip: 0.9, dur: 95, sample: 'think' },
+    // Auto-try alternate extensions or let user click to load Bobi's photo
+    const portraitImg = byId('bobiPortrait');
+    const missingHint = byId('imgMissingHint');
+    const filePicker = byId('avatarFilePicker');
+    const fallbackNames = ['bobi-avatar.jpg', 'bobi-avatar.jpeg', 'bobi-avatar.webp', 'bobi.png', 'bobi.jpg'];
 Use code with caution.
+let fallbackIndex = 0;
+portraitImg.onerror = () => {
+if (fallbackIndex < fallbackNames.length) {
+portraitImg.src = fallbackNames[fallbackIndex++];
+} else {
+portraitImg.style.display = 'none';
+missingHint.style.display = 'flex';
+}
+};
+missingHint.addEventListener('click', () => filePicker.click());
+filePicker.addEventListener('change', (e) => {
+const file = e.target.files[0];
+if (!file) return;
+portraitImg.src = URL.createObjectURL(file);
+portraitImg.style.display = 'block';
+missingHint.style.display = 'none';
+});
+// Core Viseme / Mouth Poses
+const REST_POSE = { id: 0, code: 'REST', open: 0.0, w: 22, round: 0, upperT: 0, tongueTip: 0, dur: 90, sample: 'rest' };
+const PHONEMES = [
+{ id: 1,  code: 'AA', open: 0.90, w: 24, round: 0.1, upperT: 0.2, tongueTip: 0.0, dur: 115, sample: 'father' },
+{ id: 2,  code: 'AE', open: 0.78, w: 28, round: 0.0, upperT: 0.4, tongueTip: 0.0, dur: 110, sample: 'cat' },
+{ id: 3,  code: 'EE', open: 0.42, w: 31, round: 0.0, upperT: 0.8, tongueTip: 0.0, dur: 105, sample: 'see' },
+{ id: 4,  code: 'OH', open: 0.75, w: 18, round: 0.8, upperT: 0.0, tongueTip: 0.0, dur: 115, sample: 'go' },
+{ id: 5,  code: 'OO', open: 0.45, w: 14, round: 1.0, upperT: 0.0, tongueTip: 0.0, dur: 110, sample: 'blue' },
+{ id: 6,  code: 'MBP', open: 0.04, w: 24, round: 0.0, upperT: 0.0, tongueTip: 0.0, dur: 85, sample: 'mom' },
+{ id: 7,  code: 'FV', open: 0.22, w: 25, round: 0.0, upperT: 0.9, tongueTip: 0.0, dur: 90, sample: 'five' },
+{ id: 8,  code: 'TH', open: 0.35, w: 24, round: 0.0, upperT: 0.6, tongueTip: 0.9, dur: 95, sample: 'think' },
 { id: 9,  code: 'L',  open: 0.48, w: 23, round: 0.0, upperT: 0.5, tongueTip: 0.8, dur: 90, sample: 'like' },
 { id: 10, code: 'SZ', open: 0.25, w: 26, round: 0.0, upperT: 0.8, tongueTip: 0.0, dur: 90, sample: 'sun' },
 { id: 11, code: 'CH', open: 0.45, w: 19, round: 0.6, upperT: 0.5, tongueTip: 0.0, dur: 95, sample: 'cheese' },
 { id: 12, code: 'R',  open: 0.40, w: 18, round: 0.6, upperT: 0.2, tongueTip: 0.2, dur: 95, sample: 'red' }
 ];
+const byCode = Object.fromEntries(PHONEMES.map((p) => [p.code, p]));
 function buildMouthGeometry(p) {
 const h = Math.max(3, p.open * 26);
 const w = p.w;
@@ -398,18 +446,18 @@ words.forEach((word, wi) => {
 for (let i = 0; i < word.length; i++) {
 const ch = word[i];
 const next = word[i + 1] || '';
-if (ch === 'T' && next === 'H') { seq.push(PHONEMES[7]); i++; }
-else if ((ch === 'C' || ch === 'S') && next === 'H') { seq.push(PHONEMES[10]); i++; }
-else if ('MBP'.includes(ch)) seq.push(PHONEMES[5]);
-else if ('FV'.includes(ch)) seq.push(PHONEMES[6]);
-else if ('E'.includes(ch)) seq.push(PHONEMES[2]);
-else if ('A'.includes(ch)) seq.push(PHONEMES[1]);
-else if ('O'.includes(ch)) seq.push(PHONEMES[3]);
-else if ('U'.includes(ch)) seq.push(PHONEMES[4]);
-else if ('L'.includes(ch)) seq.push(PHONEMES[8]);
-else if ('R'.includes(ch)) seq.push(PHONEMES[11]);
-else if ('SZ'.includes(ch)) seq.push(PHONEMES[9]);
-else seq.push(PHONEMES[0]);
+if (ch === 'T' && next === 'H') { seq.push(byCode.TH); i++; }
+else if ((ch === 'C' || ch === 'S') && next === 'H') { seq.push(byCode.CH); i++; }
+else if ('MBP'.includes(ch)) seq.push(byCode.MBP);
+else if ('FV'.includes(ch)) seq.push(byCode.FV);
+else if ('EI'.includes(ch)) seq.push(byCode.EE);
+else if ('A'.includes(ch)) seq.push(byCode.AE);
+else if ('O'.includes(ch)) seq.push(byCode.OH);
+else if ('U'.includes(ch)) seq.push(byCode.OO);
+else if ('L'.includes(ch)) seq.push(byCode.L);
+else if ('R'.includes(ch)) seq.push(byCode.R);
+else if ('SZ'.includes(ch)) seq.push(byCode.SZ);
+else seq.push(byCode.AA);
 }
 if (wi < words.length - 1) seq.push(REST_POSE);
 });
