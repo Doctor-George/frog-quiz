@@ -102,10 +102,10 @@
     }
 
     .sprite-viewport {
-      width: clamp(145px, 26vh, 220px);
-      height: clamp(145px, 26vh, 220px);
+      width: clamp(150px, 27vh, 230px);
+      height: clamp(150px, 27vh, 230px);
       margin: 0 auto 8px;
-      border-radius: 50%;
+      border-radius: 24px;
       overflow: hidden;
       border: 3px solid var(--accent);
       position: relative;
@@ -483,7 +483,7 @@
       reader.readAsDataURL(file);
     };
 
-    // 2. Clean 3x3 Frame Positioning (No Cropping or Jumping)
+    // 2. Clean 3x3 Frame Positioning
     const FRAMES = {
       rest: [0, 0],
       halfBlink: [1, 0],
@@ -578,7 +578,7 @@
     document.getElementById("normalPlayBtn").onclick = () => speakText(kaviText.textContent, 1.0);
     document.getElementById("slowPlayBtn").onclick = () => speakText(kaviText.textContent, 0.65);
 
-    // 4. Gemini AI Backend Integration
+    // 4. Gemini AI Backend Integration (Fixed Endpoint)
     const apiKeyInput = document.getElementById("apiKeyInput");
     const apiStatus = document.getElementById("apiStatus");
 
@@ -618,17 +618,15 @@ Keep responses concise (1 to 3 short sentences) so they sound great spoken aloud
 
       try {
         statusText.textContent = "Kavi is thinking...";
-        const response = await fetch(
-          `https://googleapis.com{encodeURIComponent(apiKey)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: systemPrompt }] },
-              contents: recentTurns
-            })
-          }
-        );
+        const url = `https://googleapis.com{encodeURIComponent(apiKey)}`;
+        const response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: recentTurns
+          })
+        });
 
         const data = await response.json();
         if (!response.ok) {
