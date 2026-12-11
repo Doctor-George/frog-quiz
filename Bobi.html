@@ -737,7 +737,7 @@ requestAnimationFrame(drawBobiFrame);
 // --- 4. Conversation: any language in, American English out ---
 // Bobi has his own backend (bobi-worker.js). Only Gemini's words are used; Bobi's own voice says them.
 // Paste your Worker's address here, ending in /token
-const WORKER_TOKEN_URL = "PASTE_BOBI_WORKER_URL/token";
+const WORKER_TOKEN_URL = "https://bobi-workerjs.gerek25.workers.dev/token";
 
 const $ = id => document.getElementById(id);
 const phoneFrame = $("phoneFrame"), callBtn = $("callBtn"), replyText = $("replyText"),
