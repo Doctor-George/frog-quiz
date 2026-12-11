@@ -418,7 +418,7 @@
         <button class="close-btn" data-close="passwordModal">×</button>
       </div>
       <p style="font-size: 0.82rem; color: var(--muted); margin: 0 0 8px;">
-        Enter your password to open Settings and manage the AI key.
+        Enter your password to open Settings.
       </p>
       <div class="api-row">
         <input type="password" id="unlockPassInput" placeholder="Enter password" />
@@ -443,7 +443,7 @@
       <div class="api-box">
         <div><strong>Gemini AI Key</strong> <span id="apiStatus" style="color: var(--primary);"></span></div>
         <div style="font-size: 0.72rem; color: var(--muted); margin-top: 2px;">
-          Stored locally in this browser. Protected by your teacher password.
+          Override the built-in key on this device if needed.
         </div>
         <div class="api-row">
           <input type="password" id="apiKeyInput" placeholder="Paste Gemini API key (AIza...)" />
@@ -454,7 +454,7 @@
       <div class="api-box">
         <div><strong>Change Settings Password</strong></div>
         <div style="font-size: 0.72rem; color: var(--muted); margin-top: 2px;">
-          Default password is <code>admin</code> unless changed below.
+          Default password is <code>admin</code>.
         </div>
         <div class="api-row">
           <input type="password" id="newPassInput" placeholder="New password" />
@@ -485,7 +485,10 @@
   </div>
 
   <script>
-    // Default password set to admin
+    // 1. Paste your Gemini API key inside the quotes below so any student scanning the QR code can talk right away:
+    const BUILT_IN_API_KEY = "PASTE_YOUR_GEMINI_API_KEY_HERE";
+
+    // 2. Teacher password to unlock the Settings icon:
     const DEFAULT_TEACHER_PASS = "admin";
 
     const sprite = document.getElementById("sprite");
@@ -494,7 +497,7 @@
     const statusText = document.getElementById("statusText");
     const micBtn = document.getElementById("micBtn");
 
-    // 1. Sprite Loader
+    // Sprite Loader
     const CANDIDATE_IMAGES = ["Kavi.jpg", "Kavi.png", "kavi.jpg", "kavi.png"];
     function tryLoadSprite(index = 0) {
       if (index >= CANDIDATE_IMAGES.length) {
@@ -523,7 +526,7 @@
       reader.readAsDataURL(file);
     };
 
-    // 2. Clean 3x3 Frame Positioning
+    // 3x3 Frame Positioning
     const FRAMES = {
       rest: [0, 0],
       halfBlink: [1, 0],
@@ -561,7 +564,7 @@
       setTimeout(() => renderFrame("rest"), 220);
     }, 3800);
 
-    // 3. US English Voice & Lip-Sync
+    // US English Voice & Lip-Sync
     function loadVoices() {
       const voices = speechSynthesis.getVoices();
       const usVoices = voices.filter(v => v.lang === "en-US");
@@ -618,7 +621,7 @@
     document.getElementById("normalPlayBtn").onclick = () => speakText(kaviText.textContent, 1.0);
     document.getElementById("slowPlayBtn").onclick = () => speakText(kaviText.textContent, 0.65);
 
-    // 4. Password Lock & Gemini AI Key Management
+    // Password Lock & Gemini AI Key Management
     const apiKeyInput = document.getElementById("apiKeyInput");
     const apiStatus = document.getElementById("apiStatus");
     const passwordModal = document.getElementById("passwordModal");
@@ -626,14 +629,23 @@
     const unlockPassInput = document.getElementById("unlockPassInput");
     const passError = document.getElementById("passError");
 
+    function getActiveApiKey() {
+      const override = localStorage.getItem("kavi_gemini_key");
+      if (override) return override;
+      if (BUILT_IN_API_KEY && BUILT_IN_API_KEY !== "PASTE_YOUR_GEMINI_API_KEY_HERE") {
+        return BUILT_IN_API_KEY;
+      }
+      return "";
+    }
+
     function getTeacherPassword() {
       return localStorage.getItem("kavi_teacher_pass") || DEFAULT_TEACHER_PASS;
     }
 
     function updateApiStatus() {
-      const savedKey = localStorage.getItem("kavi_gemini_key") || "";
-      apiKeyInput.value = savedKey;
-      apiStatus.textContent = savedKey ? "(Connected)" : "(Not set)";
+      const activeKey = getActiveApiKey();
+      apiKeyInput.value = localStorage.getItem("kavi_gemini_key") || "";
+      apiStatus.textContent = activeKey ? "(Ready)" : "(Not set)";
     }
     updateApiStatus();
 
@@ -685,9 +697,9 @@
     };
 
     async function generateKaviReply(userInput) {
-      const apiKey = localStorage.getItem("kavi_gemini_key");
+      const apiKey = getActiveApiKey();
       if (!apiKey) {
-        return "Hi! Please ask your teacher to unlock Settings and connect my AI key first.";
+        return "Hi! Please ask your teacher to add the AI key first.";
       }
 
       const systemPrompt = `You are Kavi, a warm, encouraging American English conversation partner for learners.
@@ -727,7 +739,7 @@ Keep responses concise (1 to 3 short sentences) so they sound great spoken aloud
       }
     }
 
-    // 5. UI Controls & Speech Recognition
+    // UI Controls & Speech Recognition
     document.getElementById("levelContainer").onclick = (e) => {
       if (!e.target.classList.contains("level-btn")) return;
       document.querySelectorAll(".level-btn").forEach(b => b.classList.remove("active"));
