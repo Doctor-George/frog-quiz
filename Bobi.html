@@ -735,9 +735,9 @@ function drawBobiFrame(now) {
 requestAnimationFrame(drawBobiFrame);
 
 // --- 4. Conversation: any language in, American English out ---
-// Same backend as AVI 5. Only Gemini's words are used; Bobi's own voice says them.
-const WORKER_TOKEN_URL = "https://avi5-english-backend.gerek25.workers.dev/token";
-const MODEL = "models/gemini-3.8-live";
+// Bobi has his own backend (bobi-worker.js). Only Gemini's words are used; Bobi's own voice says them.
+// Paste your Worker's address here, ending in /token
+const WORKER_TOKEN_URL = "PASTE_BOBI_WORKER_URL/token";
 
 const $ = id => document.getElementById(id);
 const phoneFrame = $("phoneFrame"), callBtn = $("callBtn"), replyText = $("replyText"),
@@ -750,34 +750,14 @@ const state = {
 };
 
 const LEVELS = {
-  toddler: { rate: 0.78, hello: "Hi! I'm Bobi. Say hi!",
-    guide: "The learner is a toddler, 1 to 3 years old, probably with a grown-up. Use one tiny sentence of 1 to 4 easy words. Teach one word at a time: animals, colors, family, food, toys. Say the word, say it again, and invite them to try. Celebrate any attempt. Never correct directly; just say it the right way." },
-  child: { rate: 0.88, hello: "Hi! I'm Bobi. What do you like to play?",
-    guide: "The learner is a child, 4 to 12 years old. Use short, familiar words and one or two short sentences. Make practice playful. Ask one simple question at a time." },
-  teen: { rate: 0.95, hello: "Hey! I'm Bobi. What's up today?",
-    guide: "The learner is a teen. Talk about school, hobbies, music, games and friends in natural everyday English. Never sound babyish. Point out the more natural way to say things." },
-  young: { rate: 1.02, hello: "Hey! I'm Bobi. What would you like to practice?",
-    guide: "The learner is a young adult. Use natural everyday American English useful for study, work, travel and friendships, including common phrases and polite versus casual forms." },
-  adult: { rate: 1.02, hello: "Hello! I'm Bobi. What would you like to practice?",
-    guide: "The learner is an adult. Use clear, respectful, natural American English useful for daily life, work and travel." },
-  auto: { rate: 1.02, hello: "Hi! I'm Bobi. You can speak any language. What would you like to say in English?",
-    guide: "The learner's age and level are unknown. Start with short, simple sentences, then adjust to how they speak. Do not guess their age aloud." }
+  toddler: { rate: 0.78, hello: "Hi! I'm Bobi. Say hi!" },
+  child: { rate: 0.88, hello: "Hi! I'm Bobi. What do you like to play?" },
+  teen: { rate: 0.95, hello: "Hey! I'm Bobi. What's up today?" },
+  young: { rate: 1.02, hello: "Hey! I'm Bobi. What would you like to practice?" },
+  adult: { rate: 1.02, hello: "Hello! I'm Bobi. What would you like to practice?" },
+  auto: { rate: 1.02, hello: "Hi! I'm Bobi. You can speak any language. What would you like to say in English?" }
 };
 const level = () => LEVELS[levelSelect.value];
-
-function buildInstruction() {
-  return `You are Bobi, a cheerful, patient American boy who is an English conversation partner and speaking coach.
-
-LANGUAGE: The user may speak any language. Understand it, but ALWAYS reply only in American English. Answer the meaning as a conversation partner.
-
-TEACHING HOW TO SAY IT: If the user asks how to say something, or says it in another language and wants to learn it, give the natural English word or sentence, say it once clearly by itself, and ask them to repeat it. When they repeat it, tell them honestly what was good and name at most one sound, word stress or grammar point to improve, with a simple mouth tip such as "put your tongue between your teeth". Then let them try again. If you could not hear it clearly, say so and ask again; never pretend. In ordinary chat, model the correct form naturally without lecturing.
-
-STYLE: Your words are shown as captions and read aloud. Use plain sentences only: no emojis, lists, symbols, phonetic spelling or hyphenated syllables. Keep each turn short, at most three sentences, and ask at most one question.
-
-SAFETY: Keep everything suitable for the learner's age. Never ask for a full name, address, school or contact details.
-
-LEVEL: ${level().guide}`;
-}
 
 function setMode(mode, label) {
   phoneFrame.classList.remove("listening", "speaking", "thinking");
@@ -817,6 +797,14 @@ function hush() {
   stopLipSyncAnimation();
 }
 
+// Start talking as soon as a whole sentence has arrived
+function speakFinishedSentences() {
+  const done = state.outputText.slice(state.spoken).match(/^[^]*[.!?]["']?(?=\s|$)/);
+  if (!done) return;
+  state.spoken += done[0].length;
+  if (done[0].trim()) say(done[0].trim());
+}
+
 // Speak whatever part of the reply has not been spoken yet
 function flushReply() {
   clearTimeout(state.flushTimer);
@@ -847,8 +835,9 @@ function handleMessage(message) {
     if (!state.outputText) { hush(); setMode("thinking", "Bobi is thinking..."); }
     state.outputText += words;
     state.lastReply = replyText.textContent = state.outputText.trim();
+    speakFinishedSentences();
   }
-  if (content.generationComplete) state.flushTimer = setTimeout(flushReply, 400);
+  if (content.generationComplete) state.flushTimer = setTimeout(flushReply, 150);
   if (content.turnComplete) {
     flushReply();
     addLog(state.inputText.trim(), state.outputText.trim());
@@ -898,6 +887,10 @@ async function startCall() {
     setMode(null, "Use an up-to-date browser over HTTPS to talk with Bobi.");
     return;
   }
+  if (WORKER_TOKEN_URL.startsWith("PASTE")) {
+    setMode(null, "Add your Worker address to this file first.");
+    return;
+  }
   hush();
   Object.assign(state, { inCall: true, ready: false, inputText: "", outputText: "", spoken: 0 });
   updateButton();
@@ -908,23 +901,12 @@ async function startCall() {
   try {
     const context = state.audioContext = new (window.AudioContext || window.webkitAudioContext)();
     await context.resume();
-    const response = await fetch(WORKER_TOKEN_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ language: "en-US", mode: "english-conversation" }) });
+    const response = await fetch(WORKER_TOKEN_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ level: levelSelect.value }) });
     const data = await response.json().catch(() => ({}));
     if (!state.inCall || state.audioContext !== context) return;
-    if (!response.ok || !data.token) throw new Error(data.error || "Could not get a session token.");
+    if (!response.ok || !data.token || !data.setup) throw new Error(data.error || "Could not get a session token.");
     const socket = state.socket = new WebSocket(`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=${encodeURIComponent(data.token)}`);
-    socket.onopen = () => {
-      const config = data.config || {};
-      socket.send(JSON.stringify({ setup: {
-        model: data.model || MODEL,
-        generationConfig: { responseModalities: config.responseModalities || ["AUDIO"], speechConfig: config.speechConfig },
-        systemInstruction: { parts: [{ text: buildInstruction() }] },
-        inputAudioTranscription: config.inputAudioTranscription || {},
-        outputAudioTranscription: config.outputAudioTranscription || {},
-        realtimeInputConfig: config.realtimeInputConfig,
-        sessionResumption: config.sessionResumption
-      } }));
-    };
+    socket.onopen = () => socket.send(JSON.stringify({ setup: data.setup }));
     socket.onmessage = async event => {
       try {
         let raw = event.data;
@@ -936,7 +918,7 @@ async function startCall() {
     socket.onclose = event => endCall(`Connection ended (${event.code}). Tap to try again.`);
   } catch (error) {
     console.warn(error);
-    endCall("Could not connect to Bobi. Please try again.");
+    endCall(`Could not connect: ${error.message}`);
   }
 }
 
