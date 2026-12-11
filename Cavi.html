@@ -357,26 +357,45 @@
         return "Network error. Please check your connection and try again!";
       }
     }
-
-
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const recognition = SpeechRecognition ? new SpeechRecognition() : null;
+    if (recognition) {
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.lang = navigator.language || "en-US";
+    }
 
     function addHistory(role, text) {
       history.push({ role, text });
-      document.getElementById("historyList").innerHTML = history.map(item => `<div class="history-item"><strong>${item.role}:</strong> ${item.text}</div>`).join("");
+      document.getElementById("historyList").innerHTML = history
+        .map(item => `<div class="history-item"><strong>${item.role}:</strong> ${item.text}</div>`)
+        .join("");
     }
 
     function startListening() {
-      if (!recognition) { statusText.textContent = "Speech recognition is not supported in this browser."; return; }
+      if (!recognition) {
+        statusText.textContent = "Mic not supported here — please open in Chrome or Safari.";
+        callActive = false;
+        updateCallUI();
+        return;
+      }
       if (!callActive || isSpeaking) return;
-      try { recognition.start(); } catch (e) {}
+      try {
+        statusText.textContent = "Starting microphone...";
+        recognition.start();
+      } catch (e) {
+        statusText.textContent = "Mic busy — tap the mic again.";
+      }
     }
 
     function endCall() {
-      callSessionId++; callActive = false; isListening = false;
+      callSessionId++;
+      callActive = false;
+      isListening = false;
       if (relistenTimer) { clearTimeout(relistenTimer); relistenTimer = null; }
-      speechSynthesis.cancel(); stopMouthAnimation();
+      speechSynthesis.cancel();
+      sharedAudio.pause();
+      stopMouthAnimation();
       if (recognition) { try { recognition.abort(); } catch (e) {} }
       updateCallUI();
       statusText.textContent = "Call ended. Tap the microphone to talk again";
@@ -385,30 +404,48 @@
     if (recognition) {
       recognition.onstart = () => {
         if (!callActive) { try { recognition.abort(); } catch (e) {} return; }
-        isListening = true; updateCallUI(); statusText.textContent = "Cavi is listening...";
+        isListening = true;
+        updateCallUI();
+        statusText.textContent = "Cavi is listening... Speak now!";
       };
+
       recognition.onresult = async (event) => {
-        const sessionAtResult = callSessionId; isListening = false;
+        const sessionAtResult = callSessionId;
+        isListening = false;
         if (!callActive) return;
+
         const transcript = event.results.item(0).item(0).transcript;
         addHistory("You", transcript);
+
         const reply = await generateCaviReply(transcript);
         if (!callActive || sessionAtResult !== callSessionId) return;
+
         caviText.textContent = reply;
         addHistory("Cavi", reply);
         speakText(reply, 1.0, true);
       };
 
-      recognition.onerror = () => {
+      recognition.onerror = (event) => {
         isListening = false;
+        if (event.error === "not-allowed") {
+          callActive = false;
+          statusText.textContent = "Mic permission blocked — allow microphone in browser settings.";
+        } else if (event.error === "no-speech") {
+          statusText.textContent = "No speech heard — tap the mic to try again.";
+          callActive = false;
+        } else {
+          statusText.textContent = "Mic error: " + event.error;
+          callActive = false;
+        }
         updateCallUI();
-        if (!callActive) statusText.textContent = "Tap the microphone to talk with Cavi";
       };
 
       recognition.onend = () => {
         isListening = false;
         updateCallUI();
-        if (!callActive && !isSpeaking) statusText.textContent = "Tap the microphone to talk with Cavi";
+        if (!callActive && !isSpeaking && statusText.textContent.includes("listening")) {
+          statusText.textContent = "Tap the microphone to talk with Cavi";
+        }
       };
     }
 
@@ -423,6 +460,7 @@
         startListening();
       }
     };
+
 
     endCallBtn.onclick = endCall;
   </script>
