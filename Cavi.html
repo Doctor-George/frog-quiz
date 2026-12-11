@@ -281,7 +281,7 @@
           sharedAudio.onplay = () => {
             isSpeaking = true;
             updateCallUI();
-            statusText.textContent = "Cavi is speaking...";
+            statusText.textContent = "Cavi (Leda AI) is speaking...";
             lipTimer = setInterval(() => {
               if (sharedAudio.paused || sharedAudio.ended) { finishSpeech(); return; }
               if (idx >= text.length) idx = 0;
@@ -293,8 +293,15 @@
           sharedAudio.onerror = () => { URL.revokeObjectURL(wavUrl); finishSpeech(); };
           await sharedAudio.play();
           return;
+        } else {
+          statusText.textContent = "TTS API: " + (data.error || res.status);
+          await new Promise(r => setTimeout(r, 2000));
         }
-      } catch (e) {}
+      } catch (e) {
+        statusText.textContent = "Audio/Net: " + e.message;
+        await new Promise(r => setTimeout(r, 2000));
+      }
+
 
       // Natural fallback if TTS is temporarily busy
       const utter = new SpeechSynthesisUtterance(text);
