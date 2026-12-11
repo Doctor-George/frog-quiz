@@ -278,7 +278,6 @@
       flex-shrink: 0;
     }
 
-    /* Modals */
     .modal {
       display: none;
       position: fixed;
@@ -325,46 +324,6 @@
 
     .slider-row input[type="range"] { width: 100%; }
 
-    .api-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      margin: 10px 0;
-      font-size: 0.8rem;
-    }
-
-    .api-row {
-      display: flex;
-      gap: 6px;
-      margin-top: 6px;
-    }
-
-    .api-row input {
-      flex: 1;
-      padding: 6px 8px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.8rem;
-    }
-
-    .save-btn {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 6px 12px;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-
-    .error-msg {
-      color: #d92b5a;
-      font-size: 0.78rem;
-      margin-top: 6px;
-      min-height: 18px;
-    }
-
     .history-item {
       padding: 7px 10px;
       border-radius: 10px;
@@ -383,7 +342,7 @@
       </div>
       <div class="header-actions">
         <button class="icon-btn" id="historyBtn" title="Conversation History">☷</button>
-        <button class="icon-btn" id="settingsBtn" title="Teacher Settings (Locked)">🔒</button>
+        <button class="icon-btn" id="settingsBtn" title="Voice & Avatar Settings">⚙️</button>
       </div>
     </header>
 
@@ -441,536 +400,304 @@
     </div>
   </div>
 
-  <!-- Password Lock Modal -->
-  <div class="modal" id="passwordModal">
-    <div class="modal-card" style="max-width: 340px;">
-      <div class="modal-header">
-        <h2>🔒 Teacher Access Only</h2>
-        <button class="close-btn" data-close="passwordModal">×</button>
-      </div>
-      <p style="font-size: 0.82rem; color: var(--muted); margin: 0 0 8px;">
-        Enter your password to open Settings.
-      </p>
-      <div class="api-row">
-        <input type="password" id="unlockPassInput" placeholder="Enter password" />
-        <button class="save-btn" id="unlockBtn">Unlock</button>
-      </div>
-      <div class="error-msg" id="passError"></div>
-    </div>
-  </div>
-
-  <!-- Settings & AI Modal -->
+  <!-- Settings Modal -->
   <div class="modal" id="settingsModal">
     <div class="modal-card">
       <div class="modal-header">
-        <h2>About Cavi & Teacher Settings</h2>
+        <h2>About Cavi & Voice Settings</h2>
         <button class="close-btn" data-close="settingsModal">×</button>
       </div>
-      <p style="font-size: 0.82rem; line-height: 1.4; margin-top: 0;">
-        <strong>Speak in any language. Cavi replies in American English.</strong>
-        Ask her how to say a word or sentence, then repeat it. Use 🐢 to hear it slowly.
-      </p>
+Ask her how to say a word or sentence, then repeat it. Use 🐢 to hear it slowly.
+Voice: Detecting US voice...
 
-      <div class="api-box">
-        <div><strong>Gemini AI Key</strong> <span id="apiStatus" style="color: var(--primary);"></span></div>
-        <div style="font-size: 0.72rem; color: var(--muted); margin-top: 2px;">
-          Override the built-in key on this device if needed.
-        </div>
-        <div class="api-row">
-          <input type="password" id="apiKeyInput" placeholder="Paste Gemini API key (AIza...)" />
-          <button class="save-btn" id="saveApiKeyBtn">Save</button>
-        </div>
-      </div>
 
-      <div class="api-box">
-        <div><strong>Change Settings Password</strong></div>
-        <div style="font-size: 0.72rem; color: var(--muted); margin-top: 2px;">
-          Default password is <code>admin</code>.
-        </div>
-        <div class="api-row">
-          <input type="password" id="newPassInput" placeholder="New password" />
-          <button class="save-btn" id="saveNewPassBtn">Update</button>
-        </div>
-        <div id="passSavedMsg" style="font-size: 0.74rem; color: var(--primary); margin-top: 4px;"></div>
-      </div>
+Girl Pitch: 1.22x
 
-      <div style="font-size: 0.82rem; margin-bottom: 6px;">
-        Voice: <strong id="voiceName">Detecting US voice...</strong>
-      </div>
-      <div class="slider-row">
-        Girl Pitch: <span id="pitchVal">1.22</span>x
-        <input type="range" id="pitchSlider" min="0.8" max="1.6" step="0.02" value="1.22" />
-      </div>
-      <div class="slider-row">
-        Mouth Y: <span id="mouthYVal">0</span>
-        <input type="range" id="mouthYSlider" min="-20" max="20" step="1" value="0" />
-      </div>
-      <div class="slider-row">
-        Mouth Scale: <span id="mouthScaleVal">1.00</span>
-        <input type="range" id="mouthScaleSlider" min="0.85" max="1.25" step="0.01" value="1.00" />
-      </div>
-      <button class="pill-btn" id="testLipSyncBtn" style="width: 100%; margin-top: 6px;">
-        🗣 Test Lip-Sync
-      </button>
-    </div>
-  </div>
 
-  <script>
-    // 1. Paste your Gemini API key inside the quotes below so any student scanning the QR code can talk right away:
-    const BUILT_IN_API_KEY = "PASTE_YOUR_GEMINI_API_KEY_HERE";
 
-    // 2. Teacher password to unlock the Settings icon:
-    const DEFAULT_TEACHER_PASS = "admin";
+Mouth Y: 0
 
-    const sprite = document.getElementById("sprite");
-    const missingBanner = document.getElementById("missingBanner");
-    const caviText = document.getElementById("caviText");
-    const statusText = document.getElementById("statusText");
-    const micBtn = document.getElementById("micBtn");
-    const endCallBtn = document.getElementById("endCallBtn");
 
-    // Sprite Loader (supports Cavi.jpg/png and existing Kavi.jpg/png)
-    const CANDIDATE_IMAGES = ["Cavi.jpg", "Cavi.png", "Kavi.jpg", "Kavi.png", "cavi.jpg", "kavi.jpg"];
-    function tryLoadSprite(index = 0) {
-      if (index >= CANDIDATE_IMAGES.length) {
-        missingBanner.classList.add("show");
-        return;
-      }
-      const img = new Image();
-      img.onload = () => {
-        sprite.style.backgroundImage = `url("${CANDIDATE_IMAGES[index]}")`;
-        missingBanner.classList.remove("show");
-      };
-      img.onerror = () => tryLoadSprite(index + 1);
-      img.src = CANDIDATE_IMAGES[index];
-    }
-    tryLoadSprite();
 
-    document.getElementById("pickImageBtn").onclick = () => document.getElementById("imageFileInput").click();
-    document.getElementById("imageFileInput").onchange = (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        sprite.style.backgroundImage = `url("${ev.target.result}")`;
-        missingBanner.classList.remove("show");
-      };
-      reader.readAsDataURL(file);
-    };
+Mouth Scale: 1.00
 
-    // 3x3 Frame Positioning
-    const FRAMES = {
-      rest: [0, 0],
-      halfBlink: [1, 0],
-      closed: [2, 0],
-      small: [0, 1],
-      A: [1, 1],
-      E: [2, 1],
-      I: [0, 2],
-      O: [1, 2],
-      U: [2, 2]
-    };
 
-    let currentFrame = "rest";
-    let mouthY = 0;
-    let mouthScale = 1.0;
-    let girlPitch = 1.22;
-    let selectedLevel = "Auto adapt";
-    let selectedVoice = null;
 
-    // Call & Speech State
-    let isSpeaking = false;
-    let isListening = false;
-    let callActive = false;
-    let callSessionId = 0;
-    let lipTimer = null;
-    let speechSafetyTimer = null;
-    let relistenTimer = null;
-    const history = [];
+🗣 Test Lip-Sync
 
-    function renderFrame(name) {
-      currentFrame = name;
-      const [col, row] = FRAMES[name] || FRAMES.rest;
-      sprite.style.backgroundPosition = `${col * 50}% ${row * 50}%`;
-      sprite.style.transform = `translateY(${mouthY}px) scale(${mouthScale})`;
-    }
 
-    function stopMouthAnimation() {
-      isSpeaking = false;
-      if (lipTimer) {
-        clearInterval(lipTimer);
-        lipTimer = null;
-      }
-      if (speechSafetyTimer) {
-        clearTimeout(speechSafetyTimer);
-        speechSafetyTimer = null;
-      }
-      renderFrame("rest");
-    }
-
-    function updateCallUI() {
-      if (callActive || isListening || isSpeaking) {
-        micBtn.classList.add("active-call");
-        endCallBtn.classList.add("show");
-      } else {
-        micBtn.classList.remove("active-call");
-        endCallBtn.classList.remove("show");
-      }
-    }
-
-    // Natural Idle Blink
-    setInterval(() => {
-      if (isSpeaking) return;
-      renderFrame("halfBlink");
-      setTimeout(() => { if (!isSpeaking) renderFrame("closed"); }, 70);
-      setTimeout(() => { if (!isSpeaking) renderFrame("halfBlink"); }, 150);
-      setTimeout(() => { if (!isSpeaking) renderFrame("rest"); }, 220);
-    }, 3800);
-
-    // US English Voice & Lip-Sync
-    function loadVoices() {
-      const voices = speechSynthesis.getVoices();
-      const usVoices = voices.filter(v => v.lang === "en-US");
-      selectedVoice =
-        usVoices.find(v => /samantha|ava|allison|zira|jenny|aria|female|girl/i.test(v.name)) ||
-        usVoices[0] ||
-        voices[0];
-      if (selectedVoice) {
-        document.getElementById("voiceName").textContent = selectedVoice.name;
-      }
-    }
-    speechSynthesis.onvoiceschanged = loadVoices;
-    loadVoices();
-
-    function charToViseme(ch) {
-      const c = ch.toLowerCase();
-      if ("aáà".includes(c)) return "A";
-      if ("eéè".includes(c)) return "E";
-      if ("iíy".includes(c)) return "I";
-      if ("oó".includes(c)) return "O";
-      if ("uúw".includes(c)) return "U";
-      if ("mbp".includes(c)) return "rest";
-      return "small";
-    }
-
-    function speakText(text, rate = 1.0, autoListenAfter = false) {
-      const sessionAtStart = callSessionId;
-      speechSynthesis.cancel();
-      stopMouthAnimation();
-      if (relistenTimer) {
-        clearTimeout(relistenTimer);
-        relistenTimer = null;
-      }
-
-      const utter = new SpeechSynthesisUtterance(text);
-      if (selectedVoice) utter.voice = selectedVoice;
-      utter.pitch = girlPitch;
-      utter.rate = rate;
-
-      let idx = 0;
-      const stepMs = rate < 1 ? 130 : 85;
-      const maxDurationMs = Math.max(2500, text.length * (rate < 1 ? 120 : 80) + 1500);
-
-      const finishSpeech = () => {
-        if (!isSpeaking) return;
-        stopMouthAnimation();
-        updateCallUI();
-        if (autoListenAfter && callActive && sessionAtStart === callSessionId) {
-          statusText.textContent = "Get ready to speak...";
-          relistenTimer = setTimeout(() => {
-            if (callActive && sessionAtStart === callSessionId) {
-              startListening();
-            }
-          }, 650);
-        } else if (!callActive) {
-          statusText.textContent = "Tap the microphone to talk with Cavi";
-        }
-      };
-
-      utter.onstart = () => {
-        if (sessionAtStart !== callSessionId && autoListenAfter) {
-          speechSynthesis.cancel();
-          return;
-        }
-        isSpeaking = true;
-        updateCallUI();
-        statusText.textContent = "Cavi is speaking...";
-        lipTimer = setInterval(() => {
-          if (!speechSynthesis.speaking) {
-            finishSpeech();
-            return;
-          }
-          if (idx >= text.length) idx = 0;
-          renderFrame(charToViseme(text[idx++]));
-        }, stepMs);
-
-        speechSafetyTimer = setTimeout(finishSpeech, maxDurationMs);
-      };
-
-      utter.onend = finishSpeech;
-      utter.onerror = finishSpeech;
-
-      speechSynthesis.speak(utter);
-    }
-
-    document.getElementById("normalPlayBtn").onclick = () => speakText(caviText.textContent, 1.0, false);
-    document.getElementById("slowPlayBtn").onclick = () => speakText(caviText.textContent, 0.65, false);
-
-    // Password Lock & Gemini AI Key Management
-    const apiKeyInput = document.getElementById("apiKeyInput");
-    const apiStatus = document.getElementById("apiStatus");
-    const passwordModal = document.getElementById("passwordModal");
-    const settingsModal = document.getElementById("settingsModal");
-    const unlockPassInput = document.getElementById("unlockPassInput");
-    const passError = document.getElementById("passError");
-
-    function getActiveApiKey() {
-      const override = localStorage.getItem("cavi_gemini_key");
-      if (override) return override;
-      if (BUILT_IN_API_KEY && BUILT_IN_API_KEY !== "PASTE_YOUR_GEMINI_API_KEY_HERE") {
-        return BUILT_IN_API_KEY;
-      }
-      return "";
-    }
-
-    function getTeacherPassword() {
-      return localStorage.getItem("cavi_teacher_pass") || DEFAULT_TEACHER_PASS;
-    }
-
-    function updateApiStatus() {
-      const activeKey = getActiveApiKey();
-      apiKeyInput.value = localStorage.getItem("cavi_gemini_key") || "";
-      apiStatus.textContent = activeKey ? "(Ready)" : "(Not set)";
-    }
-    updateApiStatus();
-
-    document.getElementById("settingsBtn").onclick = () => {
-      unlockPassInput.value = "";
-      passError.textContent = "";
-      passwordModal.classList.add("open");
-      setTimeout(() => unlockPassInput.focus(), 50);
-    };
-
-    function attemptUnlock() {
-      if (unlockPassInput.value === getTeacherPassword()) {
-        passwordModal.classList.remove("open");
-        updateApiStatus();
-        settingsModal.classList.add("open");
-      } else {
-        passError.textContent = "Incorrect password. Please try again.";
-        unlockPassInput.value = "";
-        unlockPassInput.focus();
-      }
-    }
-
-    document.getElementById("unlockBtn").onclick = attemptUnlock;
-    unlockPassInput.onkeydown = (e) => {
-      if (e.key === "Enter") attemptUnlock();
-    };
-
-    document.getElementById("saveApiKeyBtn").onclick = () => {
-      const val = apiKeyInput.value.trim();
-      if (val) {
-        localStorage.setItem("cavi_gemini_key", val);
-      } else {
-        localStorage.removeItem("cavi_gemini_key");
-      }
-      updateApiStatus();
-    };
-
-    document.getElementById("saveNewPassBtn").onclick = () => {
-      const newPass = document.getElementById("newPassInput").value.trim();
-      const msg = document.getElementById("passSavedMsg");
-      if (!newPass) {
-        msg.textContent = "Please enter a non-empty password.";
-        return;
-      }
-      localStorage.setItem("cavi_teacher_pass", newPass);
-      document.getElementById("newPassInput").value = "";
-      msg.textContent = "Password updated!";
-      setTimeout(() => (msg.textContent = ""), 2500);
-    };
-
-    async function generateCaviReply(userInput) {
-      const apiKey = getActiveApiKey();
-      if (!apiKey) {
-        return "Hi! Please ask your teacher to add the AI key first.";
-      }
-
-      const systemPrompt = `You are Cavi, a warm, encouraging American English conversation partner for learners.
-The user may speak in any language, and you ALWAYS reply in natural, friendly American English.
-Adapt your vocabulary, grammar, and sentence length to the learner's level: ${selectedLevel}.
-If they ask how to say something in English, give the natural American English phrase clearly and encourage them to repeat it.
-Keep responses concise (1 to 3 short sentences) so they sound great spoken aloud. Do not use emojis or markdown formatting.`;
-
-      const recentTurns = history.slice(-8).map(item => ({
-        role: item.role === "You" ? "user" : "model",
-        parts: [{ text: item.text }]
-      }));
-
-      try {
-        statusText.textContent = "Cavi is thinking...";
-        const host = ["generativelanguage", "googleapis", "com"].join(".");
-        const endpoint = `https://${host}/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-        const response = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents: recentTurns
-          })
-        });
-
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data.error?.message || `HTTP ${response.status}`);
-        }
-
-        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-        return reply || "Sorry, I didn't catch that. Could you say it again?";
-      } catch (err) {
-        return `I had trouble connecting to the AI (${err.message}). Please ask your teacher to check Settings.`;
-      }
-    }
-
-    // UI Controls & Speech Recognition
-    document.getElementById("levelContainer").onclick = (e) => {
-      if (!e.target.classList.contains("level-btn")) return;
-      document.querySelectorAll(".level-btn").forEach(b => b.classList.remove("active"));
-      e.target.classList.add("active");
-      selectedLevel = e.target.dataset.level;
-    };
-
-    document.getElementById("historyBtn").onclick = () => document.getElementById("historyModal").classList.add("open");
-    document.querySelectorAll("[data-close]").forEach(btn => {
-      btn.onclick = () => document.getElementById(btn.dataset.close).classList.remove("open");
-    });
-
-    document.getElementById("pitchSlider").oninput = (e) => {
-      girlPitch = parseFloat(e.target.value);
-      document.getElementById("pitchVal").textContent = girlPitch.toFixed(2);
-    };
-    document.getElementById("mouthYSlider").oninput = (e) => {
-      mouthY = parseInt(e.target.value, 10);
-      document.getElementById("mouthYVal").textContent = mouthY;
-      renderFrame(currentFrame);
-    };
-    document.getElementById("mouthScaleSlider").oninput = (e) => {
-      mouthScale = parseFloat(e.target.value);
-      document.getElementById("mouthScaleVal").textContent = mouthScale.toFixed(2);
-      renderFrame(currentFrame);
-    };
-
-    document.getElementById("testLipSyncBtn").onclick = () => {
-      const seq = ["rest", "halfBlink", "closed", "rest", "small", "A", "E", "I", "O", "U", "rest"];
-      stopMouthAnimation();
-      isSpeaking = true;
-      seq.forEach((f, i) => {
-        setTimeout(() => {
-          renderFrame(f);
-          if (i === seq.length - 1) stopMouthAnimation();
-        }, i * 260);
-      });
-    };
-
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const recognition = SpeechRecognition ? new SpeechRecognition() : null;
-
-    function addHistory(role, text) {
-      history.push({ role, text });
-      const list = document.getElementById("historyList");
-      list.innerHTML = history
-        .map(item => `<div class="history-item"><strong>${item.role}:</strong> ${item.text}</div>`)
-        .join("");
-    }
-
-    function startListening() {
-      if (!recognition) {
-        statusText.textContent = "Speech recognition is not supported in this browser.";
-        return;
-      }
-      if (!callActive || isSpeaking) return;
-      try {
-        recognition.start();
-      } catch (e) {}
-    }
-
-    function endCall() {
-      callSessionId++;
-      callActive = false;
-      isListening = false;
-      if (relistenTimer) {
-        clearTimeout(relistenTimer);
-        relistenTimer = null;
-      }
-      speechSynthesis.cancel();
-      stopMouthAnimation();
-      if (recognition) {
-        try {
-          recognition.abort();
-        } catch (e) {}
-      }
-      updateCallUI();
-      statusText.textContent = "Call ended. Tap the microphone to talk again";
-    }
-
-    if (recognition) {
-      recognition.onstart = () => {
-        if (!callActive) {
-          try { recognition.abort(); } catch (e) {}
-          return;
-        }
-        isListening = true;
-        updateCallUI();
-        statusText.textContent = "Cavi is listening...";
-      };
-
-      recognition.onresult = async (event) => {
-        const sessionAtResult = callSessionId;
-        isListening = false;
-        if (!callActive) return;
-
-        const transcript = event.results[0][0].transcript;
-        addHistory("You", transcript);
-
-        const reply = await generateCaviReply(transcript);
-        if (!callActive || sessionAtResult !== callSessionId) return;
-
-        caviText.textContent = reply;
-        addHistory("Cavi", reply);
-        speakText(reply, 1.0, true);
-      };
-
-      recognition.onerror = () => {
-        isListening = false;
-        updateCallUI();
-        if (!callActive) {
-          statusText.textContent = "Tap the microphone to talk with Cavi";
-        }
-      };
-
-      recognition.onend = () => {
-        isListening = false;
-        updateCallUI();
-        if (!callActive && !isSpeaking) {
-          statusText.textContent = "Tap the microphone to talk with Cavi";
-        }
-      };
-    }
-
-    micBtn.onclick = () => {
-      if (!callActive) {
-        callSessionId++;
-        callActive = true;
-        updateCallUI();
-        startListening();
-      } else if (!isListening && !isSpeaking) {
-        startListening();
-      }
-    };
-
-    endCallBtn.onclick = endCall;
-  </script>
-</body>
-</html>
+const sprite = document.getElementById("sprite");
+const missingBanner = document.getElementById("missingBanner");
+const caviText = document.getElementById("caviText");
+const statusText = document.getElementById("statusText");
+const micBtn = document.getElementById("micBtn");
+const endCallBtn = document.getElementById("endCallBtn");
+const CANDIDATE_IMAGES = ["Cavi.jpg", "Cavi.png", "Kavi.jpg", "Kavi.png", "cavi.jpg", "kavi.jpg"];
+function tryLoadSprite(index = 0) {
+if (index >= CANDIDATE_IMAGES.length) {
+missingBanner.classList.add("show");
+return;
+}
+const img = new Image();
+img.onload = () => {
+sprite.style.backgroundImage = url("${CANDIDATE_IMAGES[index]}");
+missingBanner.classList.remove("show");
+};
+img.onerror = () => tryLoadSprite(index + 1);
+img.src = CANDIDATE_IMAGES[index];
+}
+tryLoadSprite();
+document.getElementById("pickImageBtn").onclick = () => document.getElementById("imageFileInput").click();
+document.getElementById("imageFileInput").onchange = (e) => {
+const file = e.target.files[0];
+if (!file) return;
+const reader = new FileReader();
+reader.onload = (ev) => {
+sprite.style.backgroundImage = url("${ev.target.result}");
+missingBanner.classList.remove("show");
+};
+reader.readAsDataURL(file);
+};
+const FRAMES = {
+rest:,
+halfBlink:,
+closed:,
+small:,
+A:,
+E:,
+I:,
+O:,
+U: [2, 2]
+};
+let currentFrame = "rest";
+let mouthY = 0;
+let mouthScale = 1.0;
+let girlPitch = 1.22;
+let selectedLevel = "Auto adapt";
+let selectedVoice = null;
+let isSpeaking = false;
+let isListening = false;
+let callActive = false;
+let callSessionId = 0;
+let lipTimer = null;
+let speechSafetyTimer = null;
+let relistenTimer = null;
+const history = [];
+function renderFrame(name) {
+currentFrame = name;
+const [col, row] = FRAMES[name] || FRAMES.rest;
+sprite.style.backgroundPosition = ${col * 50}% ${row * 50}%;
+sprite.style.transform = translateY(${mouthY}px) scale(${mouthScale});
+}
+function stopMouthAnimation() {
+isSpeaking = false;
+if (lipTimer) { clearInterval(lipTimer); lipTimer = null; }
+if (speechSafetyTimer) { clearTimeout(speechSafetyTimer); speechSafetyTimer = null; }
+renderFrame("rest");
+}
+function updateCallUI() {
+if (callActive || isListening || isSpeaking) {
+micBtn.classList.add("active-call");
+endCallBtn.classList.add("show");
+} else {
+micBtn.classList.remove("active-call");
+endCallBtn.classList.remove("show");
+}
+}
+setInterval(() => {
+if (isSpeaking) return;
+renderFrame("halfBlink");
+setTimeout(() => { if (!isSpeaking) renderFrame("closed"); }, 70);
+setTimeout(() => { if (!isSpeaking) renderFrame("halfBlink"); }, 150);
+setTimeout(() => { if (!isSpeaking) renderFrame("rest"); }, 220);
+}, 3800);
+function loadVoices() {
+const voices = speechSynthesis.getVoices();
+const usVoices = voices.filter(v => v.lang === "en-US");
+selectedVoice =
+usVoices.find(v => /samantha|ava|allison|zira|jenny|aria|female|girl/i.test(v.name)) ||
+usVoices[0] ||
+voices[0];
+if (selectedVoice) {
+document.getElementById("voiceName").textContent = selectedVoice.name;
+}
+}
+speechSynthesis.onvoiceschanged = loadVoices;
+loadVoices();
+function charToViseme(ch) {
+const c = ch.toLowerCase();
+if ("aáà".includes(c)) return "A";
+if ("eéè".includes(c)) return "E";
+if ("iíy".includes(c)) return "I";
+if ("oó".includes(c)) return "O";
+if ("uúw".includes(c)) return "U";
+if ("mbp".includes(c)) return "rest";
+return "small";
+}
+function speakText(text, rate = 1.0, autoListenAfter = false) {
+const sessionAtStart = callSessionId;
+speechSynthesis.cancel();
+stopMouthAnimation();
+if (relistenTimer) { clearTimeout(relistenTimer); relistenTimer = null; }
+const utter = new SpeechSynthesisUtterance(text);
+if (selectedVoice) utter.voice = selectedVoice;
+utter.pitch = girlPitch;
+utter.rate = rate;
+let idx = 0;
+const stepMs = rate < 1 ? 130 : 85;
+const maxDurationMs = Math.max(2500, text.length * (rate < 1 ? 120 : 80) + 1500);
+const finishSpeech = () => {
+if (!isSpeaking) return;
+stopMouthAnimation();
+updateCallUI();
+if (autoListenAfter && callActive && sessionAtStart === callSessionId) {
+statusText.textContent = "Get ready to speak...";
+relistenTimer = setTimeout(() => {
+if (callActive && sessionAtStart === callSessionId) startListening();
+}, 650);
+} else if (!callActive) {
+statusText.textContent = "Tap the microphone to talk with Cavi";
+}
+};
+utter.onstart = () => {
+if (sessionAtStart !== callSessionId && autoListenAfter) {
+speechSynthesis.cancel();
+return;
+}
+isSpeaking = true;
+updateCallUI();
+statusText.textContent = "Cavi is speaking...";
+lipTimer = setInterval(() => {
+if (!speechSynthesis.speaking) { finishSpeech(); return; }
+if (idx >= text.length) idx = 0;
+renderFrame(charToViseme(text[idx++]));
+}, stepMs);
+speechSafetyTimer = setTimeout(finishSpeech, maxDurationMs);
+};
+utter.onend = finishSpeech;
+utter.onerror = finishSpeech;
+speechSynthesis.speak(utter);
+}
+document.getElementById("normalPlayBtn").onclick = () => speakText(caviText.textContent, 1.0, false);
+document.getElementById("slowPlayBtn").onclick = () => speakText(caviText.textContent, 0.65, false);
+const settingsModal = document.getElementById("settingsModal");
+const historyModal = document.getElementById("historyModal");
+document.getElementById("settingsBtn").onclick = () => settingsModal.classList.add("open");
+document.getElementById("historyBtn").onclick = () => historyModal.classList.add("open");
+document.querySelectorAll("[data-close]").forEach(btn => {
+btn.onclick = () => {
+document.getElementById(btn.getAttribute("data-close")).classList.remove("open");
+};
+});
+document.querySelectorAll(".level-btn").forEach(btn => {
+btn.onclick = () => {
+document.querySelectorAll(".level-btn").forEach(b => b.classList.remove("active"));
+btn.classList.add("active");
+selectedLevel = btn.getAttribute("data-level");
+};
+});
+document.getElementById("pitchSlider").oninput = (e) => {
+girlPitch = parseFloat(e.target.value);
+document.getElementById("pitchVal").textContent = girlPitch.toFixed(2);
+};
+document.getElementById("mouthYSlider").oninput = (e) => {
+mouthY = parseInt(e.target.value, 10);
+document.getElementById("mouthYVal").textContent = mouthY;
+renderFrame(currentFrame);
+};
+document.getElementById("mouthScaleSlider").oninput = (e) => {
+mouthScale = parseFloat(e.target.value);
+document.getElementById("mouthScaleVal").textContent = mouthScale.toFixed(2);
+renderFrame(currentFrame);
+};
+document.getElementById("testLipSyncBtn").onclick = () => {
+settingsModal.classList.remove("open");
+speakText("Hi! Let's practice American English together!", 1.0, false);
+};
+async function generateCaviReply(userInput) {
+const systemPrompt = You are Cavi, a warm, encouraging American English conversation partner for learners. The student's selected level is "${selectedLevel}". Respond in natural, clear American English (keep replies concise—1 to 3 short sentences so they are easy to speak and repeat). If the student speaks in another language or asks how to say something, give the natural American English phrase and encourage them to repeat it.;
+try {
+statusText.textContent = "Cavi is thinking...";
+const response = await fetch("/api/chat", {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({ userInput, systemPrompt })
+});
+const data = await response.json();
+if (!response.ok || data.error) {
+return data.error || "Sorry, I had trouble connecting. Please try again!";
+}
+return data.reply;
+} catch (err) {
+return "Network error. Please check your connection and try again!";
+}
+}
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const recognition = SpeechRecognition ? new SpeechRecognition() : null;
+function addHistory(role, text) {
+history.push({ role, text });
+const list = document.getElementById("historyList");
+list.innerHTML = history
+.map(item => <div class="history-item"><strong>${item.role}:</strong> ${item.text}</div>)
+.join("");
+}
+function startListening() {
+if (!recognition) {
+statusText.textContent = "Speech recognition is not supported in this browser.";
+return;
+}
+if (!callActive || isSpeaking) return;
+try { recognition.start(); } catch (e) {}
+}
+function endCall() {
+callSessionId++;
+callActive = false;
+isListening = false;
+if (relistenTimer) { clearTimeout(relistenTimer); relistenTimer = null; }
+speechSynthesis.cancel();
+stopMouthAnimation();
+if (recognition) { try { recognition.abort(); } catch (e) {} }
+updateCallUI();
+statusText.textContent = "Call ended. Tap the microphone to talk again";
+}
+if (recognition) {
+recognition.onstart = () => {
+if (!callActive) { try { recognition.abort(); } catch (e) {} return; }
+isListening = true;
+updateCallUI();
+statusText.textContent = "Cavi is listening...";
+};
+recognition.onresult = async (event) => {
+const sessionAtResult = callSessionId;
+isListening = false;
+if (!callActive) return;
+const transcript = event.results[0][0].transcript;
+addHistory("You", transcript);
+const reply = await generateCaviReply(transcript);
+if (!callActive || sessionAtResult !== callSessionId) return;
+caviText.textContent = reply;
+addHistory("Cavi", reply);
+speakText(reply, 1.0, true);
+};
+recognition.onerror = () => {
+isListening = false;
+updateCallUI();
+if (!callActive) statusText.textContent = "Tap the microphone to talk with Cavi";
+};
+recognition.onend = () => {
+isListening = false;
+updateCallUI();
+if (!callActive && !isSpeaking) statusText.textContent = "Tap the microphone to talk with Cavi";
+};
+}
+micBtn.onclick = () => {
+if (!callActive) {
+callSessionId++;
+callActive = true;
+updateCallUI();
+startListening();
+} else if (!isListening && !isSpeaking) {
+startListening();
+}
+};
+endCallBtn.onclick = endCall;
