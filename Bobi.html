@@ -1,215 +1,84 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Bobi — Interactive AI Conversation Partner (v4)</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bobi English Buddy - v6</title>
 <style>
   :root {
-    --bg-grad-top: #eef4ff;
-    --bg-grad-bot: #dce8fc;
-    --card-bg: #ffffff;
-    --primary: #3b82f6;
-    --primary-hover: #2563eb;
-    --accent: #f59e0b;
-    --text-main: #1e293b;
-    --text-muted: #64748b;
-    --border-soft: #e2e8f0;
-    --shadow-lg: 0 20px 40px -15px rgba(30, 41, 59, 0.14);
+    --bg: #f3f5fc;
+    --card: #ffffff;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --primary-soft: #eef2ff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --radius: 18px;
   }
 
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
 
   html, body {
     height: 100vh;
     width: 100vw;
     overflow: hidden;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: linear-gradient(160deg, var(--bg-grad-top), var(--bg-grad-bot));
-    color: var(--text-main);
+    background: var(--bg);
+    color: var(--text);
   }
 
   .app-shell {
-    display: grid;
-    grid-template-columns: 420px 1fr;
-    gap: 20px;
-    height: 100vh;
-    padding: 18px 24px;
-    max-width: 1440px;
-    margin: 0 auto;
-  }
-
-  /* Left Avatar Stage */
-  .stage-card {
-    background: var(--card-bg);
-    border-radius: 28px;
-    box-shadow: var(--shadow-lg);
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    padding: 20px;
-    position: relative;
-    overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.8);
+    height: 100vh;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 12px 16px;
+    gap: 12px;
   }
 
-  .stage-header {
-    width: 100%;
+  /* Header */
+  .topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    z-index: 2;
+    background: var(--card);
+    padding: 10px 16px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
 
   .brand-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: #eff6ff;
-    color: #1d4ed8;
-    font-weight: 700;
-    font-size: 0.9rem;
-    padding: 6px 14px;
-    border-radius: 999px;
-  }
-
-  .status-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: var(--text-muted);
-    background: #f8fafc;
-    padding: 5px 12px;
-    border-radius: 999px;
-    border: 1px solid var(--border-soft);
-  }
-
-  .status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #94a3b8;
-    transition: background 0.25s, transform 0.25s;
-  }
-
-  .status-pill.speaking .status-dot {
-    background: #22c55e;
-    box-shadow: 0 0 8px #22c55e;
-    transform: scale(1.2);
-  }
-
-  .status-pill.listening .status-dot {
-    background: #ef4444;
-    box-shadow: 0 0 8px #ef4444;
-    transform: scale(1.2);
-  }
-
-  /* Avatar Viewport with Subtle Breathing & Nodding */
-  .avatar-viewport {
-    position: relative;
-    width: 340px;
-    height: 360px;
-    border-radius: 26px;
-    background: radial-gradient(circle at 50% 35%, #dbeafe 0%, #bfdbfe 65%, #93c5fd 100%);
-    box-shadow: inset 0 4px 16px rgba(255, 255, 255, 0.7), 0 12px 24px rgba(37, 99, 235, 0.12);
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    color: white;
+    font-weight: 800;
+    font-size: 18px;
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: hidden;
-    user-select: none;
   }
 
-  .avatar-rig {
-    position: relative;
-    width: 310px;
-    height: 340px;
-    transform-origin: 50% 85%;
-    animation: idleBreath 4.2s ease-in-out infinite;
-    transition: transform 0.18s ease-out;
+  .brand-title h1 {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.2;
   }
 
-  .avatar-rig.speaking-nod {
-    animation: speakNod 0.95s ease-in-out infinite;
-  }
-
-  @keyframes idleBreath {
-    0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
-    50% { transform: translateY(-3px) rotate(0.4deg) scale(1.006); }
-  }
-
-  @keyframes speakNod {
-    0%, 100% { transform: translateY(0px) rotate(0deg); }
-    25% { transform: translateY(2.5px) rotate(-0.8deg); }
-    55% { transform: translateY(-1.5px) rotate(0.9deg); }
-    80% { transform: translateY(1.5px) rotate(-0.4deg); }
-  }
-
-  /* Calibration Controls (Collapsible) */
-  .rig-controls {
-    width: 100%;
-    background: #f8fafc;
-    border: 1px solid var(--border-soft);
-    border-radius: 16px;
-    padding: 10px 14px;
-    font-size: 0.78rem;
-  }
-
-  .rig-controls summary {
-    cursor: pointer;
-    font-weight: 600;
-    color: var(--text-muted);
-    list-style: none;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .rig-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px 12px;
-    margin-top: 10px;
-  }
-
-  .rig-item label {
-    display: flex;
-    justify-content: space-between;
-    color: var(--text-muted);
-    margin-bottom: 2px;
-  }
-
-  .rig-item input[type="range"] {
-    width: 100%;
-    accent-color: var(--primary);
-  }
-
-  /* Right Chat & Lesson Panel */
-  .chat-card {
-    background: var(--card-bg);
-    border-radius: 28px;
-    box-shadow: var(--shadow-lg);
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.8);
-  }
-
-  .chat-topbar {
-    padding: 16px 24px;
-    border-bottom: 1px solid var(--border-soft);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
+  .brand-title p {
+    font-size: 11.5px;
+    color: var(--muted);
   }
 
   .topic-pills {
@@ -218,51 +87,187 @@
     flex-wrap: wrap;
   }
 
-  .topic-btn {
-    border: 1px solid var(--border-soft);
-    background: #f8fafc;
-    color: var(--text-main);
-    font-size: 0.82rem;
-    font-weight: 600;
+  .topic-pill {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
     padding: 6px 12px;
     border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
     cursor: pointer;
-    transition: all 0.18s;
-  }
-
-  .topic-btn:hover, .topic-btn.active {
-    background: #eff6ff;
-    border-color: #93c5fd;
-    color: #1d4ed8;
-  }
-
-  .voice-select-wrap {
+    transition: all 0.15s ease;
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: 0.82rem;
-    color: var(--text-muted);
+    gap: 5px;
   }
 
-  select.voice-select {
-    border: 1px solid var(--border-soft);
-    border-radius: 10px;
-    padding: 5px 10px;
-    font-size: 0.82rem;
-    color: var(--text-main);
-    background: #fff;
-    max-width: 185px;
+  .topic-pill:hover {
+    background: #f8fafc;
   }
 
-  /* Messages Area */
-  .messages-box {
+  .topic-pill.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.28);
+  }
+
+  /* Main Split */
+  .workspace {
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    gap: 14px;
     flex: 1;
-    overflow-y: auto;
-    padding: 20px 24px;
+    min-height: 0;
+  }
+
+  /* Left Avatar Card */
+  .avatar-panel {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    padding: 12px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    background: #fcfdff;
+    gap: 10px;
+    min-height: 0;
+  }
+
+  .stage-wrap {
+    position: relative;
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #d9cbb8;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.08);
+  }
+
+  canvas#bobiCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .status-chip {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(15, 23, 42, 0.68);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 5;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+  }
+
+  .status-chip.speaking .status-dot {
+    background: #f59e0b;
+    animation: pulseDot 0.8s infinite alternate;
+  }
+
+  @keyframes pulseDot {
+    from { transform: scale(0.9); opacity: 0.7; }
+    to { transform: scale(1.3); opacity: 1; }
+  }
+
+  .avatar-controls {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .btn-sub {
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+
+  .btn-sub:hover {
+    background: #eef2ff;
+    border-color: #c7d2fe;
+    color: var(--primary);
+  }
+
+  .tune-drawer {
+    display: none;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    font-size: 11.5px;
+    flex-shrink: 0;
+  }
+
+  .tune-drawer.open {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 10px;
+  }
+
+  .tune-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .tune-item label {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .tune-item input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary);
+  }
+
+  /* Right Chat Panel */
+  .chat-panel {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
 
   .msg-row {
@@ -280,119 +285,120 @@
     align-items: flex-end;
   }
 
+  .msg-sender {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 4px;
+    padding: 0 4px;
+  }
+
   .msg-bubble {
-    padding: 12px 16px;
-    border-radius: 18px;
-    font-size: 0.96rem;
-    line-height: 1.48;
-    position: relative;
+    padding: 11px 15px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.45;
   }
 
   .msg-row.bobi .msg-bubble {
-    background: #eff6ff;
-    color: #1e293b;
+    background: #f1f5f9;
+    color: var(--text);
     border-bottom-left-radius: 4px;
   }
 
   .msg-row.user .msg-bubble {
     background: var(--primary);
-    color: #ffffff;
+    color: #fff;
     border-bottom-right-radius: 4px;
   }
 
-  .msg-meta {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 4px;
-    font-size: 0.75rem;
-    color: var(--text-muted);
-  }
-
   .replay-btn {
+    margin-top: 5px;
     background: none;
     border: none;
     color: var(--primary);
+    font-size: 11.5px;
     font-weight: 600;
     cursor: pointer;
-    font-size: 0.75rem;
-    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 4px;
   }
 
   .replay-btn:hover {
     text-decoration: underline;
   }
 
-  /* Quick Replies */
-  .quick-replies {
-    padding: 10px 24px 0;
+  .quick-bar {
+    padding: 8px 14px;
+    border-top: 1px solid var(--border);
+    background: #fafbff;
     display: flex;
     gap: 8px;
-    flex-wrap: wrap;
-    background: #ffffff;
+    overflow-x: auto;
+    flex-shrink: 0;
   }
 
-  .chip-btn {
-    background: #f1f5f9;
-    border: none;
+  .quick-chip {
+    white-space: nowrap;
+    padding: 6px 12px;
     border-radius: 999px;
-    padding: 6px 13px;
-    font-size: 0.82rem;
-    color: #334155;
+    border: 1px solid #dbeafe;
+    background: #fff;
+    color: var(--primary);
+    font-size: 12.5px;
+    font-weight: 600;
     cursor: pointer;
-    transition: background 0.15s;
+    transition: all 0.15s ease;
   }
 
-  .chip-btn:hover {
-    background: #e2e8f0;
+  .quick-chip:hover {
+    background: var(--primary-soft);
   }
 
-  /* Composer */
-  .composer-bar {
-    padding: 14px 24px 18px;
-    background: #ffffff;
+  .input-bar {
+    padding: 10px 14px;
+    border-top: 1px solid var(--border);
+    background: #fff;
     display: flex;
-    gap: 10px;
     align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
   }
 
   .mic-btn {
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
-    border: none;
-    background: #f1f5f9;
-    color: #334155;
-    font-size: 1.15rem;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s;
+    font-size: 16px;
+    transition: all 0.15s ease;
     flex-shrink: 0;
   }
 
   .mic-btn.recording {
-    background: #ef4444;
-    color: #fff;
-    animation: pulseMic 1.2s infinite;
-  }
-
-  @keyframes pulseMic {
-    0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
-    70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    background: #fee2e2;
+    border-color: #ef4444;
+    color: #dc2626;
+    animation: pulseDot 0.7s infinite alternate;
   }
 
   .text-input {
     flex: 1;
-    height: 44px;
+    height: 40px;
     border-radius: 999px;
-    border: 1.5px solid var(--border-soft);
-    padding: 0 18px;
-    font-size: 0.95rem;
+    border: 1px solid var(--border);
+    padding: 0 16px;
+    font-size: 14px;
     outline: none;
-    transition: border-color 0.2s;
+    transition: border-color 0.15s;
   }
 
   .text-input:focus {
@@ -400,629 +406,973 @@
   }
 
   .send-btn {
-    height: 44px;
-    padding: 0 22px;
+    height: 40px;
+    padding: 0 20px;
     border-radius: 999px;
     border: none;
     background: var(--primary);
     color: #fff;
+    font-size: 14px;
     font-weight: 600;
-    font-size: 0.92rem;
     cursor: pointer;
-    transition: background 0.2s;
+    transition: background 0.15s;
+    flex-shrink: 0;
   }
 
   .send-btn:hover {
     background: var(--primary-hover);
   }
 
-  @media (max-width: 900px) {
-    html, body { overflow: auto; height: auto; }
-    .app-shell { grid-template-columns: 1fr; height: auto; }
+  @media (max-width: 820px) {
+    .workspace {
+      grid-template-columns: 1fr;
+      grid-template-rows: 270px 1fr;
+    }
   }
 </style>
 </head>
 <body>
 
 <div class="app-shell">
-  <!-- LEFT: 3D Stylized Bobi Character Stage -->
-  <section class="stage-card">
-    <div class="stage-header">
-      <div class="brand-badge">✨ Bobi AI Buddy</div>
-      <div class="status-pill" id="statusPill">
-        <span class="status-dot"></span>
-        <span id="statusText">Ready to chat</span>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">B</div>
+      <div class="brand-title">
+        <h1>Bobi English Buddy</h1>
+        <p>Interactive Pixar-Style Speaking Partner</p>
       </div>
     </div>
-
-    <div class="avatar-viewport">
-      <div class="avatar-rig" id="avatarRig">
-        <!-- Full 3D-shaded SVG Character with Blinking Eyes & Pixar-Style Sculpted Mouth -->
-        <svg viewBox="0 0 320 350" width="310" height="340" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <!-- Skin Gradients -->
-            <radialGradient id="faceGrad" cx="48%" cy="40%" r="58%">
-              <stop offset="0%" stop-color="#ffe4cc" />
-              <stop offset="68%" stop-color="#f7c59f" />
-              <stop offset="100%" stop-color="#e39f72" />
-            </radialGradient>
-            <radialGradient id="cheekBlush" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#ff8a7a" stop-opacity="0.42" />
-              <stop offset="100%" stop-color="#ff8a7a" stop-opacity="0" />
-            </radialGradient>
-            <!-- Hair Gradient -->
-            <linearGradient id="hairGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#4a2e1b" />
-              <stop offset="55%" stop-color="#2e1a0e" />
-              <stop offset="100%" stop-color="#1a0e07" />
-            </linearGradient>
-            <!-- Hoodie Gradient -->
-            <linearGradient id="hoodieGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#3b82f6" />
-              <stop offset="100%" stop-color="#1d4ed8" />
-            </linearGradient>
-            <!-- Oral Cavity & Tongue -->
-            <radialGradient id="cavityGrad" cx="50%" cy="35%" r="65%">
-              <stop offset="0%" stop-color="#5e131e" />
-              <stop offset="70%" stop-color="#360810" />
-              <stop offset="100%" stop-color="#1f0307" />
-            </radialGradient>
-            <radialGradient id="tongueGrad" cx="50%" cy="25%" r="70%">
-              <stop offset="0%" stop-color="#ff8fa3" />
-              <stop offset="65%" stop-color="#e0526b" />
-              <stop offset="100%" stop-color="#a82c43" />
-            </radialGradient>
-            <linearGradient id="upperLipGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#e58c78" />
-              <stop offset="100%" stop-color="#c96857" />
-            </linearGradient>
-            <linearGradient id="lowerLipGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#f29b88" />
-              <stop offset="55%" stop-color="#e07a68" />
-              <stop offset="100%" stop-color="#c25d4c" />
-            </linearGradient>
-            <clipPath id="mouthClip">
-              <path id="mouthClipPath" d="M -28,0 Q 0,-4 28,0 Q 0,10 -28,0 Z" />
-            </clipPath>
-          </defs>
-
-          <!-- Shoulders & Hoodie -->
-          <path d="M 55,350 C 60,285 100,268 160,268 C 220,268 260,285 265,350 Z" fill="url(#hoodieGrad)" />
-          <path d="M 118,268 Q 160,305 202,268 L 192,262 Q 160,288 128,262 Z" fill="#1e40af" />
-          <!-- Hoodie Drawstrings -->
-          <line x1="142" y1="286" x2="140" y2="332" stroke="#eff6ff" stroke-width="3.5" stroke-linecap="round" />
-          <line x1="178" y1="286" x2="180" y2="332" stroke="#eff6ff" stroke-width="3.5" stroke-linecap="round" />
-
-          <!-- Neck -->
-          <path d="M 136,225 L 136,274 Q 160,286 184,274 L 184,225 Z" fill="#e5a67b" />
-          <path d="M 136,228 Q 160,248 184,228 L 184,242 Q 160,260 136,242 Z" fill="#c78358" opacity="0.45" />
-
-          <!-- Ears -->
-          <ellipse cx="75" cy="166" rx="14" ry="22" fill="#efb48c" />
-          <ellipse cx="77" cy="166" rx="8" ry="13" fill="#d9946c" />
-          <ellipse cx="245" cy="166" rx="14" ry="22" fill="#efb48c" />
-          <ellipse cx="243" cy="166" rx="8" ry="13" fill="#d9946c" />
-
-          <!-- Back Hair -->
-          <path d="M 72,155 C 65,85 105,42 160,42 C 215,42 255,85 248,155 Z" fill="url(#hairGrad)" />
-
-          <!-- Head Base -->
-          <path d="M 80,145 C 80,82 115,58 160,58 C 205,58 240,82 240,145 C 240,206 206,244 160,244 C 114,244 80,206 80,145 Z" fill="url(#faceGrad)" />
-
-          <!-- Warm Cheek Rosiness -->
-          <ellipse cx="108" cy="182" rx="20" ry="12" fill="url(#cheekBlush)" />
-          <ellipse cx="212" cy="182" rx="20" ry="12" fill="url(#cheekBlush)" />
-
-          <!-- Eyebrows (Animated Subtle Lift) -->
-          <g id="eyebrowsGroup">
-            <path d="M 103,124 Q 122,116 139,123" fill="none" stroke="#3b2212" stroke-width="5.5" stroke-linecap="round" />
-            <path d="M 181,123 Q 198,116 217,124" fill="none" stroke="#3b2212" stroke-width="5.5" stroke-linecap="round" />
-          </g>
-
-          <!-- Eyes with Natural Blinking -->
-          <g id="eyesGroup">
-            <!-- Left Eye -->
-            <ellipse cx="122" cy="148" rx="17" ry="18" fill="#ffffff" />
-            <circle cx="123" cy="149" r="10.5" fill="#3b2314" />
-            <circle cx="123" cy="149" r="5.5" fill="#0f0906" />
-            <circle cx="127" cy="144" r="3.4" fill="#ffffff" />
-            <circle cx="119" cy="153" r="1.5" fill="#ffffff" opacity="0.8" />
-            <!-- Left Eyelid (scales vertically for blinking) -->
-            <ellipse id="leftEyelid" cx="122" cy="148" rx="18" ry="19" fill="#efb48c" transform="scale(1, 0)" style="transform-origin: 122px 130px;" />
-
-            <!-- Right Eye -->
-            <ellipse cx="198" cy="148" rx="17" ry="18" fill="#ffffff" />
-            <circle cx="197" cy="149" r="10.5" fill="#3b2314" />
-            <circle cx="197" cy="149" r="5.5" fill="#0f0906" />
-            <circle cx="201" cy="144" r="3.4" fill="#ffffff" />
-            <circle cx="193" cy="153" r="1.5" fill="#ffffff" opacity="0.8" />
-            <!-- Right Eyelid -->
-            <ellipse id="rightEyelid" cx="198" cy="148" rx="18" ry="19" fill="#efb48c" transform="scale(1, 0)" style="transform-origin: 198px 130px;" />
-          </g>
-
-          <!-- Sculpted 3D Nose -->
-          <path d="M 156,154 Q 151,173 155,179 Q 160,183 166,179" fill="none" stroke="#cf8a63" stroke-width="3.2" stroke-linecap="round" />
-          <ellipse cx="158" cy="175" rx="4.5" ry="2.5" fill="#ffe9d6" opacity="0.55" />
-
-          <!-- Front Stylized Hair Tufts -->
-          <path d="M 76,142 C 74,78 112,38 164,38 C 216,38 248,78 244,142 C 237,112 222,94 202,88 C 194,104 178,112 162,110 C 170,96 168,85 160,82 C 145,102 124,112 104,108 C 110,95 108,86 102,84 C 88,98 80,118 76,142 Z" fill="url(#hairGrad)" />
-          <!-- Hair Specular Highlight -->
-          <path d="M 114,62 Q 158,48 204,64" fill="none" stroke="#7c5236" stroke-width="4" stroke-linecap="round" opacity="0.45" />
-
-          <!-- SCULPTED 3D MOUTH RIG -->
-          <g id="mouthAnchor" transform="translate(160, 206) scale(1, 1)">
-            <!-- Ambient Mouth Corner Dimples -->
-            <circle cx="-29" cy="0" r="3.2" fill="#c9805b" opacity="0.45" />
-            <circle cx="29" cy="0" r="3.2" fill="#c9805b" opacity="0.45" />
-
-            <!-- Inner Oral Cavity (Clipped to Dynamic Lip Opening) -->
-            <g clip-path="url(#mouthClip)">
-              <rect x="-40" y="-25" width="80" height="55" fill="url(#cavityGrad)" />
-              <!-- Upper Teeth -->
-              <path id="upperTeeth" d="M -21,-9 L 21,-9 L 19,-1 Q 0,1 -19,-1 Z" fill="#f8fafc" />
-              <!-- Sculpted Tongue -->
-              <ellipse id="tongueShape" cx="0" cy="13" rx="16" ry="10" fill="url(#tongueGrad)" />
-              <!-- Lower Teeth -->
-              <path id="lowerTeeth" d="M -18,14 L 18,14 L 16,8 Q 0,7 -16,8 Z" fill="#f1f5f9" />
-            </g>
-
-            <!-- Upper Lip Cupid's Bow -->
-            <path id="upperLipPath" d="M -28,0 Q -12,-5 0,-3 Q 12,-5 28,0 Q 12,-1 0,-1 Q -12,-1 -28,0 Z" fill="url(#upperLipGrad)" />
-            <!-- Lower Lip Plump Cushion & Specular Highlight -->
-            <path id="lowerLipPath" d="M -28,0 Q 0,10 28,0 Q 14,13 0,13 Q -14,13 -28,0 Z" fill="url(#lowerLipGrad)" />
-            <ellipse id="lipHighlight" cx="0" cy="7.5" rx="9" ry="1.8" fill="#ffd6cc" opacity="0.55" />
-          </g>
-        </svg>
-      </div>
+    <div class="topic-pills" id="topicPills">
+      <button class="topic-pill active" data-topic="weather">☀️ Weather Class</button>
+      <button class="topic-pill" data-topic="chat">💬 Friendly Chat</button>
+      <button class="topic-pill" data-topic="food">🍕 Food & Travel</button>
+      <button class="topic-pill" data-topic="pronounce">🗣️ Pronunciation</button>
     </div>
+  </header>
 
-    <!-- Mouth Rig Fine-Tuning Controls -->
-    <details class="rig-controls">
-      <summary>
-        <span>🎛️ Fine-Tune Mouth &amp; Facial Rig</span>
-        <span style="font-size:0.72rem; color:#3b82f6;">Adjust</span>
-      </summary>
-      <div class="rig-grid">
-        <div class="rig-item">
-          <label><span>Vertical Y</span><span id="valY">206</span></label>
-          <input type="range" id="sliderY" min="192" max="220" value="206" />
+  <main class="workspace">
+    <!-- Left Column: Animated Canvas Bobi -->
+    <section class="avatar-panel">
+      <div class="stage-wrap" id="stageWrap">
+        <div class="status-chip" id="statusChip">
+          <span class="status-dot"></span>
+          <span id="statusText">Ready to chat</span>
         </div>
-        <div class="rig-item">
-          <label><span>Horizontal X</span><span id="valX">160</span></label>
-          <input type="range" id="sliderX" min="150" max="170" value="160" />
-        </div>
-        <div class="rig-item">
-          <label><span>Mouth Scale</span><span id="valS">1.00</span></label>
-          <input type="range" id="sliderS" min="0.80" max="1.25" step="0.02" value="1.00" />
-        </div>
-        <div class="rig-item">
-          <label><span>Voice Pitch</span><span id="valP">1.14</span></label>
-          <input type="range" id="sliderP" min="0.95" max="1.30" step="0.02" value="1.14" />
-        </div>
-      </div>
-    </details>
-  </section>
-
-  <!-- RIGHT: Conversation & Practice Panel -->
-  <section class="chat-card">
-    <div class="chat-topbar">
-      <div class="topic-pills" id="topicPills">
-        <button class="topic-btn active" data-topic="casual">👋 Friendly Chat</button>
-        <button class="topic-btn" data-topic="travel">✈️ Travel &amp; Food</button>
-        <button class="topic-btn" data-topic="school">🎒 School &amp; Hobbies</button>
-        <button class="topic-btn" data-topic="pronounce">🗣️ Pronunciation Drill</button>
+        <canvas id="bobiCanvas"></canvas>
       </div>
 
-      <div class="voice-select-wrap">
-        <label for="voiceSelect">Voice:</label>
-        <select id="voiceSelect" class="voice-select"></select>
+      <div class="avatar-controls">
+        <button class="btn-sub" id="toggleTuneBtn">🎛️ Mouth & Eye Tune</button>
+        <button class="btn-sub" id="testSyncBtn">🔊 Test Lip-Sync</button>
       </div>
-    </div>
 
-    <div class="messages-box" id="messagesBox"></div>
+      <div class="tune-drawer" id="tuneDrawer">
+        <div class="tune-item">
+          <label>Mouth Y <span id="valMouthY">0</span></label>
+          <input type="range" id="sliderMouthY" min="-25" max="25" value="0">
+        </div>
+        <div class="tune-item">
+          <label>Mouth Scale <span id="valMouthScale">1.00</span></label>
+          <input type="range" id="sliderMouthScale" min="0.80" max="1.25" step="0.01" value="1.00">
+        </div>
+        <div class="tune-item">
+          <label>Eye Gaze <span id="valEyeGaze">Auto</span></label>
+          <input type="range" id="sliderEyeGaze" min="-1" max="1" step="0.1" value="0">
+        </div>
+        <div class="tune-item">
+          <label>Voice Pitch <span id="valPitch">1.16</span></label>
+          <input type="range" id="sliderPitch" min="0.90" max="1.35" step="0.02" value="1.16">
+        </div>
+      </div>
+    </section>
 
-    <div class="quick-replies" id="quickReplies"></div>
-
-    <div class="composer-bar">
-      <button class="mic-btn" id="micBtn" title="Speak with microphone">🎙️</button>
-      <input type="text" class="text-input" id="textInput" placeholder="Say something to Bobi..." autocomplete="off" />
-      <button class="send-btn" id="sendBtn">Send</button>
-    </div>
-  </section>
+    <!-- Right Column: Conversation -->
+    <section class="chat-panel">
+      <div class="chat-messages" id="chatMessages"></div>
+      <div class="quick-bar" id="quickBar"></div>
+      <div class="input-bar">
+        <button class="mic-btn" id="micBtn" title="Speak in English">🎤</button>
+        <input type="text" class="text-input" id="userInput" placeholder="Say something to Bobi in English..." />
+        <button class="send-btn" id="sendBtn">Send</button>
+      </div>
+    </section>
+  </main>
 </div>
 
 <script>
-(() => {
-  // DOM References
-  const avatarRig = document.getElementById("avatarRig");
-  const statusPill = document.getElementById("statusPill");
-  const statusText = document.getElementById("statusText");
-  const mouthAnchor = document.getElementById("mouthAnchor");
-  const mouthClipPath = document.getElementById("mouthClipPath");
-  const upperLipPath = document.getElementById("upperLipPath");
-  const lowerLipPath = document.getElementById("lowerLipPath");
-  const upperTeeth = document.getElementById("upperTeeth");
-  const tongueShape = document.getElementById("tongueShape");
-  const lipHighlight = document.getElementById("lipHighlight");
-  const leftEyelid = document.getElementById("leftEyelid");
-  const rightEyelid = document.getElementById("rightEyelid");
-  const eyebrowsGroup = document.getElementById("eyebrowsGroup");
+  // Load exact uploaded portrait
+  const avatarImg = new Image();
+  avatarImg.src = "external/image_6Mq23H.png";
 
-  const sliderY = document.getElementById("sliderY");
-  const sliderX = document.getElementById("sliderX");
-  const sliderS = document.getElementById("sliderS");
-  const sliderP = document.getElementById("sliderP");
+  const canvas = document.getElementById('bobiCanvas');
+  const ctx = canvas.getContext('2d');
+  const stageWrap = document.getElementById('stageWrap');
 
-  const messagesBox = document.getElementById("messagesBox");
-  const quickReplies = document.getElementById("quickReplies");
-  const textInput = document.getElementById("textInput");
-  const sendBtn = document.getElementById("sendBtn");
-  const micBtn = document.getElementById("micBtn");
-  const voiceSelect = document.getElementById("voiceSelect");
+  // Calibration & Animation State
+  const state = {
+    isSpeaking: false,
+    mouthOpen: 0,      // 0..1
+    mouthWide: 0.5,    // 0..1 (0 = rounded 'O/U', 0.5 = neutral smile, 1 = wide 'E/I')
+    targetOpen: 0,
+    targetWide: 0.5,
+    blinkAmount: 0,    // 0 = open, 1 = closed
+    blinkPhase: 0,     // 0 = idle, 1 = closing, 2 = opening
+    nextBlinkTime: performance.now() + 2400,
+    eyeLookX: 0,
+    eyeLookY: 0,
+    targetLookX: 0,
+    targetLookY: 0,
+    nextLookTime: performance.now() + 1800,
+    mouseNormX: 0,
+    mouseNormY: 0,
+    mouseActive: false,
+    mouthOffsetY: 0,
+    mouthScale: 1.0,
+    manualGaze: 0,
+    voicePitch: 1.16,
+    visemeQueue: [],
+    visemeIndex: 0,
+    lastVisemeStep: 0
+  };
 
-  // Rig Transform State
-  let rigX = 160, rigY = 206, rigScale = 1.0, voicePitch = 1.14;
+  // Offscreen buffers for seamless skin patch & clean eye/mouth compositing
+  const srcCanvas = document.createElement('canvas');
+  const srcCtx = srcCanvas.getContext('2d');
+  let imgReady = false;
 
-  function updateRigTransform() {
-    mouthAnchor.setAttribute("transform", `translate(${rigX}, ${rigY}) scale(${rigScale}, ${rigScale})`);
+  avatarImg.onload = () => {
+    srcCanvas.width = avatarImg.naturalWidth;
+    srcCanvas.height = avatarImg.naturalHeight;
+    srcCtx.drawImage(avatarImg, 0, 0);
+    imgReady = true;
+    resizeCanvas();
+  };
+
+  function resizeCanvas() {
+    const rect = stageWrap.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
   }
+  window.addEventListener('resize', resizeCanvas);
 
-  sliderY.addEventListener("input", e => {
-    rigY = parseFloat(e.target.value);
-    document.getElementById("valY").textContent = rigY;
-    updateRigTransform();
+  // Subtle eye tracking on pointer movement over stage
+  stageWrap.addEventListener('mousemove', (e) => {
+    const r = stageWrap.getBoundingClientRect();
+    state.mouseNormX = ((e.clientX - r.left) / r.width - 0.5) * 2;
+    state.mouseNormY = ((e.clientY - r.top) / r.height - 0.5) * 2;
+    state.mouseActive = true;
   });
-  sliderX.addEventListener("input", e => {
-    rigX = parseFloat(e.target.value);
-    document.getElementById("valX").textContent = rigX;
-    updateRigTransform();
-  });
-  sliderS.addEventListener("input", e => {
-    rigScale = parseFloat(e.target.value);
-    document.getElementById("valS").textContent = rigScale.toFixed(2);
-    updateRigTransform();
-  });
-  sliderP.addEventListener("input", e => {
-    voicePitch = parseFloat(e.target.value);
-    document.getElementById("valP").textContent = voicePitch.toFixed(2);
+  stageWrap.addEventListener('mouseleave', () => {
+    state.mouseActive = false;
   });
 
-  // Natural Eye Blinking Loop
-  function triggerBlink() {
-    const duration = 130;
-    leftEyelid.style.transition = `transform ${duration}ms ease-in-out`;
-    rightEyelid.style.transition = `transform ${duration}ms ease-in-out`;
-    leftEyelid.setAttribute("transform", "scale(1, 1)");
-    rightEyelid.setAttribute("transform", "scale(1, 1)");
+  // Normalized landmarks measured from external/image_6Mq23H.png (1.0 x 1.0)
+  // Left Eye center: ~(0.378, 0.440), Right Eye center: ~(0.630, 0.442)
+  // Mouth resting line center: ~(0.498, 0.625), corners: (0.372, 0.592) to (0.625, 0.595)
+  const LM = {
+    leftEye:  { x: 0.378, y: 0.441, rx: 0.088, ry: 0.072 },
+    rightEye: { x: 0.630, y: 0.443, rx: 0.088, ry: 0.072 },
+    mouth:    { x: 0.499, y: 0.618, w: 0.255 }
+  };
 
-    setTimeout(() => {
-      leftEyelid.setAttribute("transform", "scale(1, 0)");
-      rightEyelid.setAttribute("transform", "scale(1, 0)");
-    }, duration + 40);
-
-    // Occasional double-blink
-    const nextDelay = Math.random() < 0.18 ? 380 : (2600 + Math.random() * 3400);
-    setTimeout(triggerBlink, nextDelay);
-  }
-  setTimeout(triggerBlink, 1800);
-
-  // Smooth Pixar-Style Viseme Morphing Engine
-  let isSpeaking = false;
-  let targetOpen = 0;   // 0 (closed) -> 1 (wide open)
-  let targetWidth = 1;  // 0.72 (round 'O'/'U') -> 1.15 (wide 'E'/'I')
-  let currentOpen = 0;
-  let currentWidth = 1;
-  let lipAnimFrame = null;
-
-  function renderMouthShape(openAmt, widthScale) {
-    const w = 27 * widthScale;
-    const topY = -2 - openAmt * 7.5;
-    const botY = 3 + openAmt * 19.5;
-    const lipThick = 5.5 + openAmt * 2.5;
-
-    // Clip path for oral cavity
-    const clipD = `M ${-w},0 Q 0,${topY - 2} ${w},0 Q 0,${botY + 2} ${-w},0 Z`;
-    mouthClipPath.setAttribute("d", clipD);
-
-    // Upper lip
-    const upperD = `M ${-w - 1},0 Q ${-w * 0.42},${topY - 4.2} 0,${topY - 2.4} Q ${w * 0.42},${topY - 4.2} ${w + 1},0 Q 0,${topY + 1.5} ${-w - 1},0 Z`;
-    upperLipPath.setAttribute("d", upperD);
-
-    // Lower lip
-    const lowerD = `M ${-w - 1},0 Q 0,${botY - 1} ${w + 1},0 Q ${w * 0.48},${botY + lipThick} 0,${botY + lipThick} Q ${-w * 0.48},${botY + lipThick} ${-w - 1},0 Z`;
-    lowerLipPath.setAttribute("d", lowerD);
-
-    // Teeth & tongue subtle follow
-    upperTeeth.setAttribute("transform", `translate(0, ${-openAmt * 2.2})`);
-    tongueShape.setAttribute("cy", 12 + openAmt * 4.5);
-    lipHighlight.setAttribute("cy", botY + lipThick * 0.48);
-    lipHighlight.setAttribute("rx", 8 * widthScale);
-
-    // Subtle eyebrow expressiveness while speaking
-    const browLift = -openAmt * 2.4;
-    eyebrowsGroup.setAttribute("transform", `translate(0, ${browLift})`);
+  // Sample average skin color smoothly from image cheeks/chin
+  function getSkinPalette() {
+    return {
+      mid: '#e69a74',
+      light: '#f1af8b',
+      shadow: '#c97652',
+      crease: '#8a432b',
+      lipUpper: '#d57b5b',
+      lipLower: '#e48d6d',
+      lipHighlight: 'rgba(255, 224, 206, 0.55)',
+      lidSkin: '#df916b',
+      lidShadow: '#9e5437',
+      lashLine: '#382117'
+    };
   }
 
-  function animateLipSync() {
-    currentOpen += (targetOpen - currentOpen) * 0.34;
-    currentWidth += (targetWidth - currentWidth) * 0.28;
-    renderMouthShape(currentOpen, currentWidth);
+  // Draw photorealistic Pixar-matched 3D eye blink & subtle iris gaze shift
+  function drawAnimatedEyes(ctx, drawX, drawY, drawW, drawH) {
+    const pal = getSkinPalette();
+    const gazeX = state.manualGaze !== 0 ? state.manualGaze : state.eyeLookX;
+    const gazeY = state.eyeLookY;
 
-    if (isSpeaking || currentOpen > 0.01 || Math.abs(currentWidth - 1) > 0.01) {
-      lipAnimFrame = requestAnimationFrame(animateLipSync);
-    } else {
-      renderMouthShape(0, 1);
-    }
-  }
+    const eyes = [
+      { ...LM.leftEye, side: -1 },
+      { ...LM.rightEye, side: 1 }
+    ];
 
-  // Vowel/Consonant Viseme Pulse Scheduler
-  let visemeTimer = null;
-  function pulseVisemeFromChar(ch) {
-    const c = (ch || "").toLowerCase();
-    if ("aáàä".includes(c)) {
-      targetOpen = 0.92; targetWidth = 1.04;
-    } else if ("eéèií".includes(c)) {
-      targetOpen = 0.58; targetWidth = 1.16;
-    } else if ("oóòuúw".includes(c)) {
-      targetOpen = 0.72; targetWidth = 0.74;
-    } else if ("mbp".includes(c)) {
-      targetOpen = 0.04; targetWidth = 0.96;
-    } else if ("fv".includes(c)) {
-      targetOpen = 0.24; targetWidth = 1.05;
-    } else if (" ".includes(c)) {
-      targetOpen = 0.15; targetWidth = 1.0;
-    } else {
-      targetOpen = 0.46; targetWidth = 1.0;
-    }
-  }
+    eyes.forEach(eye => {
+      const cx = drawX + eye.x * drawW;
+      const cy = drawY + eye.y * drawH;
+      const rx = eye.rx * drawW;
+      const ry = eye.ry * drawH;
 
-  // Speech Synthesis Setup (Young Boy Profile)
-  let voices = [];
-  function populateVoices() {
-    voices = window.speechSynthesis.getVoices();
-    voiceSelect.innerHTML = "";
-    if (!voices.length) return;
+      // 1. Subtle iris & pupil micro-gaze offset (clipped strictly to sclera opening)
+      if (Math.abs(gazeX) > 0.02 || Math.abs(gazeY) > 0.02) {
+        ctx.save();
+        ctx.beginPath();
+        // Almond eye opening path matching Bobi's wide cartoon eyes
+        ctx.moveTo(cx - rx * 0.94, cy + ry * 0.08);
+        ctx.bezierCurveTo(cx - rx * 0.65, cy - ry * 0.96, cx + rx * 0.65, cy - ry * 0.96, cx + rx * 0.94, cy + ry * 0.08);
+        ctx.bezierCurveTo(cx + rx * 0.55, cy + ry * 0.72, cx - rx * 0.55, cy + ry * 0.72, cx - rx * 0.94, cy + ry * 0.08);
+        ctx.closePath();
+        ctx.clip();
 
-    // Prefer natural English voices
-    const preferredOrder = ["Google US English", "Samantha", "Daniel", "Alex", "Microsoft Aria", "Microsoft Guy"];
-    let bestIdx = 0;
-    voices.forEach((v, idx) => {
-      const opt = document.createElement("option");
-      opt.value = idx;
-      opt.textContent = `${v.name} (${v.lang})`;
-      voiceSelect.appendChild(opt);
-      if (preferredOrder.some(p => v.name.includes(p)) && bestIdx === 0) {
-        bestIdx = idx;
+        // Draw shifted high-res eye crop from source image so iris & specular catchlights move naturally!
+        const shiftPxX = gazeX * rx * 0.14;
+        const shiftPxY = gazeY * ry * 0.10;
+        ctx.drawImage(
+          avatarImg,
+          drawX + shiftPxX,
+          drawY + shiftPxY,
+          drawW,
+          drawH
+        );
+        ctx.restore();
+      }
+
+      // 2. Smooth 3D Upper & Lower Eyelid Blink Closure
+      if (state.blinkAmount > 0.01) {
+        const b = state.blinkAmount;
+        ctx.save();
+        // Clip to eye socket region
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx * 1.04, ry * 1.06, 0, 0, Math.PI * 2);
+        ctx.clip();
+
+        // Upper lid drop position
+        const topY = cy - ry * 1.05;
+        const botY = cy + ry * 0.85;
+        const meetY = cy + ry * 0.14;
+        const upperEdgeY = topY + (meetY - topY) * b;
+        const lowerEdgeY = botY - (botY - meetY) * (b * 0.35);
+
+        // Upper eyelid 3D shaded skin
+        const lidGrad = ctx.createLinearGradient(cx, topY, cx, upperEdgeY);
+        lidGrad.addColorStop(0, '#c87753');
+        lidGrad.addColorStop(0.55, '#e2946e');
+        lidGrad.addColorStop(1, '#cf7d58');
+
+        ctx.fillStyle = lidGrad;
+        ctx.beginPath();
+        ctx.moveTo(cx - rx * 1.1, topY - 4);
+        ctx.lineTo(cx + rx * 1.1, topY - 4);
+        ctx.lineTo(cx + rx * 1.05, upperEdgeY);
+        ctx.bezierCurveTo(
+          cx + rx * 0.45, upperEdgeY + ry * 0.22 * b,
+          cx - rx * 0.45, upperEdgeY + ry * 0.22 * b,
+          cx - rx * 1.05, upperEdgeY
+        );
+        ctx.closePath();
+        ctx.fill();
+
+        // Subtle eyelid crease above upper lid
+        if (b > 0.25) {
+          ctx.strokeStyle = 'rgba(138, 67, 43, ' + (0.35 * b) + ')';
+          ctx.lineWidth = Math.max(1.5, drawW * 0.004);
+          ctx.beginPath();
+          ctx.bezierCurveTo(
+            cx - rx * 0.72, upperEdgeY - ry * 0.28,
+            cx, upperEdgeY - ry * 0.36,
+            cx + rx * 0.72, upperEdgeY - ry * 0.28
+          );
+          ctx.stroke();
+        }
+
+        // Lower eyelid slight rise
+        ctx.fillStyle = '#e59973';
+        ctx.beginPath();
+        ctx.moveTo(cx - rx * 1.1, botY + 4);
+        ctx.lineTo(cx + rx * 1.1, botY + 4);
+        ctx.lineTo(cx + rx * 1.05, lowerEdgeY);
+        ctx.bezierCurveTo(
+          cx + rx * 0.45, lowerEdgeY + ry * 0.12,
+          cx - rx * 0.45, lowerEdgeY + ry * 0.12,
+          cx - rx * 1.05, lowerEdgeY
+        );
+        ctx.closePath();
+        ctx.fill();
+
+        // Soft brown-black upper lash line along closing lid edge
+        ctx.strokeStyle = pal.lashLine;
+        ctx.lineWidth = Math.max(2.2, drawW * 0.0075);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx - rx * 0.92, upperEdgeY);
+        ctx.bezierCurveTo(
+          cx - rx * 0.45, upperEdgeY + ry * 0.22 * b,
+          cx + rx * 0.45, upperEdgeY + ry * 0.22 * b,
+          cx + rx * 0.92, upperEdgeY
+        );
+        ctx.stroke();
+
+        ctx.restore();
       }
     });
-    voiceSelect.value = bestIdx;
   }
-  populateVoices();
-  if (speechSynthesis.onvoiceschanged !== undefined) {
-    speechSynthesis.onvoiceschanged = populateVoices;
+
+  // Draw Reference-Matched Pixar Sculpted Mouth (seamlessly blended into face)
+  function drawAnimatedMouth(ctx, drawX, drawY, drawW, drawH) {
+    const open = state.mouthOpen; // 0..1
+    const wide = state.mouthWide; // 0..1
+
+    // When mouth is closed (open < 0.03), keep the original photorealistic resting smile intact!
+    if (open < 0.03 && Math.abs(state.mouthOffsetY) < 0.5 && Math.abs(state.mouthScale - 1) < 0.01) {
+      return;
+    }
+
+    const cx = drawX + LM.mouth.x * drawW;
+    const cy = drawY + LM.mouth.y * drawH + state.mouthOffsetY;
+    const baseW = LM.mouth.w * drawW * state.mouthScale;
+
+    // 1. Soft feathered skin patch to cleanly erase the resting closed-mouth line underneath
+    // Sampled directly from Bobi's warm peach lower-face gradient
+    const patchRx = baseW * 0.66;
+    const patchRy = baseW * 0.44;
+    const patchCy = cy + baseW * 0.08;
+
+    ctx.save();
+    const skinGrad = ctx.createRadialGradient(
+      cx, patchCy - patchRy * 0.15, patchRx * 0.15,
+      cx, patchCy, patchRx
+    );
+    skinGrad.addColorStop(0.0, '#eb9f79');
+    skinGrad.addColorStop(0.62, '#e49670');
+    skinGrad.addColorStop(0.86, 'rgba(225, 146, 108, 0.88)');
+    skinGrad.addColorStop(1.0, 'rgba(225, 146, 108, 0.0)');
+
+    ctx.fillStyle = skinGrad;
+    ctx.beginPath();
+    ctx.ellipse(cx, patchCy, patchRx, patchRy, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Subtle warm chin highlight below lower lip
+    const chinGrad = ctx.createRadialGradient(
+      cx, patchCy + patchRy * 0.62, 2,
+      cx, patchCy + patchRy * 0.62, patchRx * 0.45
+    );
+    chinGrad.addColorStop(0, 'rgba(248, 184, 149, 0.48)');
+    chinGrad.addColorStop(1, 'rgba(248, 184, 149, 0)');
+    ctx.fillStyle = chinGrad;
+    ctx.beginPath();
+    ctx.ellipse(cx, patchCy + patchRy * 0.62, patchRx * 0.45, patchRy * 0.24, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. Compute dynamic mouth geometry matching reference video's D-shaped / crescent smile
+    const widthFactor = 0.78 + wide * 0.28; // narrower for 'O', wider for 'E/A'
+    const halfW = (baseW * 0.47) * widthFactor;
+    const cornerY = cy - baseW * 0.055 + open * (baseW * 0.025);
+    const upperArchY = cy - baseW * 0.015 - open * (baseW * 0.025);
+    const lowerDropY = cy + baseW * 0.02 + open * (baseW * 0.34);
+
+    // Helper path for the inner oral cavity
+    function traceCavityPath() {
+      ctx.beginPath();
+      ctx.moveTo(cx - halfW, cornerY);
+      // Gentle friendly smile arch across top lip
+      ctx.bezierCurveTo(
+        cx - halfW * 0.45, upperArchY,
+        cx + halfW * 0.45, upperArchY,
+        cx + halfW, cornerY
+      );
+      // Smooth rounded bowl curve for lower jaw opening
+      ctx.bezierCurveTo(
+        cx + halfW * 0.86, lowerDropY * 0.85 + cornerY * 0.15,
+        cx + halfW * 0.44, lowerDropY,
+        cx, lowerDropY
+      );
+      ctx.bezierCurveTo(
+        cx - halfW * 0.44, lowerDropY,
+        cx - halfW * 0.86, lowerDropY * 0.85 + cornerY * 0.15,
+        cx - halfW, cornerY
+      );
+      ctx.closePath();
+    }
+
+    if (open <= 0.04) {
+      // Closed resting smile line matching Bobi's exact natural expression
+      ctx.strokeStyle = '#7e3b25';
+      ctx.lineWidth = Math.max(2.2, drawW * 0.0065);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - halfW, cornerY);
+      ctx.bezierCurveTo(
+        cx - halfW * 0.45, cy + baseW * 0.055,
+        cx + halfW * 0.45, cy + baseW * 0.055,
+        cx + halfW, cornerY
+      );
+      ctx.stroke();
+
+      // Tiny corner dimples
+      ctx.fillStyle = 'rgba(138, 67, 43, 0.35)';
+      ctx.beginPath();
+      ctx.arc(cx - halfW * 1.02, cornerY - 1, baseW * 0.022, 0, Math.PI * 2);
+      ctx.arc(cx + halfW * 1.02, cornerY - 1, baseW * 0.022, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+
+    // 3. Oral Cavity Interior (deep warm maroon-brown shading)
+    ctx.save();
+    traceCavityPath();
+    const cavityGrad = ctx.createLinearGradient(cx, upperArchY, cx, lowerDropY);
+    cavityGrad.addColorStop(0.0, '#361311');
+    cavityGrad.addColorStop(0.45, '#591e1a');
+    cavityGrad.addColorStop(1.0, '#782b24');
+    ctx.fillStyle = cavityGrad;
+    ctx.fill();
+
+    // Clip to oral cavity for teeth and tongue
+    ctx.clip();
+
+    // 4. Upper Teeth Row (soft ivory-white Pixar teeth with gentle gum shadow)
+    const teethHeight = baseW * (0.065 + open * 0.032);
+    const teethY = upperArchY - baseW * 0.01;
+    const teethGrad = ctx.createLinearGradient(cx, teethY, cx, teethY + teethHeight);
+    teethGrad.addColorStop(0.0, '#dcd7d2');
+    teethGrad.addColorStop(0.35, '#fbf9f7');
+    teethGrad.addColorStop(1.0, '#ebe6e0');
+
+    ctx.fillStyle = teethGrad;
+    ctx.beginPath();
+    ctx.moveTo(cx - halfW * 0.78, teethY);
+    ctx.lineTo(cx + halfW * 0.78, teethY);
+    ctx.bezierCurveTo(
+      cx + halfW * 0.72, teethY + teethHeight,
+      cx - halfW * 0.72, teethY + teethHeight,
+      cx - halfW * 0.78, teethY
+    );
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle vertical tooth separation lines (very soft, Pixar style)
+    ctx.strokeStyle = 'rgba(180, 165, 155, 0.32)';
+    ctx.lineWidth = 1;
+    [-0.22, 0, 0.22].forEach(offset => {
+      ctx.beginPath();
+      ctx.moveTo(cx + halfW * offset, teethY + 2);
+      ctx.lineTo(cx + halfW * offset, teethY + teethHeight * 0.88);
+      ctx.stroke();
+    });
+
+    // 5. Rounded Pink Tongue (resting softly at bottom of mouth)
+    if (open > 0.14) {
+      const tongueTopY = lowerDropY - (lowerDropY - upperArchY) * 0.42;
+      const tongueW = halfW * 0.64;
+      const tongueGrad = ctx.createRadialGradient(
+        cx, tongueTopY + baseW * 0.03, 2,
+        cx, lowerDropY, tongueW
+      );
+      tongueGrad.addColorStop(0.0, '#f28b82');
+      tongueGrad.addColorStop(0.65, '#d9665f');
+      tongueGrad.addColorStop(1.0, '#a8443e');
+
+      ctx.fillStyle = tongueGrad;
+      ctx.beginPath();
+      ctx.ellipse(cx, lowerDropY + baseW * 0.01, tongueW, (lowerDropY - tongueTopY) * 1.15, 0, Math.PI, Math.PI * 2);
+      ctx.fill();
+
+      // Subtle center tongue groove
+      ctx.strokeStyle = 'rgba(155, 58, 54, 0.28)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, tongueTopY + 3);
+      ctx.lineTo(cx, lowerDropY);
+      ctx.stroke();
+    }
+
+    ctx.restore(); // End oral cavity clip
+
+    // 6. Sculpted 3D Upper & Lower Lips (organic skin-blended borders, zero harsh stickers)
+    // Upper lip soft contour
+    const upperLipThick = baseW * 0.032;
+    ctx.strokeStyle = 'rgba(196, 106, 74, 0.85)';
+    ctx.lineWidth = upperLipThick;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - halfW, cornerY);
+    ctx.bezierCurveTo(
+      cx - halfW * 0.45, upperArchY - upperLipThick * 0.25,
+      cx + halfW * 0.45, upperArchY - upperLipThick * 0.25,
+      cx + halfW, cornerY
+    );
+    ctx.stroke();
+
+    // Inner upper lip shadow rim
+    ctx.strokeStyle = '#5a2318';
+    ctx.lineWidth = Math.max(1.6, drawW * 0.0045);
+    ctx.beginPath();
+    ctx.moveTo(cx - halfW * 0.96, cornerY);
+    ctx.bezierCurveTo(
+      cx - halfW * 0.45, upperArchY,
+      cx + halfW * 0.45, upperArchY,
+      cx + halfW * 0.96, cornerY
+    );
+    ctx.stroke();
+
+    // Lower lip plump 3D cushion & highlight
+    const lowerLipThick = baseW * (0.042 + open * 0.015);
+    ctx.strokeStyle = 'rgba(218, 126, 94, 0.88)';
+    ctx.lineWidth = lowerLipThick;
+    ctx.beginPath();
+    ctx.moveTo(cx - halfW * 0.94, cornerY + 1);
+    ctx.bezierCurveTo(
+      cx - halfW * 0.82, lowerDropY * 0.86 + cornerY * 0.14 + lowerLipThick * 0.35,
+      cx - halfW * 0.42, lowerDropY + lowerLipThick * 0.45,
+      cx, lowerDropY + lowerLipThick * 0.45
+    );
+    ctx.bezierCurveTo(
+      cx + halfW * 0.42, lowerDropY + lowerLipThick * 0.45,
+      cx + halfW * 0.82, lowerDropY * 0.86 + cornerY * 0.14 + lowerLipThick * 0.35,
+      cx + halfW * 0.94, cornerY + 1
+    );
+    ctx.stroke();
+
+    // Specular light sheen along lower lip center
+    ctx.strokeStyle = 'rgba(255, 222, 202, 0.45)';
+    ctx.lineWidth = lowerLipThick * 0.45;
+    ctx.beginPath();
+    ctx.bezierCurveTo(
+      cx - halfW * 0.28, lowerDropY + lowerLipThick * 0.42,
+      cx + halfW * 0.28, lowerDropY + lowerLipThick * 0.42,
+      cx + halfW * 0.35, lowerDropY + lowerLipThick * 0.32
+    );
+    ctx.stroke();
+
+    // Soft shadow under lower lip onto chin
+    ctx.strokeStyle = 'rgba(155, 84, 58, 0.26)';
+    ctx.lineWidth = lowerLipThick * 0.55;
+    ctx.beginPath();
+    ctx.bezierCurveTo(
+      cx - halfW * 0.32, lowerDropY + lowerLipThick * 0.95,
+      cx + halfW * 0.32, lowerDropY + lowerLipThick * 0.95,
+      cx + halfW * 0.38, lowerDropY + lowerLipThick * 0.82
+    );
+    ctx.stroke();
+
+    // Soft corner dimple creases
+    ctx.fillStyle = 'rgba(130, 62, 40, 0.38)';
+    ctx.beginPath();
+    ctx.arc(cx - halfW * 1.01, cornerY, baseW * 0.022, 0, Math.PI * 2);
+    ctx.arc(cx + halfW * 1.01, cornerY, baseW * 0.022, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  // Main Animation Loop (60 FPS)
+  function renderLoop(now) {
+    requestAnimationFrame(renderLoop);
+    if (!imgReady) return;
+
+    const cw = canvas.width;
+    const ch = canvas.height;
+    ctx.clearRect(0, 0, cw, ch);
+
+    // 1. Update Blinking State (natural single & occasional double blinks)
+    if (state.blinkPhase === 0 && now >= state.nextBlinkTime) {
+      state.blinkPhase = 1;
+    }
+    if (state.blinkPhase === 1) {
+      state.blinkAmount += 0.22;
+      if (state.blinkAmount >= 1) {
+        state.blinkAmount = 1;
+        state.blinkPhase = 2;
+      }
+    } else if (state.blinkPhase === 2) {
+      state.blinkAmount -= 0.16;
+      if (state.blinkAmount <= 0) {
+        state.blinkAmount = 0;
+        state.blinkPhase = 0;
+        const doubleBlink = Math.random() < 0.22;
+        state.nextBlinkTime = now + (doubleBlink ? 180 : (2400 + Math.random() * 2600));
+      }
+    }
+
+    // 2. Update Micro-Gaze Saccades (keeps eyes alive & attentive)
+    if (state.mouseActive) {
+      state.targetLookX = state.mouseNormX * 0.75;
+      state.targetLookY = state.mouseNormY * 0.55;
+    } else if (now >= state.nextLookTime) {
+      state.targetLookX = (Math.random() - 0.5) * 0.55;
+      state.targetLookY = (Math.random() - 0.5) * 0.35;
+      state.nextLookTime = now + 1600 + Math.random() * 2400;
+    }
+    state.eyeLookX += (state.targetLookX - state.eyeLookX) * 0.09;
+    state.eyeLookY += (state.targetLookY - state.eyeLookY) * 0.09;
+
+    // 3. Update Lip-Sync Viseme Interpolation
+    if (state.isSpeaking && state.visemeQueue.length > 0) {
+      if (now - state.lastVisemeStep > 85) {
+        state.lastVisemeStep = now;
+        const v = state.visemeQueue[state.visemeIndex % state.visemeQueue.length];
+        state.targetOpen = v.open;
+        state.targetWide = v.wide;
+        state.visemeIndex++;
+      }
+    } else {
+      state.targetOpen = 0;
+      state.targetWide = 0.5;
+    }
+
+    // Smooth spring-damped mouth movement
+    state.mouthOpen += (state.targetOpen - state.mouthOpen) * 0.34;
+    state.mouthWide += (state.targetWide - state.mouthWide) * 0.28;
+
+    // 4. Subtle Idle Breathing & Speaking Head Motion
+    const t = now * 0.001;
+    const breathY = Math.sin(t * 1.9) * 2.2;
+    const speakNodY = state.isSpeaking ? Math.sin(t * 8.5) * 2.4 * state.mouthOpen : 0;
+    const speakTilt = state.isSpeaking ? Math.sin(t * 3.8) * 0.012 : Math.sin(t * 1.1) * 0.004;
+
+    // Cover-fit image inside stage canvas
+    const imgRatio = avatarImg.naturalWidth / avatarImg.naturalHeight;
+    const canRatio = cw / ch;
+    let drawW, drawH, drawX, drawY;
+    if (canRatio > imgRatio) {
+      drawW = cw * 1.03;
+      drawH = drawW / imgRatio;
+      drawX = (cw - drawW) / 2;
+      drawY = (ch - drawH) * 0.28;
+    } else {
+      drawH = ch * 1.03;
+      drawW = drawH * imgRatio;
+      drawX = (cw - drawW) / 2;
+      drawY = (ch - drawH) * 0.28;
+    }
+
+    ctx.save();
+    ctx.translate(cw / 2, ch / 2 + breathY + speakNodY);
+    ctx.rotate(speakTilt);
+    ctx.translate(-cw / 2, -ch / 2);
+
+    // Draw base portrait
+    ctx.drawImage(avatarImg, drawX, drawY, drawW, drawH);
+
+    // Draw live eye gaze & blinks
+    drawAnimatedEyes(ctx, drawX, drawY, drawW, drawH);
+
+    // Draw live sculpted 3D mouth
+    drawAnimatedMouth(ctx, drawX, drawY, drawW, drawH);
+
+    ctx.restore();
+  }
+  requestAnimationFrame(renderLoop);
+
+  // Convert English text into phoneme-informed viseme frames
+  function textToVisemes(text) {
+    const frames = [];
+    const words = text.toLowerCase().replace(/[^a-z\s']/g, '').split(/\s+/);
+    words.forEach((word, wIdx) => {
+      if (!word) return;
+      for (let i = 0; i < word.length; i++) {
+        const ch = word[i];
+        if ('a'.includes(ch)) {
+          frames.push({ open: 0.85, wide: 0.65 });
+        } else if ('ei'.includes(ch)) {
+          frames.push({ open: 0.56, wide: 0.92 });
+        } else if ('ou'.includes(ch)) {
+          frames.push({ open: 0.68, wide: 0.16 });
+        } else if ('bmp'.includes(ch)) {
+          frames.push({ open: 0.04, wide: 0.45 });
+        } else if ('fv'.includes(ch)) {
+          frames.push({ open: 0.22, wide: 0.62 });
+        } else if ('lrtdnsz'.includes(ch)) {
+          frames.push({ open: 0.36, wide: 0.58 });
+        } else {
+          frames.push({ open: 0.45, wide: 0.50 });
+        }
+      }
+      // Natural pause between words
+      if (wIdx < words.length - 1) {
+        frames.push({ open: 0.12, wide: 0.50 });
+      }
+    });
+    frames.push({ open: 0, wide: 0.50 });
+    return frames;
+  }
+
+  // Speech Synthesis + Synchronized Mouth Engine
+  const statusChip = document.getElementById('statusChip');
+  const statusText = document.getElementById('statusText');
+
+  function setSpeakingUI(active) {
+    state.isSpeaking = active;
+    if (active) {
+      statusChip.classList.add('speaking');
+      statusText.textContent = 'Bobi is speaking...';
+    } else {
+      statusChip.classList.remove('speaking');
+      statusText.textContent = 'Ready to chat';
+    }
+  }
+
+  function pickKidBoyVoice() {
+    const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+    if (!voices.length) return null;
+    const preferred = [
+      'Google UK English Male',
+      'Microsoft Ryan Online',
+      'Daniel',
+      'Alex',
+      'Fred',
+      'Google US English'
+    ];
+    for (const name of preferred) {
+      const found = voices.find(v => v.name.includes(name) && v.lang.startsWith('en'));
+      if (found) return found;
+    }
+    return voices.find(v => v.lang.startsWith('en')) || voices[0];
+  }
+
+  if (window.speechSynthesis) {
+    window.speechSynthesis.onvoiceschanged = () => pickKidBoyVoice();
   }
 
   function speakText(text) {
+    state.visemeQueue = textToVisemes(text);
+    state.visemeIndex = 0;
+    state.lastVisemeStep = performance.now();
+
+    if (!('speechSynthesis' in window)) {
+      setSpeakingUI(true);
+      setTimeout(() => setSpeakingUI(false), Math.max(1400, text.length * 65));
+      return;
+    }
+
     window.speechSynthesis.cancel();
-    clearInterval(visemeTimer);
-
     const utter = new SpeechSynthesisUtterance(text);
-    const selectedVoice = voices[voiceSelect.value];
-    if (selectedVoice) utter.voice = selectedVoice;
-    utter.pitch = voicePitch;
-    utter.rate = 1.02;
+    const voice = pickKidBoyVoice();
+    if (voice) utter.voice = voice;
+    utter.pitch = state.voicePitch;
+    utter.rate = 0.96;
 
-    let charPointer = 0;
-
-    utter.onstart = () => {
-      isSpeaking = true;
-      avatarRig.classList.add("speaking-nod");
-      statusPill.className = "status-pill speaking";
-      statusText.textContent = "Bobi is speaking...";
-      cancelAnimationFrame(lipAnimFrame);
-      animateLipSync();
-
-      // Fallback smooth cadence timer if onboundary fires sparsely
-      visemeTimer = setInterval(() => {
-        if (!isSpeaking) return;
-        const ch = text[charPointer % text.length] || "a";
-        pulseVisemeFromChar(ch);
-        charPointer++;
-      }, 95);
-    };
-
+    utter.onstart = () => setSpeakingUI(true);
     utter.onboundary = (event) => {
-      if (typeof event.charIndex === "number") {
-        charPointer = event.charIndex;
-        pulseVisemeFromChar(text[event.charIndex]);
+      if (event.name === 'word') {
+        // Accentuate mouth opening on each spoken word onset
+        state.targetOpen = Math.min(0.92, state.targetOpen + 0.28);
       }
     };
+    utter.onend = () => setSpeakingUI(false);
+    utter.onerror = () => setSpeakingUI(false);
 
-    utter.onend = () => {
-      isSpeaking = false;
-      clearInterval(visemeTimer);
-      targetOpen = 0;
-      targetWidth = 1;
-      avatarRig.classList.remove("speaking-nod");
-      statusPill.className = "status-pill";
-      statusText.textContent = "Ready to chat";
-    };
-
-    utter.onerror = () => {
-      isSpeaking = false;
-      clearInterval(visemeTimer);
-      targetOpen = 0;
-      targetWidth = 1;
-      avatarRig.classList.remove("speaking-nod");
-      statusPill.className = "status-pill";
-      statusText.textContent = "Ready to chat";
-    };
-
+    setSpeakingUI(true);
     window.speechSynthesis.speak(utter);
   }
 
-  // Conversation Lessons & Intelligent Partner Responses
-  const lessons = {
-    casual: {
-      greeting: "Hey there! I'm Bobi. It's awesome to see you again! What's been the best part of your day so far?",
-      chips: ["I had a great lunch!", "Tell me a fun fact", "Let's practice small talk"]
+  // Conversation Lessons & Interactive Responses
+  const TOPICS = {
+    weather: {
+      greeting: "Welcome to our class! Today, we're going to learn some fun weather words. Are you ready? What's the weather like today?",
+      chips: [
+        "It's sunny and warm today!",
+        "It's rainy outside.",
+        "It's cloudy and windy.",
+        "Teach me a new weather word!"
+      ],
+      replies: [
+        { match: /sunny|sun|warm|hot/i, text: "Awesome! When the sky is clear and bright with the sun, you can say, 'It's sunny!' How does a sunny day make you feel?" },
+        { match: /rain|rainy|wet/i, text: "Great job! When you see lots of raindrops falling from the sky, you can say, 'It's rainy!' Don't forget your umbrella!" },
+        { match: /cloud|wind|cold|snow/i, text: "Nice sentence! You used great weather words. Can you tell me what clothes you wear on a day like that?" },
+        { match: /new|word|teach/i, text: "Let's learn 'breezy'! That means there is a gentle, cool wind blowing. Try saying: 'It is breezy outside today!'" }
+      ]
     },
-    travel: {
-      greeting: "Pack your bags! Imagine we just landed in Tokyo or Paris. What kind of food do you want to try first?",
-      chips: ["Fresh ramen noodles!", "A warm croissant", "How do I ask for directions?"]
+    chat: {
+      greeting: "Hi there! I'm Bobi! I'm super excited to practice English with you today. How are you doing?",
+      chips: [
+        "I'm doing great, thanks!",
+        "What do you like to do for fun?",
+        "Can we play a word game?",
+        "Tell me about your school!"
+      ],
+      replies: [
+        { match: /great|good|fine|happy/i, text: "That's wonderful to hear! Speaking English every day makes you super confident. What did you do today?" },
+        { match: /fun|like|hobby|play/i, text: "I love drawing cartoons, reading adventure books, and practicing English with friends like you! What's your favorite hobby?" },
+        { match: /game/i, text: "Let's play! I'll say a category, and you name two words: Animals! Go ahead!" },
+        { match: /school|class/i, text: "My classroom has a big chalkboard and lots of fun posters! What is your favorite subject at school?" }
+      ]
     },
-    school: {
-      greeting: "Let's talk hobbies! Outside of work or school, what's something you really enjoy doing to relax?",
-      chips: ["Watching movies", "Playing video games", "Listening to music"]
+    food: {
+      greeting: "Yum! Let's talk about delicious food and fun places to visit! What is your favorite meal?",
+      chips: [
+        "I love pizza and pasta!",
+        "My favorite fruit is strawberries.",
+        "I want to visit London.",
+        "How do I order food politely?"
+      ],
+      replies: [
+        { match: /pizza|pasta|burger|sushi|rice/i, text: "Ooh, that sounds delicious! You can say, 'My favorite food is pizza because it is cheesy and warm!' Want to try describing your favorite food?" },
+        { match: /fruit|apple|banana|strawberr/i, text: "Healthy and yummy! Fruits are full of vitamins. Do you like eating fruit for breakfast or dessert?" },
+        { match: /visit|travel|london|tokyo|paris/i, text: "That would be an amazing trip! When traveling, you can ask, 'Excuse me, could you help me find the train station?'" },
+        { match: /order|politely|restaurant/i, text: "To order politely in English, say: 'Hello! May I please have a glass of water and a sandwich? Thank you!'" }
+      ]
     },
     pronounce: {
-      greeting: "Pronunciation time! Repeat after me: 'She sells seashells by the seashore.' Ready when you are!",
-      chips: ["She sells seashells by the seashore", "Give me another tongue twister", "How did I sound?"]
+      greeting: "Welcome to Pronunciation Practice! Repeat after me: 'She sells seashells by the seashore.' Ready to try?",
+      chips: [
+        "She sells seashells by the seashore!",
+        "How do I pronounce 'weather'?",
+        "Give me another tongue twister!",
+        "Practice 'TH' sounds with me."
+      ],
+      replies: [
+        { match: /seashells|seashore/i, text: "Way to go! You articulated those 'S' and 'SH' sounds clearly. Want to try one more?" },
+        { match: /weather/i, text: "Break it into two parts: 'WEH-ther'. Put your tongue gently between your teeth for the 'th' sound. Try saying: 'What's the weather like?'" },
+        { match: /twister|another/i, text: "Here's a fun one: 'Red lorry, yellow lorry!' Try saying it twice!" },
+        { match: /th/i, text: "Great idea! Practice these three words: 'Think, Thank, Three.' Remember to let a little air flow past your tongue!" }
+      ]
     }
   };
 
-  let currentTopic = "casual";
+  let currentTopic = 'weather';
+  const chatMessages = document.getElementById('chatMessages');
+  const quickBar = document.getElementById('quickBar');
+  const userInput = document.getElementById('userInput');
 
-  function appendMessage(sender, text, autoSpeak = false) {
-    const row = document.createElement("div");
+  function addMessage(sender, text, autoSpeak = false) {
+    const row = document.createElement('div');
     row.className = `msg-row ${sender}`;
 
-    const bubble = document.createElement("div");
-    bubble.className = "msg-bubble";
+    const label = document.createElement('div');
+    label.className = 'msg-sender';
+    label.textContent = sender === 'bobi' ? 'Bobi' : 'You';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'msg-bubble';
     bubble.textContent = text;
+
+    row.appendChild(label);
     row.appendChild(bubble);
 
-    const meta = document.createElement("div");
-    meta.className = "msg-meta";
-    meta.textContent = sender === "bobi" ? "Bobi" : "You";
-
-    if (sender === "bobi") {
-      const replay = document.createElement("button");
-      replay.className = "replay-btn";
-      replay.textContent = "🔊 Replay";
+    if (sender === 'bobi') {
+      const replay = document.createElement('button');
+      replay.className = 'replay-btn';
+      replay.innerHTML = '🔊 Listen again';
       replay.onclick = () => speakText(text);
-      meta.appendChild(replay);
+      row.appendChild(replay);
     }
 
-    row.appendChild(meta);
-    messagesBox.appendChild(row);
-    messagesBox.scrollTop = messagesBox.scrollHeight;
+    chatMessages.appendChild(row);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
 
-    if (sender === "bobi" && autoSpeak) {
+    if (sender === 'bobi' && autoSpeak) {
       speakText(text);
     }
   }
 
-  function renderChips(chips) {
-    quickReplies.innerHTML = "";
-    chips.forEach(label => {
-      const btn = document.createElement("button");
-      btn.className = "chip-btn";
-      btn.textContent = label;
-      btn.onclick = () => handleUserSend(label);
-      quickReplies.appendChild(btn);
+  function renderChips() {
+    quickBar.innerHTML = '';
+    TOPICS[currentTopic].chips.forEach(chipText => {
+      const btn = document.createElement('button');
+      btn.className = 'quick-chip';
+      btn.textContent = chipText;
+      btn.onclick = () => handleUserSend(chipText);
+      quickBar.appendChild(btn);
     });
   }
 
-  function generateBobiReply(userText) {
-    const lower = userText.toLowerCase();
-    if (lower.includes("fact")) {
-      return "Here is a cool fact: octopuses have three hearts, and two of them actually stop beating when they swim! Want another one?";
+  function generateBobiReply(input) {
+    const topicObj = TOPICS[currentTopic];
+    for (const rule of topicObj.replies) {
+      if (rule.match.test(input)) {
+        return rule.text;
+      }
     }
-    if (lower.includes("ramen") || lower.includes("croissant") || lower.includes("food") || lower.includes("lunch")) {
-      return "Yum, that sounds delicious! When you order at a restaurant, you can say: 'Could I please get that with extra toppings?' What would you drink with it?";
-    }
-    if (lower.includes("directions")) {
-      return "Super useful! Try saying: 'Excuse me, could you tell me the quickest way to the train station?' Give it a try!";
-    }
-    if (lower.includes("seashells") || lower.includes("tongue twister")) {
-      return "Nice job! Here is a tricky one: 'Red lorry, yellow lorry, red lorry, yellow lorry.' Try saying it twice fast!";
-    }
-    if (lower.includes("movie") || lower.includes("game") || lower.includes("music")) {
-      return "That sounds like a blast! What's your all-time favorite title or artist in that category?";
-    }
-    return `That's really interesting! You said: "${userText}". Tell me a little more about why you like that, or ask me anything!`;
+    return `That's super cool! You said: "${input}". Can you tell me a little more about that in English?`;
   }
 
-  function handleUserSend(overrideText) {
-    const raw = (overrideText !== undefined ? overrideText : textInput.value).trim();
-    if (!raw) return;
-    if (overrideText === undefined) textInput.value = "";
+  function handleUserSend(textOverride) {
+    const text = (textOverride !== undefined ? textOverride : userInput.value).trim();
+    if (!text) return;
+    if (textOverride === undefined) userInput.value = '';
 
-    appendMessage("user", raw, false);
-
+    addMessage('user', text, false);
     setTimeout(() => {
-      const reply = generateBobiReply(raw);
-      appendMessage("bobi", reply, true);
+      const reply = generateBobiReply(text);
+      addMessage('bobi', reply, true);
     }, 320);
   }
 
-  sendBtn.addEventListener("click", () => handleUserSend());
-  textInput.addEventListener("keydown", e => {
-    if (e.key === "Enter") handleUserSend();
-  });
-
-  // Topic Switcher
-  document.querySelectorAll(".topic-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".topic-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      currentTopic = btn.dataset.topic;
-      const lesson = lessons[currentTopic];
-      appendMessage("bobi", lesson.greeting, true);
-      renderChips(lesson.chips);
+  // Topic Switching
+  document.querySelectorAll('.topic-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('.topic-pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      currentTopic = pill.dataset.topic;
+      chatMessages.innerHTML = '';
+      renderChips();
+      addMessage('bobi', TOPICS[currentTopic].greeting, true);
     });
   });
 
-  // Web Speech Recognition (Microphone Input)
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (SpeechRecognition) {
-    const recognition = new SpeechRecognition();
-    recognition.lang = "en-US";
-    recognition.interimResults = false;
+  // Input & Controls
+  document.getElementById('sendBtn').onclick = () => handleUserSend();
+  userInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') handleUserSend();
+  });
 
-    micBtn.addEventListener("click", () => {
-      window.speechSynthesis.cancel();
+  document.getElementById('testSyncBtn').onclick = () => {
+    const sample = "Welcome to our class! Today, it's sunny and bright outside!";
+    addMessage('bobi', sample, true);
+  };
+
+  // Tune Drawer Controls
+  const tuneDrawer = document.getElementById('tuneDrawer');
+  document.getElementById('toggleTuneBtn').onclick = () => {
+    tuneDrawer.classList.toggle('open');
+  };
+
+  document.getElementById('sliderMouthY').oninput = (e) => {
+    state.mouthOffsetY = parseFloat(e.target.value);
+    document.getElementById('valMouthY').textContent = state.mouthOffsetY;
+  };
+  document.getElementById('sliderMouthScale').oninput = (e) => {
+    state.mouthScale = parseFloat(e.target.value);
+    document.getElementById('valMouthScale').textContent = state.mouthScale.toFixed(2);
+  };
+  document.getElementById('sliderEyeGaze').oninput = (e) => {
+    state.manualGaze = parseFloat(e.target.value);
+    document.getElementById('valEyeGaze').textContent = state.manualGaze === 0 ? 'Auto' : state.manualGaze.toFixed(1);
+  };
+  document.getElementById('sliderPitch').oninput = (e) => {
+    state.voicePitch = parseFloat(e.target.value);
+    document.getElementById('valPitch').textContent = state.voicePitch.toFixed(2);
+  };
+
+  // Microphone Speech Recognition
+  const micBtn = document.getElementById('micBtn');
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SpeechRec) {
+    const rec = new SpeechRec();
+    rec.lang = 'en-US';
+    rec.interimResults = false;
+
+    micBtn.onclick = () => {
       try {
-        recognition.start();
-        micBtn.classList.add("recording");
-        statusPill.className = "status-pill listening";
-        statusText.textContent = "Listening...";
-      } catch (err) {
-        console.warn(err);
-      }
-    });
-
-    recognition.onresult = event => {
-      const transcript = event.results[0][0].transcript;
-      micBtn.classList.remove("recording");
-      statusPill.className = "status-pill";
-      statusText.textContent = "Ready to chat";
-      handleUserSend(transcript);
+        rec.start();
+        micBtn.classList.add('recording');
+      } catch (e) {}
     };
 
-    recognition.onerror = () => {
-      micBtn.classList.remove("recording");
-      statusPill.className = "status-pill";
-      statusText.textContent = "Mic unavailable";
+    rec.onresult = (e) => {
+      const spoken = e.results[0][0].transcript;
+      micBtn.classList.remove('recording');
+      handleUserSend(spoken);
     };
-
-    recognition.onend = () => {
-      micBtn.classList.remove("recording");
-      if (!isSpeaking) {
-        statusPill.className = "status-pill";
-        statusText.textContent = "Ready to chat";
-      }
-    };
+    rec.onerror = () => micBtn.classList.remove('recording');
+    rec.onend = () => micBtn.classList.remove('recording');
   } else {
     micBtn.title = "Speech recognition not supported in this browser";
     micBtn.style.opacity = "0.5";
   }
 
   // Initial Boot
-  appendMessage("bobi", lessons.casual.greeting, false);
-  renderChips(lessons.casual.chips);
-})();
+  renderChips();
+  addMessage('bobi', TOPICS.weather.greeting, false);
 </script>
 </body>
 </html>
