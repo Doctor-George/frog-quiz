@@ -224,17 +224,18 @@
       font-size: 1.45rem;
       cursor: pointer;
       box-shadow: 0 4px 12px rgba(232, 93, 136, 0.35);
+      transition: background 0.2s;
     }
 
-    .mic-btn.listening {
+    .mic-btn.active-call {
       background: #d92b5a;
       animation: pulse 1.2s infinite;
     }
 
     @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(232, 93, 136, 0.5); }
-      70% { box-shadow: 0 0 0 14px rgba(232, 93, 136, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(232, 93, 136, 0); }
+      0% { box-shadow: 0 0 0 0 rgba(217, 43, 90, 0.5); }
+      70% { box-shadow: 0 0 0 14px rgba(217, 43, 90, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(217, 43, 90, 0); }
     }
 
     .status {
@@ -392,7 +393,7 @@
     </div>
 
     <div class="mic-area">
-      <button class="mic-btn" id="micBtn" title="Tap the microphone to talk with Kavi">🎙</button>
+      <button class="mic-btn" id="micBtn" title="Tap to start or end conversation">🎙</button>
       <div class="status" id="statusText">Tap the microphone to talk with Kavi</div>
     </div>
 
@@ -545,7 +546,13 @@
     let girlPitch = 1.22;
     let selectedLevel = "Auto adapt";
     let selectedVoice = null;
+
+    // State Management for Call & Mouth Animation
     let isSpeaking = false;
+    let isListening = false;
+    let callActive = false;
+    let lipTimer = null;
+    let speechSafetyTimer = null;
     const history = [];
 
     function renderFrame(name) {
@@ -555,13 +562,38 @@
       sprite.style.transform = `translateY(${mouthY}px) scale(${mouthScale})`;
     }
 
-    // Natural Idle Blink
+    function stopMouthAnimation() {
+      isSpeaking = false;
+      if (lipTimer) {
+        clearInterval(lipTimer);
+        lipTimer = null;
+      }
+      if (speechSafetyTimer) {
+        clearTimeout(speechSafetyTimer);
+        speechSafetyTimer = null;
+      }
+      renderFrame("rest");
+    }
+
+    function updateCallUI() {
+      if (callActive || isListening || isSpeaking) {
+        micBtn.classList.add("active-call");
+        micBtn.textContent = "⏹";
+        micBtn.title = "Tap to end call";
+      } else {
+        micBtn.classList.remove("active-call");
+        micBtn.textContent = "🎙";
+        micBtn.title = "Tap the microphone to talk with Kavi";
+      }
+    }
+
+    // Natural Idle Blink (only when completely idle)
     setInterval(() => {
       if (isSpeaking) return;
       renderFrame("halfBlink");
-      setTimeout(() => renderFrame("closed"), 70);
-      setTimeout(() => renderFrame("halfBlink"), 150);
-      setTimeout(() => renderFrame("rest"), 220);
+      setTimeout(() => { if (!isSpeaking) renderFrame("closed"); }, 70);
+      setTimeout(() => { if (!isSpeaking) renderFrame("halfBlink"); }, 150);
+      setTimeout(() => { if (!isSpeaking) renderFrame("rest"); }, 220);
     }, 3800);
 
     // US English Voice & Lip-Sync
@@ -592,34 +624,54 @@
 
     function speakText(text, rate = 1.0, autoListenAfter = false) {
       speechSynthesis.cancel();
+      stopMouthAnimation();
+
       const utter = new SpeechSynthesisUtterance(text);
       if (selectedVoice) utter.voice = selectedVoice;
       utter.pitch = girlPitch;
       utter.rate = rate;
 
-      let lipTimer = null;
       let idx = 0;
+      const stepMs = rate < 1 ? 130 : 85;
+      // Maximum duration fallback in case browser skips onend
+      const maxDurationMs = Math.max(2500, text.length * (rate < 1 ? 120 : 80) + 1500);
+
+      const finishSpeech = () => {
+        if (!isSpeaking) return;
+        stopMouthAnimation();
+        updateCallUI();
+        if (autoListenAfter && callActive) {
+          startListening();
+        } else if (!callActive) {
+          statusText.textContent = "Tap the microphone to talk with Kavi";
+        }
+      };
 
       utter.onstart = () => {
         isSpeaking = true;
+        updateCallUI();
+        statusText.textContent = "Kavi is speaking... (Tap ⏹ to end)";
         lipTimer = setInterval(() => {
+          // Stop immediately if browser finished speaking silently
+          if (!speechSynthesis.speaking) {
+            finishSpeech();
+            return;
+          }
           if (idx >= text.length) idx = 0;
           renderFrame(charToViseme(text[idx++]));
-        }, rate < 1 ? 130 : 85);
+        }, stepMs);
+
+        speechSafetyTimer = setTimeout(finishSpeech, maxDurationMs);
       };
 
-      utter.onend = () => {
-        isSpeaking = false;
-        clearInterval(lipTimer);
-        renderFrame("rest");
-        if (autoListenAfter) startListening();
-      };
+      utter.onend = finishSpeech;
+      utter.onerror = finishSpeech;
 
       speechSynthesis.speak(utter);
     }
 
-    document.getElementById("normalPlayBtn").onclick = () => speakText(kaviText.textContent, 1.0);
-    document.getElementById("slowPlayBtn").onclick = () => speakText(kaviText.textContent, 0.65);
+    document.getElementById("normalPlayBtn").onclick = () => speakText(kaviText.textContent, 1.0, false);
+    document.getElementById("slowPlayBtn").onclick = () => speakText(kaviText.textContent, 0.65, false);
 
     // Password Lock & Gemini AI Key Management
     const apiKeyInput = document.getElementById("apiKeyInput");
@@ -714,7 +766,7 @@ Keep responses concise (1 to 3 short sentences) so they sound great spoken aloud
       }));
 
       try {
-        statusText.textContent = "Kavi is thinking...";
+        statusText.textContent = "Kavi is thinking... (Tap ⏹ to end)";
         const host = ["generativelanguage", "googleapis", "com"].join(".");
         const endpoint = `https://${host}/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
 
@@ -769,11 +821,12 @@ Keep responses concise (1 to 3 short sentences) so they sound great spoken aloud
 
     document.getElementById("testLipSyncBtn").onclick = () => {
       const seq = ["rest", "halfBlink", "closed", "rest", "small", "A", "E", "I", "O", "U", "rest"];
+      stopMouthAnimation();
       isSpeaking = true;
       seq.forEach((f, i) => {
         setTimeout(() => {
           renderFrame(f);
-          if (i === seq.length - 1) isSpeaking = false;
+          if (i === seq.length - 1) stopMouthAnimation();
         }, i * 260);
       });
     };
@@ -794,36 +847,71 @@ Keep responses concise (1 to 3 short sentences) so they sound great spoken aloud
         statusText.textContent = "Speech recognition is not supported in this browser.";
         return;
       }
+      if (!callActive) return;
       try {
         recognition.start();
       } catch (e) {}
     }
 
+    function endCall() {
+      callActive = false;
+      isListening = false;
+      speechSynthesis.cancel();
+      stopMouthAnimation();
+      if (recognition) {
+        try {
+          recognition.abort();
+        } catch (e) {}
+      }
+      updateCallUI();
+      statusText.textContent = "Call ended. Tap the microphone to talk again";
+    }
+
     if (recognition) {
       recognition.onstart = () => {
-        micBtn.classList.add("listening");
-        statusText.textContent = "Kavi is listening...";
+        isListening = true;
+        updateCallUI();
+        statusText.textContent = "Kavi is listening... (Tap ⏹ to end)";
       };
 
       recognition.onresult = async (event) => {
+        isListening = false;
+        if (!callActive) return;
         const transcript = event.results[0][0].transcript;
         addHistory("You", transcript);
         const reply = await generateKaviReply(transcript);
+        if (!callActive) return;
         kaviText.textContent = reply;
         addHistory("Kavi", reply);
-        statusText.textContent = "Tap the microphone to talk with Kavi";
         speakText(reply, 1.0, true);
       };
 
+      recognition.onerror = () => {
+        isListening = false;
+        if (!callActive) {
+          updateCallUI();
+          statusText.textContent = "Tap the microphone to talk with Kavi";
+        }
+      };
+
       recognition.onend = () => {
-        micBtn.classList.remove("listening");
-        if (!isSpeaking && statusText.textContent === "Kavi is listening...") {
+        isListening = false;
+        updateCallUI();
+        if (!callActive && !isSpeaking) {
           statusText.textContent = "Tap the microphone to talk with Kavi";
         }
       };
     }
 
-    micBtn.onclick = startListening;
+    micBtn.onclick = () => {
+      if (callActive || isListening || isSpeaking) {
+        endCall();
+      } else {
+        callActive = true;
+        updateCallUI();
+        startListening();
+      }
+    };
   </script>
 </body>
 </html>
