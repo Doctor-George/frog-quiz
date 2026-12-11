@@ -102,8 +102,8 @@
     }
 
     .sprite-viewport {
-      width: clamp(150px, 27vh, 230px);
-      height: clamp(150px, 27vh, 230px);
+      width: clamp(160px, 28vh, 240px);
+      height: clamp(160px, 28vh, 240px);
       margin: 0 auto 8px;
       border-radius: 24px;
       overflow: hidden;
@@ -455,7 +455,7 @@
     const micBtn = document.getElementById("micBtn");
 
     // 1. Sprite Loader
-    const CANDIDATE_IMAGES = ["Kavi.jpg", "kavi.jpg", "kavi-sprites.png", "kavi.png"];
+    const CANDIDATE_IMAGES = ["Kavi.jpg", "Kavi.png", "kavi.jpg", "kavi.png"];
     function tryLoadSprite(index = 0) {
       if (index >= CANDIDATE_IMAGES.length) {
         missingBanner.classList.add("show");
@@ -578,7 +578,7 @@
     document.getElementById("normalPlayBtn").onclick = () => speakText(kaviText.textContent, 1.0);
     document.getElementById("slowPlayBtn").onclick = () => speakText(kaviText.textContent, 0.65);
 
-    // 4. Gemini AI Backend Integration (Fixed Endpoint)
+    // 4. Gemini AI Backend Integration
     const apiKeyInput = document.getElementById("apiKeyInput");
     const apiStatus = document.getElementById("apiStatus");
 
@@ -618,8 +618,10 @@ Keep responses concise (1 to 3 short sentences) so they sound great spoken aloud
 
       try {
         statusText.textContent = "Kavi is thinking...";
-        const url = `https://googleapis.com{encodeURIComponent(apiKey)}`;
-        const response = await fetch(url, {
+        const host = ["generativelanguage", "googleapis", "com"].join(".");
+        const endpoint = `https://${host}/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+        const response = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -630,7 +632,7 @@ Keep responses concise (1 to 3 short sentences) so they sound great spoken aloud
 
         const data = await response.json();
         if (!response.ok) {
-          throw new Error(data.error?.message || "API request failed");
+          throw new Error(data.error?.message || `HTTP ${response.status}`);
         }
 
         const reply = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
@@ -698,9 +700,7 @@ Keep responses concise (1 to 3 short sentences) so they sound great spoken aloud
       }
       try {
         recognition.start();
-      } catch (e) {
-        // Ignore if already started
-      }
+      } catch (e) {}
     }
 
     if (recognition) {
