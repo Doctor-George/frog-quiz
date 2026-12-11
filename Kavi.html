@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Kavi — American English Conversation Partner</title>
   <style>
     :root {
@@ -16,24 +16,34 @@
       --border: #f0d6df;
     }
 
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
 
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
+      height: 100dvh;
+      overflow: hidden;
       background: var(--bg);
       color: var(--text);
+    }
+
+    body {
       display: flex;
       justify-content: center;
-      min-height: 100vh;
     }
 
     .app {
       width: 100%;
       max-width: 480px;
-      padding: 16px;
+      height: 100dvh;
+      padding: 10px 14px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     header {
@@ -41,36 +51,37 @@
       justify-content: space-between;
       align-items: center;
       background: var(--card);
-      padding: 12px 16px;
-      border-radius: 16px;
+      padding: 8px 14px;
+      border-radius: 14px;
       border: 1px solid var(--border);
+      flex-shrink: 0;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: 1.25rem;
+      font-size: 1.1rem;
       letter-spacing: 0.06em;
       color: var(--primary);
     }
 
     .brand p {
-      margin: 2px 0 0;
-      font-size: 0.8rem;
+      margin: 1px 0 0;
+      font-size: 0.72rem;
       color: var(--muted);
     }
 
     .header-actions {
       display: flex;
-      gap: 8px;
+      gap: 6px;
     }
 
     .icon-btn {
       background: var(--accent);
       border: none;
-      border-radius: 10px;
-      width: 38px;
-      height: 38px;
-      font-size: 1.1rem;
+      border-radius: 9px;
+      width: 34px;
+      height: 34px;
+      font-size: 1rem;
       cursor: pointer;
       color: var(--primary-dark);
     }
@@ -78,58 +89,83 @@
     .avatar-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 16px;
+      border-radius: 18px;
+      padding: 10px 12px;
       text-align: center;
-      box-shadow: 0 6px 20px rgba(232, 93, 136, 0.08);
+      box-shadow: 0 4px 14px rgba(232, 93, 136, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      min-height: 0;
     }
 
     .sprite-viewport {
-      width: 240px;
-      height: 240px;
-      margin: 0 auto 12px;
+      width: clamp(135px, 25vh, 210px);
+      height: clamp(135px, 25vh, 210px);
+      margin: 0 auto 8px;
       border-radius: 50%;
       overflow: hidden;
-      border: 4px solid var(--accent);
+      border: 3px solid var(--accent);
       position: relative;
-      background: #f5e6e8;
+      background: #f8dfe6;
+      flex-shrink: 0;
     }
 
-    /* 3x3 Sprite Sheet:
-       Row 0: rest (0,0), half blink (1,0), closed (2,0)
-       Row 1: small (0,1), A (1,1), E (2,1)
-       Row 2: I (0,2), O (1,2), U (2,2) */
     .sprite-sheet {
       width: 300%;
       height: 300%;
-      background-image: url("kavi-sprites.png");
       background-size: 100% 100%;
+      background-repeat: no-repeat;
       transform: translate(0%, 0%) scale(1);
-      transform-origin: 16.66% 16.66%;
+      transform-origin: 16.6667% 16.6667%;
       transition: transform 0.05s linear;
+    }
+
+    .missing-banner {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 247, 249, 0.94);
+      padding: 12px;
+      font-size: 0.72rem;
+      color: var(--primary-dark);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .missing-banner.show {
+      display: flex;
     }
 
     .speech-bubble {
       background: var(--accent);
-      padding: 12px 14px;
-      border-radius: 14px;
-      font-size: 0.95rem;
-      line-height: 1.4;
-      margin-bottom: 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      line-height: 1.35;
+      margin-bottom: 8px;
+      width: 100%;
+      max-height: 64px;
+      overflow-y: auto;
     }
 
     .audio-controls {
       display: flex;
       justify-content: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .pill-btn {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 0.9rem;
+      padding: 4px 12px;
+      font-size: 0.8rem;
       cursor: pointer;
     }
 
@@ -138,30 +174,31 @@
     .level-box {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 14px;
+      border-radius: 14px;
+      padding: 8px 12px;
+      flex-shrink: 0;
     }
 
     .level-box label {
       display: block;
-      font-size: 0.8rem;
+      font-size: 0.72rem;
       font-weight: 600;
       color: var(--muted);
-      margin-bottom: 8px;
+      margin-bottom: 5px;
     }
 
     .levels {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 5px;
     }
 
     .level-btn {
       border: 1px solid var(--border);
       background: var(--bg);
       border-radius: 999px;
-      padding: 6px 11px;
-      font-size: 0.8rem;
+      padding: 4px 9px;
+      font-size: 0.73rem;
       cursor: pointer;
     }
 
@@ -173,19 +210,19 @@
 
     .mic-area {
       text-align: center;
-      padding: 6px 0;
+      flex-shrink: 0;
     }
 
     .mic-btn {
-      width: 68px;
-      height: 68px;
+      width: 54px;
+      height: 54px;
       border-radius: 50%;
       border: none;
       background: var(--primary);
       color: #fff;
-      font-size: 1.7rem;
+      font-size: 1.45rem;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(232, 93, 136, 0.35);
+      box-shadow: 0 4px 12px rgba(232, 93, 136, 0.35);
     }
 
     .mic-btn.listening {
@@ -195,14 +232,21 @@
 
     @keyframes pulse {
       0% { box-shadow: 0 0 0 0 rgba(232, 93, 136, 0.5); }
-      70% { box-shadow: 0 0 0 16px rgba(232, 93, 136, 0); }
+      70% { box-shadow: 0 0 0 14px rgba(232, 93, 136, 0); }
       100% { box-shadow: 0 0 0 0 rgba(232, 93, 136, 0); }
     }
 
     .status {
-      font-size: 0.85rem;
+      font-size: 0.76rem;
       color: var(--muted);
-      margin-top: 8px;
+      margin-top: 4px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.68rem;
+      color: var(--muted);
+      flex-shrink: 0;
     }
 
     /* Modals */
@@ -210,10 +254,11 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.4);
+      background: rgba(0, 0, 0, 0.45);
       justify-content: center;
       align-items: center;
       padding: 16px;
+      z-index: 20;
     }
 
     .modal.open { display: flex; }
@@ -223,8 +268,8 @@
       width: 100%;
       max-width: 420px;
       border-radius: 18px;
-      padding: 18px;
-      max-height: 80vh;
+      padding: 16px;
+      max-height: 82dvh;
       overflow-y: auto;
     }
 
@@ -232,10 +277,10 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
-    .modal-header h2 { margin: 0; font-size: 1.05rem; }
+    .modal-header h2 { margin: 0; font-size: 1rem; }
 
     .close-btn {
       border: none;
@@ -245,24 +290,18 @@
     }
 
     .slider-row {
-      margin: 12px 0;
-      font-size: 0.85rem;
+      margin: 10px 0;
+      font-size: 0.82rem;
     }
 
     .slider-row input[type="range"] { width: 100%; }
 
     .history-item {
-      padding: 8px 10px;
+      padding: 7px 10px;
       border-radius: 10px;
-      margin-bottom: 8px;
-      font-size: 0.88rem;
+      margin-bottom: 6px;
+      font-size: 0.84rem;
       background: var(--bg);
-    }
-
-    footer {
-      text-align: center;
-      font-size: 0.75rem;
-      color: var(--muted);
     }
   </style>
 </head>
@@ -282,10 +321,17 @@
     <div class="avatar-card">
       <div class="sprite-viewport">
         <div class="sprite-sheet" id="sprite"></div>
+        <div class="missing-banner" id="missingBanner">
+          <span>Upload <strong>kavi-sprites.png</strong> to your GitHub folder</span>
+          <button class="pill-btn" id="pickImageBtn">📁 Select Image</button>
+          <input type="file" id="imageFileInput" accept="image/*" style="display:none" />
+        </div>
       </div>
+
       <div class="speech-bubble" id="kaviText">
         Hi! I'm Kavi. Speak in any language. I'll answer in English.
       </div>
+
       <div class="audio-controls">
         <button class="pill-btn" id="normalPlayBtn">🔊 Normal</button>
         <button class="pill-btn" id="slowPlayBtn">🐢 Slow</button>
@@ -330,13 +376,13 @@
         <h2>About Kavi & Voice Settings</h2>
         <button class="close-btn" data-close="settingsModal">×</button>
       </div>
-      <p style="font-size: 0.85rem; line-height: 1.45;">
+      <p style="font-size: 0.82rem; line-height: 1.4;">
         <strong>Speak in any language. Kavi replies in American English.</strong>
         To practice, ask her how to say a word or sentence, then repeat it. Use 🐢 to hear it slowly.
         Choose a level before you start. Kavi listens again when she finishes talking.
       </p>
       <hr style="border: none; border-top: 1px solid var(--border);" />
-      <div style="font-size: 0.85rem; margin-bottom: 8px;">
+      <div style="font-size: 0.82rem; margin-bottom: 6px;">
         Voice: <strong id="voiceName">Detecting US voice...</strong>
       </div>
       <div class="slider-row">
@@ -359,9 +405,53 @@
 
   <script>
     const sprite = document.getElementById("sprite");
+    const missingBanner = document.getElementById("missingBanner");
     const kaviText = document.getElementById("kaviText");
     const statusText = document.getElementById("statusText");
     const micBtn = document.getElementById("micBtn");
+
+    // Auto-detect Kavi's image across common GitHub filenames/extensions
+    const CANDIDATE_IMAGES = [
+      "kavi-sprites.png",
+      "Kavi-sprites.png",
+      "kavi-sprites.jpg",
+      "kavi-sprites.jpeg",
+      "kavi-sprites.webp",
+      "kavi.png",
+      "Kavi.png",
+      "kavi.jpg",
+      "kavi.webp"
+    ];
+
+    function tryLoadSprite(index = 0) {
+      if (index >= CANDIDATE_IMAGES.length) {
+        missingBanner.classList.add("show");
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        sprite.style.backgroundImage = `url("${CANDIDATE_IMAGES[index]}")`;
+        missingBanner.classList.remove("show");
+      };
+      img.onerror = () => tryLoadSprite(index + 1);
+      img.src = CANDIDATE_IMAGES[index];
+    }
+    tryLoadSprite();
+
+    // Manual image fallback picker
+    document.getElementById("pickImageBtn").onclick = () => {
+      document.getElementById("imageFileInput").click();
+    };
+    document.getElementById("imageFileInput").onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        sprite.style.backgroundImage = `url("${ev.target.result}")`;
+        missingBanner.classList.remove("show");
+      };
+      reader.readAsDataURL(file);
+    };
 
     // 3x3 grid coordinates [col, row]
     const FRAMES = {
@@ -390,10 +480,13 @@
       const [col, row] = FRAMES[name] || FRAMES.rest;
       const xPct = -(col * 33.3333);
       const yPct = -(row * 33.3333);
+      const originX = col * 33.3333 + 16.6667;
+      const originY = row * 33.3333 + 16.6667;
+      sprite.style.transformOrigin = `${originX}% ${originY}%`;
       sprite.style.transform = `translate(${xPct}%, calc(${yPct}% + ${mouthY}px)) scale(${mouthScale})`;
     }
 
-    // Natural blinking when idle
+    // Natural idle blink
     setInterval(() => {
       if (isSpeaking) return;
       renderFrame("halfBlink");
@@ -417,7 +510,6 @@
     speechSynthesis.onvoiceschanged = loadVoices;
     loadVoices();
 
-    // Map characters to mouth shapes
     function charToViseme(ch) {
       const c = ch.toLowerCase();
       if ("aáà".includes(c)) return "A";
@@ -457,11 +549,9 @@
       speechSynthesis.speak(utter);
     }
 
-    // Audio replay buttons
     document.getElementById("normalPlayBtn").onclick = () => speakText(kaviText.textContent, 1.0);
     document.getElementById("slowPlayBtn").onclick = () => speakText(kaviText.textContent, 0.65);
 
-    // Level selection
     document.getElementById("levelContainer").onclick = (e) => {
       if (!e.target.classList.contains("level-btn")) return;
       document.querySelectorAll(".level-btn").forEach(b => b.classList.remove("active"));
@@ -469,7 +559,6 @@
       selectedLevel = e.target.dataset.level;
     };
 
-    // Modals & Settings sliders
     document.getElementById("historyBtn").onclick = () => document.getElementById("historyModal").classList.add("open");
     document.getElementById("settingsBtn").onclick = () => document.getElementById("settingsModal").classList.add("open");
     document.querySelectorAll("[data-close]").forEach(btn => {
@@ -502,7 +591,6 @@
       });
     };
 
-    // Speech Recognition
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const recognition = SpeechRecognition ? new SpeechRecognition() : null;
 
@@ -515,7 +603,6 @@
     }
 
     function generateKaviReply(userInput) {
-      // Connect this function to your LLM/translation backend if desired
       return `You said: "${userInput}". Let's practice saying that clearly in American English at the ${selectedLevel} level!`;
     }
 
