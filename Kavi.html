@@ -330,6 +330,13 @@
       cursor: pointer;
     }
 
+    .error-msg {
+      color: #d92b5a;
+      font-size: 0.78rem;
+      margin-top: 6px;
+      min-height: 18px;
+    }
+
     .history-item {
       padding: 7px 10px;
       border-radius: 10px;
@@ -348,7 +355,7 @@
       </div>
       <div class="header-actions">
         <button class="icon-btn" id="historyBtn" title="Conversation History">☷</button>
-        <button class="icon-btn" id="settingsBtn" title="Settings & AI Key">⚙</button>
+        <button class="icon-btn" id="settingsBtn" title="Teacher Settings (Locked)">🔒</button>
       </div>
     </header>
 
@@ -403,11 +410,29 @@
     </div>
   </div>
 
+  <!-- Password Lock Modal -->
+  <div class="modal" id="passwordModal">
+    <div class="modal-card" style="max-width: 340px;">
+      <div class="modal-header">
+        <h2>🔒 Teacher Access Only</h2>
+        <button class="close-btn" data-close="passwordModal">×</button>
+      </div>
+      <p style="font-size: 0.82rem; color: var(--muted); margin: 0 0 8px;">
+        Enter your password to open Settings and manage the AI key.
+      </p>
+      <div class="api-row">
+        <input type="password" id="unlockPassInput" placeholder="Enter password" />
+        <button class="save-btn" id="unlockBtn">Unlock</button>
+      </div>
+      <div class="error-msg" id="passError"></div>
+    </div>
+  </div>
+
   <!-- Settings & AI Modal -->
   <div class="modal" id="settingsModal">
     <div class="modal-card">
       <div class="modal-header">
-        <h2>About Kavi & AI Settings</h2>
+        <h2>About Kavi & Teacher Settings</h2>
         <button class="close-btn" data-close="settingsModal">×</button>
       </div>
       <p style="font-size: 0.82rem; line-height: 1.4; margin-top: 0;">
@@ -418,12 +443,24 @@
       <div class="api-box">
         <div><strong>Gemini AI Key</strong> <span id="apiStatus" style="color: var(--primary);"></span></div>
         <div style="font-size: 0.72rem; color: var(--muted); margin-top: 2px;">
-          Stored locally in your browser for live AI conversations.
+          Stored locally in this browser. Protected by your teacher password.
         </div>
         <div class="api-row">
           <input type="password" id="apiKeyInput" placeholder="Paste Gemini API key (AIza...)" />
           <button class="save-btn" id="saveApiKeyBtn">Save</button>
         </div>
+      </div>
+
+      <div class="api-box">
+        <div><strong>Change Settings Password</strong></div>
+        <div style="font-size: 0.72rem; color: var(--muted); margin-top: 2px;">
+          Default password is <code>admin</code> unless changed below.
+        </div>
+        <div class="api-row">
+          <input type="password" id="newPassInput" placeholder="New password" />
+          <button class="save-btn" id="saveNewPassBtn">Update</button>
+        </div>
+        <div id="passSavedMsg" style="font-size: 0.74rem; color: var(--primary); margin-top: 4px;"></div>
       </div>
 
       <div style="font-size: 0.82rem; margin-bottom: 6px;">
@@ -448,6 +485,9 @@
   </div>
 
   <script>
+    // Default password set to admin
+    const DEFAULT_TEACHER_PASS = "admin";
+
     const sprite = document.getElementById("sprite");
     const missingBanner = document.getElementById("missingBanner");
     const kaviText = document.getElementById("kaviText");
@@ -578,9 +618,17 @@
     document.getElementById("normalPlayBtn").onclick = () => speakText(kaviText.textContent, 1.0);
     document.getElementById("slowPlayBtn").onclick = () => speakText(kaviText.textContent, 0.65);
 
-    // 4. Gemini AI Backend Integration (gemini-3.5-flash-lite)
+    // 4. Password Lock & Gemini AI Key Management
     const apiKeyInput = document.getElementById("apiKeyInput");
     const apiStatus = document.getElementById("apiStatus");
+    const passwordModal = document.getElementById("passwordModal");
+    const settingsModal = document.getElementById("settingsModal");
+    const unlockPassInput = document.getElementById("unlockPassInput");
+    const passError = document.getElementById("passError");
+
+    function getTeacherPassword() {
+      return localStorage.getItem("kavi_teacher_pass") || DEFAULT_TEACHER_PASS;
+    }
 
     function updateApiStatus() {
       const savedKey = localStorage.getItem("kavi_gemini_key") || "";
@@ -588,6 +636,30 @@
       apiStatus.textContent = savedKey ? "(Connected)" : "(Not set)";
     }
     updateApiStatus();
+
+    document.getElementById("settingsBtn").onclick = () => {
+      unlockPassInput.value = "";
+      passError.textContent = "";
+      passwordModal.classList.add("open");
+      setTimeout(() => unlockPassInput.focus(), 50);
+    };
+
+    function attemptUnlock() {
+      if (unlockPassInput.value === getTeacherPassword()) {
+        passwordModal.classList.remove("open");
+        updateApiStatus();
+        settingsModal.classList.add("open");
+      } else {
+        passError.textContent = "Incorrect password. Please try again.";
+        unlockPassInput.value = "";
+        unlockPassInput.focus();
+      }
+    }
+
+    document.getElementById("unlockBtn").onclick = attemptUnlock;
+    unlockPassInput.onkeydown = (e) => {
+      if (e.key === "Enter") attemptUnlock();
+    };
 
     document.getElementById("saveApiKeyBtn").onclick = () => {
       const val = apiKeyInput.value.trim();
@@ -599,10 +671,23 @@
       updateApiStatus();
     };
 
+    document.getElementById("saveNewPassBtn").onclick = () => {
+      const newPass = document.getElementById("newPassInput").value.trim();
+      const msg = document.getElementById("passSavedMsg");
+      if (!newPass) {
+        msg.textContent = "Please enter a non-empty password.";
+        return;
+      }
+      localStorage.setItem("kavi_teacher_pass", newPass);
+      document.getElementById("newPassInput").value = "";
+      msg.textContent = "Password updated!";
+      setTimeout(() => (msg.textContent = ""), 2500);
+    };
+
     async function generateKaviReply(userInput) {
       const apiKey = localStorage.getItem("kavi_gemini_key");
       if (!apiKey) {
-        return `Hi! To unlock my full AI brain, tap the gear icon at the top right and paste a Gemini API key. Until then, let's practice: "${userInput}"!`;
+        return "Hi! Please ask your teacher to unlock Settings and connect my AI key first.";
       }
 
       const systemPrompt = `You are Kavi, a warm, encouraging American English conversation partner for learners.
@@ -638,7 +723,7 @@ Keep responses concise (1 to 3 short sentences) so they sound great spoken aloud
         const reply = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
         return reply || "Sorry, I didn't catch that. Could you say it again?";
       } catch (err) {
-        return `I had trouble connecting to the AI (${err.message}). Check your API key in Settings.`;
+        return `I had trouble connecting to the AI (${err.message}). Please ask your teacher to check Settings.`;
       }
     }
 
@@ -651,7 +736,6 @@ Keep responses concise (1 to 3 short sentences) so they sound great spoken aloud
     };
 
     document.getElementById("historyBtn").onclick = () => document.getElementById("historyModal").classList.add("open");
-    document.getElementById("settingsBtn").onclick = () => document.getElementById("settingsModal").classList.add("open");
     document.querySelectorAll("[data-close]").forEach(btn => {
       btn.onclick = () => document.getElementById(btn.dataset.close).classList.remove("open");
     });
