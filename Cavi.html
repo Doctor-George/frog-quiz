@@ -205,20 +205,46 @@
       if ("mbp".includes(c)) return "rest";
       return "small";
     }
+    let currentAudio = null;
 
+    function pcmBase64ToWavUrl(base64Pcm, sampleRate = 24000) {
+      const binary = atob(base64Pcm);
+      const pcmLen = binary.length;
+      const buffer = new ArrayBuffer(44 + pcmLen);
+      const view = new DataView(buffer);
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + pcmLen, true);
+      view.setUint8(8, 87); view.setUint8(9, 65); view.setUint8(10, 86); view.setUint8(11, 69);
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, pcmLen, true);
+      const bytes = new Uint8Array(buffer, 44);
+      for (let i = 0; i < pcmLen; i++) bytes[i] = binary.charCodeAt(i);
+      return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
+    }
+
+    async function speakText(text, rate = 1.0, autoListenAfter = false) {
       const sessionAtStart = callSessionId;
       speechSynthesis.cancel();
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio = null;
+      }
       stopMouthAnimation();
       if (relistenTimer) { clearTimeout(relistenTimer); relistenTimer = null; }
 
-      const utter = new SpeechSynthesisUtterance(text);
-      if (selectedVoice) utter.voice = selectedVoice;
-      utter.pitch = girlPitch;
-      utter.rate = rate;
-
       let idx = 0;
       const stepMs = rate < 1 ? 130 : 85;
-      const maxDurationMs = Math.max(2500, text.length * (rate < 1 ? 120 : 80) + 1500);
 
       const finishSpeech = () => {
         if (!isSpeaking) return;
@@ -226,12 +252,55 @@
         updateCallUI();
         if (autoListenAfter && callActive && sessionAtStart === callSessionId) {
           statusText.textContent = "Get ready to speak...";
-          relistenTimer = setTimeout(() => { if (callActive && sessionAtStart === callSessionId) startListening(); }, 650);
-        } else if (!callActive) { statusText.textContent = "Tap the microphone to talk with Cavi"; }
+          relistenTimer = setTimeout(() => {
+            if (callActive && sessionAtStart === callSessionId) startListening();
+          }, 650);
+        } else if (!callActive) {
+          statusText.textContent = "Tap the microphone to talk with Cavi";
+        }
       };
 
+      try {
+        statusText.textContent = "Cavi is preparing her voice...";
+        const ttsUrl = "https://" + ["cavi", "gerek25", "workers", "dev"].join(".") + "/api/tts";
+        const res = await fetch(ttsUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text })
+        });
+        const data = await res.json();
+
+        if (res.ok && data.audioBase64) {
+          if (sessionAtStart !== callSessionId && autoListenAfter) return;
+          const wavUrl = pcmBase64ToWavUrl(data.audioBase64, 24000);
+          const audio = new Audio(wavUrl);
+          audio.playbackRate = rate;
+          currentAudio = audio;
+
+          audio.onplay = () => {
+            isSpeaking = true;
+            updateCallUI();
+            statusText.textContent = "Cavi is speaking...";
+            lipTimer = setInterval(() => {
+              if (audio.paused || audio.ended) { finishSpeech(); return; }
+              if (idx >= text.length) idx = 0;
+              renderFrame(charToViseme(text.charAt(idx++)));
+            }, stepMs);
+          };
+
+          audio.onended = () => { URL.revokeObjectURL(wavUrl); finishSpeech(); };
+          audio.onerror = () => { URL.revokeObjectURL(wavUrl); finishSpeech(); };
+          await audio.play();
+          return;
+        }
+      } catch (e) {}
+
+      // Natural fallback if TTS is temporarily busy
+      const utter = new SpeechSynthesisUtterance(text);
+      if (selectedVoice) utter.voice = selectedVoice;
+      utter.pitch = 1.15;
+      utter.rate = rate;
       utter.onstart = () => {
-        if (sessionAtStart !== callSessionId && autoListenAfter) { speechSynthesis.cancel(); return; }
         isSpeaking = true;
         updateCallUI();
         statusText.textContent = "Cavi is speaking...";
@@ -240,16 +309,15 @@
           if (idx >= text.length) idx = 0;
           renderFrame(charToViseme(text.charAt(idx++)));
         }, stepMs);
-        speechSafetyTimer = setTimeout(finishSpeech, maxDurationMs);
       };
-
       utter.onend = finishSpeech;
       utter.onerror = finishSpeech;
       speechSynthesis.speak(utter);
     }
 
     document.getElementById("normalPlayBtn").onclick = () => speakText(caviText.textContent, 1.0, false);
-    document.getElementById("slowPlayBtn").onclick = () => speakText(caviText.textContent, 0.65, false);
+    document.getElementById("slowPlayBtn").onclick = () => speakText(caviText.textContent, 0.72, false);
+
 
     const settingsModal = document.getElementById("settingsModal");
     const historyModal = document.getElementById("historyModal");
