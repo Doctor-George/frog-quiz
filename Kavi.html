@@ -102,8 +102,8 @@
     }
 
     .sprite-viewport {
-      width: clamp(135px, 25vh, 210px);
-      height: clamp(135px, 25vh, 210px);
+      width: clamp(145px, 26vh, 220px);
+      height: clamp(145px, 26vh, 220px);
       margin: 0 auto 8px;
       border-radius: 50%;
       overflow: hidden;
@@ -114,14 +114,14 @@
     }
 
     .sprite-sheet {
-      width: 300%;
-      height: 300%;
+      width: 100%;
+      height: 100%;
       background-image: url("Kavi.jpg");
-      background-size: 100% 100%;
+      background-size: 300% 300%;
+      background-position: 0% 0%;
       background-repeat: no-repeat;
-      transform: translate(0%, 0%) scale(1);
-      transform-origin: 16.6667% 16.6667%;
-      transition: transform 0.05s linear;
+      transform: translateY(0px) scale(1);
+      transform-origin: center center;
     }
 
     .missing-banner {
@@ -151,7 +151,7 @@
       line-height: 1.35;
       margin-bottom: 8px;
       width: 100%;
-      max-height: 64px;
+      max-height: 72px;
       overflow-y: auto;
     }
 
@@ -270,7 +270,7 @@
       max-width: 420px;
       border-radius: 18px;
       padding: 16px;
-      max-height: 82dvh;
+      max-height: 85dvh;
       overflow-y: auto;
     }
 
@@ -297,6 +297,39 @@
 
     .slider-row input[type="range"] { width: 100%; }
 
+    .api-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin: 10px 0;
+      font-size: 0.8rem;
+    }
+
+    .api-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .api-row input {
+      flex: 1;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.8rem;
+    }
+
+    .save-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
     .history-item {
       padding: 7px 10px;
       border-radius: 10px;
@@ -315,7 +348,7 @@
       </div>
       <div class="header-actions">
         <button class="icon-btn" id="historyBtn" title="Conversation History">☷</button>
-        <button class="icon-btn" id="settingsBtn" title="Settings & About">⚙</button>
+        <button class="icon-btn" id="settingsBtn" title="Settings & AI Key">⚙</button>
       </div>
     </header>
 
@@ -370,19 +403,29 @@
     </div>
   </div>
 
-  <!-- Settings & About Modal -->
+  <!-- Settings & AI Modal -->
   <div class="modal" id="settingsModal">
     <div class="modal-card">
       <div class="modal-header">
-        <h2>About Kavi & Voice Settings</h2>
+        <h2>About Kavi & AI Settings</h2>
         <button class="close-btn" data-close="settingsModal">×</button>
       </div>
-      <p style="font-size: 0.82rem; line-height: 1.4;">
+      <p style="font-size: 0.82rem; line-height: 1.4; margin-top: 0;">
         <strong>Speak in any language. Kavi replies in American English.</strong>
-        To practice, ask her how to say a word or sentence, then repeat it. Use 🐢 to hear it slowly.
-        Choose a level before you start. Kavi listens again when she finishes talking.
+        Ask her how to say a word or sentence, then repeat it. Use 🐢 to hear it slowly.
       </p>
-      <hr style="border: none; border-top: 1px solid var(--border);" />
+
+      <div class="api-box">
+        <div><strong>Gemini AI Key</strong> <span id="apiStatus" style="color: var(--primary);"></span></div>
+        <div style="font-size: 0.72rem; color: var(--muted); margin-top: 2px;">
+          Stored locally in your browser for live AI conversations.
+        </div>
+        <div class="api-row">
+          <input type="password" id="apiKeyInput" placeholder="Paste Gemini API key (AIza...)" />
+          <button class="save-btn" id="saveApiKeyBtn">Save</button>
+        </div>
+      </div>
+
       <div style="font-size: 0.82rem; margin-bottom: 6px;">
         Voice: <strong id="voiceName">Detecting US voice...</strong>
       </div>
@@ -411,14 +454,8 @@
     const statusText = document.getElementById("statusText");
     const micBtn = document.getElementById("micBtn");
 
-    // Prioritize Kavi.jpg with fallback filenames
-    const CANDIDATE_IMAGES = [
-      "Kavi.jpg",
-      "kavi.jpg",
-      "kavi-sprites.png",
-      "kavi.png"
-    ];
-
+    // 1. Sprite Loader
+    const CANDIDATE_IMAGES = ["Kavi.jpg", "kavi.jpg", "kavi-sprites.png", "kavi.png"];
     function tryLoadSprite(index = 0) {
       if (index >= CANDIDATE_IMAGES.length) {
         missingBanner.classList.add("show");
@@ -434,10 +471,7 @@
     }
     tryLoadSprite();
 
-    // Manual image fallback picker
-    document.getElementById("pickImageBtn").onclick = () => {
-      document.getElementById("imageFileInput").click();
-    };
+    document.getElementById("pickImageBtn").onclick = () => document.getElementById("imageFileInput").click();
     document.getElementById("imageFileInput").onchange = (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -449,7 +483,7 @@
       reader.readAsDataURL(file);
     };
 
-    // 3x3 grid coordinates [col, row]
+    // 2. Clean 3x3 Frame Positioning (No Cropping or Jumping)
     const FRAMES = {
       rest: [0, 0],
       halfBlink: [1, 0],
@@ -474,15 +508,11 @@
     function renderFrame(name) {
       currentFrame = name;
       const [col, row] = FRAMES[name] || FRAMES.rest;
-      const xPct = -(col * 33.3333);
-      const yPct = -(row * 33.3333);
-      const originX = col * 33.3333 + 16.6667;
-      const originY = row * 33.3333 + 16.6667;
-      sprite.style.transformOrigin = `${originX}% ${originY}%`;
-      sprite.style.transform = `translate(${xPct}%, calc(${yPct}% + ${mouthY}px)) scale(${mouthScale})`;
+      sprite.style.backgroundPosition = `${col * 50}% ${row * 50}%`;
+      sprite.style.transform = `translateY(${mouthY}px) scale(${mouthScale})`;
     }
 
-    // Natural idle blink
+    // Natural Idle Blink
     setInterval(() => {
       if (isSpeaking) return;
       renderFrame("halfBlink");
@@ -491,7 +521,7 @@
       setTimeout(() => renderFrame("rest"), 220);
     }, 3800);
 
-    // Load US English female/girl voice
+    // 3. US English Voice & Lip-Sync
     function loadVoices() {
       const voices = speechSynthesis.getVoices();
       const usVoices = voices.filter(v => v.lang === "en-US");
@@ -548,6 +578,71 @@
     document.getElementById("normalPlayBtn").onclick = () => speakText(kaviText.textContent, 1.0);
     document.getElementById("slowPlayBtn").onclick = () => speakText(kaviText.textContent, 0.65);
 
+    // 4. Gemini AI Backend Integration
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const apiStatus = document.getElementById("apiStatus");
+
+    function updateApiStatus() {
+      const savedKey = localStorage.getItem("kavi_gemini_key") || "";
+      apiKeyInput.value = savedKey;
+      apiStatus.textContent = savedKey ? "(Connected)" : "(Not set)";
+    }
+    updateApiStatus();
+
+    document.getElementById("saveApiKeyBtn").onclick = () => {
+      const val = apiKeyInput.value.trim();
+      if (val) {
+        localStorage.setItem("kavi_gemini_key", val);
+      } else {
+        localStorage.removeItem("kavi_gemini_key");
+      }
+      updateApiStatus();
+    };
+
+    async function generateKaviReply(userInput) {
+      const apiKey = localStorage.getItem("kavi_gemini_key");
+      if (!apiKey) {
+        return `Hi! To unlock my full AI brain, tap the gear icon at the top right and paste a Gemini API key. Until then, let's practice: "${userInput}"!`;
+      }
+
+      const systemPrompt = `You are Kavi, a warm, encouraging American English conversation partner for learners.
+The user may speak in any language, and you ALWAYS reply in natural, friendly American English.
+Adapt your vocabulary, grammar, and sentence length to the learner's level: ${selectedLevel}.
+If they ask how to say something in English, give the natural American English phrase clearly and encourage them to repeat it.
+Keep responses concise (1 to 3 short sentences) so they sound great spoken aloud. Do not use emojis or markdown formatting.`;
+
+      const recentTurns = history.slice(-8).map(item => ({
+        role: item.role === "You" ? "user" : "model",
+        parts: [{ text: item.text }]
+      }));
+
+      try {
+        statusText.textContent = "Kavi is thinking...";
+        const response = await fetch(
+          `https://googleapis.com{encodeURIComponent(apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents: recentTurns
+            })
+          }
+        );
+
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error?.message || "API request failed");
+        }
+
+        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        return reply || "Sorry, I didn't catch that. Could you say it again?";
+      } catch (err) {
+        return `I had trouble connecting to the AI (${err.message}). Check your API key in Settings.`;
+      }
+    }
+
+    // 5. UI Controls & Speech Recognition
     document.getElementById("levelContainer").onclick = (e) => {
       if (!e.target.classList.contains("level-btn")) return;
       document.querySelectorAll(".level-btn").forEach(b => b.classList.remove("active"));
@@ -598,16 +693,16 @@
         .join("");
     }
 
-    function generateKaviReply(userInput) {
-      return `You said: "${userInput}". Let's practice saying that clearly in American English at the ${selectedLevel} level!`;
-    }
-
     function startListening() {
       if (!recognition) {
         statusText.textContent = "Speech recognition is not supported in this browser.";
         return;
       }
-      recognition.start();
+      try {
+        recognition.start();
+      } catch (e) {
+        // Ignore if already started
+      }
     }
 
     if (recognition) {
@@ -616,18 +711,21 @@
         statusText.textContent = "Kavi is listening...";
       };
 
-      recognition.onresult = (event) => {
+      recognition.onresult = async (event) => {
         const transcript = event.results[0][0].transcript;
         addHistory("You", transcript);
-        const reply = generateKaviReply(transcript);
+        const reply = await generateKaviReply(transcript);
         kaviText.textContent = reply;
         addHistory("Kavi", reply);
+        statusText.textContent = "Tap the microphone to talk with Kavi";
         speakText(reply, 1.0, true);
       };
 
       recognition.onend = () => {
         micBtn.classList.remove("listening");
-        if (!isSpeaking) statusText.textContent = "Tap the microphone to talk with Kavi";
+        if (!isSpeaking && statusText.textContent === "Kavi is listening...") {
+          statusText.textContent = "Tap the microphone to talk with Kavi";
+        }
       };
     }
 
