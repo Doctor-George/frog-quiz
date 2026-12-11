@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kavi — American English Conversation Partner</title>
+  <style>
+    :root {
+      --bg: #fff7f9;
+      --card: #ffffff;
+      --primary: #e85d88;
+      --primary-dark: #c9446e;
+      --accent: #fce4ec;
+      --text: #2b2629;
+      --muted: #6e6268;
+      --border: #f0d6df;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      padding: 12px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--accent);
+      border: none;
+      border-radius: 10px;
+      width: 38px;
+      height: 38px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      color: var(--primary-dark);
+    }
+
+    .avatar-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(232, 93, 136, 0.08);
+    }
+
+    .sprite-viewport {
+      width: 240px;
+      height: 240px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 4px solid var(--accent);
+      position: relative;
+      background: #f5e6e8;
+    }
+
+    /* 3x3 Sprite Sheet:
+       Row 0: rest (0,0), half blink (1,0), closed (2,0)
+       Row 1: small (0,1), A (1,1), E (2,1)
+       Row 2: I (0,2), O (1,2), U (2,2) */
+    .sprite-sheet {
+      width: 300%;
+      height: 300%;
+      background-image: url("kavi-sprites.png");
+      background-size: 100% 100%;
+      transform: translate(0%, 0%) scale(1);
+      transform-origin: 16.66% 16.66%;
+      transition: transform 0.05s linear;
+    }
+
+    .speech-bubble {
+      background: var(--accent);
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+
+    .audio-controls {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .pill-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .pill-btn:hover { background: var(--accent); }
+
+    .level-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    .level-box label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .levels {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .level-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .level-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .mic-area {
+      text-align: center;
+      padding: 6px 0;
+    }
+
+    .mic-btn {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1.7rem;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(232, 93, 136, 0.35);
+    }
+
+    .mic-btn.listening {
+      background: #d92b5a;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(232, 93, 136, 0.5); }
+      70% { box-shadow: 0 0 0 16px rgba(232, 93, 136, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(232, 93, 136, 0); }
+    }
+
+    .status {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    /* Modals */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .modal.open { display: flex; }
+
+    .modal-card {
+      background: var(--card);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 18px;
+      padding: 18px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-header h2 { margin: 0; font-size: 1.05rem; }
+
+    .close-btn {
+      border: none;
+      background: none;
+      font-size: 1.3rem;
+      cursor: pointer;
+    }
+
+    .slider-row {
+      margin: 12px 0;
+      font-size: 0.85rem;
+    }
+
+    .slider-row input[type="range"] { width: 100%; }
+
+    .history-item {
+      padding: 8px 10px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+      background: var(--bg);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>KAVI</h1>
+        <p>Your friendly American English conversation partner</p>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="historyBtn" title="Conversation History">☷</button>
+        <button class="icon-btn" id="settingsBtn" title="Settings & About">⚙</button>
+      </div>
+    </header>
+
+    <div class="avatar-card">
+      <div class="sprite-viewport">
+        <div class="sprite-sheet" id="sprite"></div>
+      </div>
+      <div class="speech-bubble" id="kaviText">
+        Hi! I'm Kavi. Speak in any language. I'll answer in English.
+      </div>
+      <div class="audio-controls">
+        <button class="pill-btn" id="normalPlayBtn">🔊 Normal</button>
+        <button class="pill-btn" id="slowPlayBtn">🐢 Slow</button>
+      </div>
+    </div>
+
+    <div class="level-box">
+      <label>My level</label>
+      <div class="levels" id="levelContainer">
+        <button class="level-btn active" data-level="Auto adapt">Auto adapt</button>
+        <button class="level-btn" data-level="Toddler (1–3)">Toddler (1–3)</button>
+        <button class="level-btn" data-level="Child (4–12)">Child (4–12)</button>
+        <button class="level-btn" data-level="Teen (13–17)">Teen (13–17)</button>
+        <button class="level-btn" data-level="Young adult (18–25)">Young adult (18–25)</button>
+        <button class="level-btn" data-level="Adult">Adult</button>
+      </div>
+    </div>
+
+    <div class="mic-area">
+      <button class="mic-btn" id="micBtn" title="Tap the microphone to talk with Kavi">🎙</button>
+      <div class="status" id="statusText">Tap the microphone to talk with Kavi</div>
+    </div>
+
+    <footer>prepared by Dr. George Cabrera</footer>
+  </div>
+
+  <!-- History Modal -->
+  <div class="modal" id="historyModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Conversation History</h2>
+        <button class="close-btn" data-close="historyModal">×</button>
+      </div>
+      <div id="historyList">No conversations yet. Start talking with Kavi!</div>
+    </div>
+  </div>
+
+  <!-- Settings & About Modal -->
+  <div class="modal" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>About Kavi & Voice Settings</h2>
+        <button class="close-btn" data-close="settingsModal">×</button>
+      </div>
+      <p style="font-size: 0.85rem; line-height: 1.45;">
+        <strong>Speak in any language. Kavi replies in American English.</strong>
+        To practice, ask her how to say a word or sentence, then repeat it. Use 🐢 to hear it slowly.
+        Choose a level before you start. Kavi listens again when she finishes talking.
+      </p>
+      <hr style="border: none; border-top: 1px solid var(--border);" />
+      <div style="font-size: 0.85rem; margin-bottom: 8px;">
+        Voice: <strong id="voiceName">Detecting US voice...</strong>
+      </div>
+      <div class="slider-row">
+        Girl Pitch: <span id="pitchVal">1.22</span>x
+        <input type="range" id="pitchSlider" min="0.8" max="1.6" step="0.02" value="1.22" />
+      </div>
+      <div class="slider-row">
+        Mouth Y: <span id="mouthYVal">0</span>
+        <input type="range" id="mouthYSlider" min="-20" max="20" step="1" value="0" />
+      </div>
+      <div class="slider-row">
+        Mouth Scale: <span id="mouthScaleVal">1.00</span>
+        <input type="range" id="mouthScaleSlider" min="0.85" max="1.25" step="0.01" value="1.00" />
+      </div>
+      <button class="pill-btn" id="testLipSyncBtn" style="width: 100%; margin-top: 6px;">
+        🗣 Test Lip-Sync
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const sprite = document.getElementById("sprite");
+    const kaviText = document.getElementById("kaviText");
+    const statusText = document.getElementById("statusText");
+    const micBtn = document.getElementById("micBtn");
+
+    // 3x3 grid coordinates [col, row]
+    const FRAMES = {
+      rest: [0, 0],
+      halfBlink: [1, 0],
+      closed: [2, 0],
+      small: [0, 1],
+      A: [1, 1],
+      E: [2, 1],
+      I: [0, 2],
+      O: [1, 2],
+      U: [2, 2]
+    };
+
+    let currentFrame = "rest";
+    let mouthY = 0;
+    let mouthScale = 1.0;
+    let girlPitch = 1.22;
+    let selectedLevel = "Auto adapt";
+    let selectedVoice = null;
+    let isSpeaking = false;
+    const history = [];
+
+    function renderFrame(name) {
+      currentFrame = name;
+      const [col, row] = FRAMES[name] || FRAMES.rest;
+      const xPct = -(col * 33.3333);
+      const yPct = -(row * 33.3333);
+      sprite.style.transform = `translate(${xPct}%, calc(${yPct}% + ${mouthY}px)) scale(${mouthScale})`;
+    }
+
+    // Natural blinking when idle
+    setInterval(() => {
+      if (isSpeaking) return;
+      renderFrame("halfBlink");
+      setTimeout(() => renderFrame("closed"), 70);
+      setTimeout(() => renderFrame("halfBlink"), 150);
+      setTimeout(() => renderFrame("rest"), 220);
+    }, 3800);
+
+    // Load US English female/girl voice
+    function loadVoices() {
+      const voices = speechSynthesis.getVoices();
+      const usVoices = voices.filter(v => v.lang === "en-US");
+      selectedVoice =
+        usVoices.find(v => /samantha|ava|allison|zira|jenny|aria|female|girl/i.test(v.name)) ||
+        usVoices[0] ||
+        voices[0];
+      if (selectedVoice) {
+        document.getElementById("voiceName").textContent = selectedVoice.name;
+      }
+    }
+    speechSynthesis.onvoiceschanged = loadVoices;
+    loadVoices();
+
+    // Map characters to mouth shapes
+    function charToViseme(ch) {
+      const c = ch.toLowerCase();
+      if ("aáà".includes(c)) return "A";
+      if ("eéè".includes(c)) return "E";
+      if ("iíy".includes(c)) return "I";
+      if ("oó".includes(c)) return "O";
+      if ("uúw".includes(c)) return "U";
+      if ("mbp".includes(c)) return "rest";
+      return "small";
+    }
+
+    function speakText(text, rate = 1.0, autoListenAfter = false) {
+      speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      if (selectedVoice) utter.voice = selectedVoice;
+      utter.pitch = girlPitch;
+      utter.rate = rate;
+
+      let lipTimer = null;
+      let idx = 0;
+
+      utter.onstart = () => {
+        isSpeaking = true;
+        lipTimer = setInterval(() => {
+          if (idx >= text.length) idx = 0;
+          renderFrame(charToViseme(text[idx++]));
+        }, rate < 1 ? 130 : 85);
+      };
+
+      utter.onend = () => {
+        isSpeaking = false;
+        clearInterval(lipTimer);
+        renderFrame("rest");
+        if (autoListenAfter) startListening();
+      };
+
+      speechSynthesis.speak(utter);
+    }
+
+    // Audio replay buttons
+    document.getElementById("normalPlayBtn").onclick = () => speakText(kaviText.textContent, 1.0);
+    document.getElementById("slowPlayBtn").onclick = () => speakText(kaviText.textContent, 0.65);
+
+    // Level selection
+    document.getElementById("levelContainer").onclick = (e) => {
+      if (!e.target.classList.contains("level-btn")) return;
+      document.querySelectorAll(".level-btn").forEach(b => b.classList.remove("active"));
+      e.target.classList.add("active");
+      selectedLevel = e.target.dataset.level;
+    };
+
+    // Modals & Settings sliders
+    document.getElementById("historyBtn").onclick = () => document.getElementById("historyModal").classList.add("open");
+    document.getElementById("settingsBtn").onclick = () => document.getElementById("settingsModal").classList.add("open");
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.onclick = () => document.getElementById(btn.dataset.close).classList.remove("open");
+    });
+
+    document.getElementById("pitchSlider").oninput = (e) => {
+      girlPitch = parseFloat(e.target.value);
+      document.getElementById("pitchVal").textContent = girlPitch.toFixed(2);
+    };
+    document.getElementById("mouthYSlider").oninput = (e) => {
+      mouthY = parseInt(e.target.value, 10);
+      document.getElementById("mouthYVal").textContent = mouthY;
+      renderFrame(currentFrame);
+    };
+    document.getElementById("mouthScaleSlider").oninput = (e) => {
+      mouthScale = parseFloat(e.target.value);
+      document.getElementById("mouthScaleVal").textContent = mouthScale.toFixed(2);
+      renderFrame(currentFrame);
+    };
+
+    document.getElementById("testLipSyncBtn").onclick = () => {
+      const seq = ["rest", "halfBlink", "closed", "rest", "small", "A", "E", "I", "O", "U", "rest"];
+      isSpeaking = true;
+      seq.forEach((f, i) => {
+        setTimeout(() => {
+          renderFrame(f);
+          if (i === seq.length - 1) isSpeaking = false;
+        }, i * 260);
+      });
+    };
+
+    // Speech Recognition
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = SpeechRecognition ? new SpeechRecognition() : null;
+
+    function addHistory(role, text) {
+      history.push({ role, text });
+      const list = document.getElementById("historyList");
+      list.innerHTML = history
+        .map(item => `<div class="history-item"><strong>${item.role}:</strong> ${item.text}</div>`)
+        .join("");
+    }
+
+    function generateKaviReply(userInput) {
+      // Connect this function to your LLM/translation backend if desired
+      return `You said: "${userInput}". Let's practice saying that clearly in American English at the ${selectedLevel} level!`;
+    }
+
+    function startListening() {
+      if (!recognition) {
+        statusText.textContent = "Speech recognition is not supported in this browser.";
+        return;
+      }
+      recognition.start();
+    }
+
+    if (recognition) {
+      recognition.onstart = () => {
+        micBtn.classList.add("listening");
+        statusText.textContent = "Kavi is listening...";
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        addHistory("You", transcript);
+        const reply = generateKaviReply(transcript);
+        kaviText.textContent = reply;
+        addHistory("Kavi", reply);
+        speakText(reply, 1.0, true);
+      };
+
+      recognition.onend = () => {
+        micBtn.classList.remove("listening");
+        if (!isSpeaking) statusText.textContent = "Tap the microphone to talk with Kavi";
+      };
+    }
+
+    micBtn.onclick = startListening;
+  </script>
+</body>
+</html>
