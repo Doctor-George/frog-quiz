@@ -578,7 +578,7 @@
     document.getElementById("normalPlayBtn").onclick = () => speakText(kaviText.textContent, 1.0);
     document.getElementById("slowPlayBtn").onclick = () => speakText(kaviText.textContent, 0.65);
 
-    // 4. Gemini AI Backend Integration
+    // 4. Gemini AI Backend Integration (gemini-3.5-flash-lite)
     const apiKeyInput = document.getElementById("apiKeyInput");
     const apiStatus = document.getElementById("apiStatus");
 
@@ -619,7 +619,7 @@ Keep responses concise (1 to 3 short sentences) so they sound great spoken aloud
       try {
         statusText.textContent = "Kavi is thinking...";
         const host = ["generativelanguage", "googleapis", "com"].join(".");
-        const endpoint = `https://${host}/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const endpoint = `https://${host}/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
 
         const response = await fetch(endpoint, {
           method: "POST",
