@@ -268,16 +268,24 @@
     document.getElementById("mouthScaleSlider").oninput = (e) => { mouthScale = parseFloat(e.target.value); document.getElementById("mouthScaleVal").textContent = mouthScale.toFixed(2); renderFrame(currentFrame); };
     document.getElementById("testLipSyncBtn").onclick = () => { settingsModal.classList.remove("open"); speakText("Hi! Let's practice American English together!", 1.0, false); };
 
-    async function generateCaviReply(userInput) {
+       async function generateCaviReply(userInput) {
       const systemPrompt = `You are Cavi, a warm, encouraging American English conversation partner for learners. The student's selected level is "${selectedLevel}". Respond in natural, clear American English (keep replies concise—1 to 3 short sentences so they are easy to speak and repeat). If the student speaks in another language or asks how to say something, give the natural American English phrase and encourage them to repeat it.`;
       try {
         statusText.textContent = "Cavi is thinking...";
-        const response = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userInput, systemPrompt }) });
+        const workerUrl = "https://" + ["cavi", "gerek25", "workers", "dev"].join(".") + "/api/chat";
+        const response = await fetch(workerUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userInput, systemPrompt })
+        });
         const data = await response.json();
         if (!response.ok || data.error) return data.error || "Sorry, I had trouble connecting. Please try again!";
         return data.reply;
-      } catch (err) { return "Network error. Please check your connection and try again!"; }
+      } catch (err) {
+        return "Network error. Please check your connection and try again!";
+      }
     }
+
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const recognition = SpeechRecognition ? new SpeechRecognition() : null;
