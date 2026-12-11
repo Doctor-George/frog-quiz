@@ -114,14 +114,15 @@
       <p style="font-size: 0.82rem; line-height: 1.4; margin-top: 0;">
         <strong>Speak in any language. Cavi replies in American English.</strong>
             Ask her how to say a word or sentence, then repeat it. Use 🐢 to hear it slowly.
-      </p>
+         </p>
       <div style="font-size: 0.82rem; margin-bottom: 6px;">Voice: <strong id="voiceName">Detecting US voice...</strong></div>
-      <div class="slider-row">Girl Pitch: <span id="pitchVal">1.48</span>x<input type="range" id="pitchSlider" min="0.8" max="1.8" step="0.02" value="1.48" /></div>
+      <div class="slider-row">Girl Pitch: <span id="pitchVal">1.18</span>x<input type="range" id="pitchSlider" min="0.8" max="1.6" step="0.02" value="1.18" /></div>
       <div class="slider-row">Mouth Y: <span id="mouthYVal">0</span><input type="range" id="mouthYSlider" min="-20" max="20" step="1" value="0" /></div>
       <div class="slider-row">Mouth Scale: <span id="mouthScaleVal">1.00</span><input type="range" id="mouthScaleSlider" min="0.85" max="1.25" step="0.01" value="1.00" /></div>
       <button class="pill-btn" id="testLipSyncBtn" style="width: 100%; margin-top: 6px;">🗣 Test Lip-Sync</button>
     </div>
   </div>
+
 
   <script>
     const sprite = document.getElementById("sprite");
@@ -150,8 +151,8 @@
       reader.readAsDataURL(file);
     };
 
-       const FRAMES = { rest: "0,0", halfBlink: "1,0", closed: "2,0", small: "0,1", A: "1,1", E: "2,1", I: "0,2", O: "1,2", U: "2,2" };
-    let currentFrame = "rest", mouthY = 0, mouthScale = 1.0, girlPitch = 1.48, selectedLevel = "Auto adapt", selectedVoice = null;
+     const FRAMES = { rest: "0,0", halfBlink: "1,0", closed: "2,0", small: "0,1", A: "1,1", E: "2,1", I: "0,2", O: "1,2", U: "2,2" };
+    let currentFrame = "rest", mouthY = 0, mouthScale = 1.0, girlPitch = 1.18, selectedLevel = "Auto adapt", selectedVoice = null;
     let isSpeaking = false, isListening = false, callActive = false, callSessionId = 0, lipTimer = null, speechSafetyTimer = null, relistenTimer = null;
     const history = new Array();
 
@@ -183,14 +184,19 @@
       setTimeout(() => { if (!isSpeaking) renderFrame("rest"); }, 220);
     }, 3800);
 
-        function loadVoices() {
+           function loadVoices() {
       const voices = speechSynthesis.getVoices();
       const usVoices = voices.filter(v => v.lang === "en-US");
+      const excludeVoices = /albert|alex|aaron|arthur|bad news|bahh|bells|boing|bruce|bubbles|cellos|daniel|david|fred|good news|gordon|jester|junior|mark|organ|ralph|reed|rocko|sandy|shelley|superstar|tom|trinoids|whisper|wobble|zarvox|grandpa/i;
+      const femaleVoices = usVoices.filter(v => !excludeVoices.test(v.name));
+
       selectedVoice =
-        usVoices.find(v => /nicky|ava \(enhanced\)|ava|aria|ana|ivy|jenny|google us english/i.test(v.name)) ||
-        usVoices.find(v => !/samantha|fred|alex|victoria/i.test(v.name)) ||
+        femaleVoices.find(v => /nicky|zoe|ava|allison|susan|aria|jenny|google us english/i.test(v.name)) ||
+        femaleVoices.find(v => /samantha/i.test(v.name)) ||
+        femaleVoices.at(0) ||
         usVoices.at(0) ||
         voices.at(0);
+
       if (selectedVoice) document.getElementById("voiceName").textContent = selectedVoice.name;
     }
 
