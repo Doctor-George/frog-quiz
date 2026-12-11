@@ -3,995 +3,1026 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>BOBI — American English Conversation Partner</title>
+<title>Bobi — Interactive AI Conversation Partner (v4)</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg-grad-top: #eef4ff;
+    --bg-grad-bot: #dce8fc;
+    --card-bg: #ffffff;
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --accent: #f59e0b;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --border-soft: #e2e8f0;
+    --shadow-lg: 0 20px 40px -15px rgba(30, 41, 59, 0.14);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
   html, body {
     height: 100vh;
     width: 100vw;
     overflow: hidden;
-    background: #0b1220;
-    color: #f1f5f9;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(160deg, var(--bg-grad-top), var(--bg-grad-bot));
+    color: var(--text-main);
   }
+
   .app-shell {
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    gap: 20px;
     height: 100vh;
-    display: flex;
-    flex-direction: column;
-    padding: 8px 14px;
-    gap: 8px;
-    max-width: 1360px;
+    padding: 18px 24px;
+    max-width: 1440px;
     margin: 0 auto;
   }
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: #131c31;
-    border: 1px solid #23314d;
-    border-radius: 12px;
-    padding: 6px 14px;
-    flex-shrink: 0;
-  }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .brand h1 {
-    font-size: 1.15rem;
-    font-weight: 800;
-    letter-spacing: 0.5px;
-    color: #60a5fa;
-  }
-  .badge-dr {
-    background: #1e293b;
-    border: 1px solid #334155;
-    color: #93c5fd;
-    font-size: 0.72rem;
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-weight: 600;
-  }
-  .subtitle {
-    font-size: 0.75rem;
-    color: #94a3b8;
-  }
-  .header-actions {
-    display: flex;
-    gap: 8px;
-  }
-  .btn-pill {
-    background: #1e293b;
-    color: #e2e8f0;
-    border: 1px solid #334155;
-    border-radius: 999px;
-    padding: 5px 12px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: 0.15s;
-  }
-  .btn-pill:hover { background: #293548; border-color: #60a5fa; }
 
-  .main-grid {
-    flex: 1;
-    min-height: 0;
-    display: grid;
-    grid-template-columns: 1fr 1.1fr;
-    gap: 12px;
-  }
-
-  /* Left Panel: Avatar + Controls in single view */
-  .avatar-panel {
-    background: #131c31;
-    border: 1px solid #23314d;
-    border-radius: 14px;
-    padding: 10px;
+  /* Left Avatar Stage */
+  .stage-card {
+    background: var(--card-bg);
+    border-radius: 28px;
+    box-shadow: var(--shadow-lg);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    min-height: 0;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.8);
   }
 
-  .avatar-stage {
-    position: relative;
-    height: calc(100vh - 205px);
-    max-height: 410px;
-    aspect-ratio: 1 / 1;
-    border-radius: 14px;
-    overflow: hidden;
-    background: #e5e7eb;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-  }
-  .avatar-stage img {
+  .stage-header {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 2;
+  }
+
+  .brand-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: #f8fafc;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-soft);
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #94a3b8;
+    transition: background 0.25s, transform 0.25s;
+  }
+
+  .status-pill.speaking .status-dot {
+    background: #22c55e;
+    box-shadow: 0 0 8px #22c55e;
+    transform: scale(1.2);
+  }
+
+  .status-pill.listening .status-dot {
+    background: #ef4444;
+    box-shadow: 0 0 8px #ef4444;
+    transform: scale(1.2);
+  }
+
+  /* Avatar Viewport with Subtle Breathing & Nodding */
+  .avatar-viewport {
+    position: relative;
+    width: 340px;
+    height: 360px;
+    border-radius: 26px;
+    background: radial-gradient(circle at 50% 35%, #dbeafe 0%, #bfdbfe 65%, #93c5fd 100%);
+    box-shadow: inset 0 4px 16px rgba(255, 255, 255, 0.7), 0 12px 24px rgba(37, 99, 235, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
     user-select: none;
   }
-  .phoneme-tag {
-    position: absolute;
-    top: 8px;
-    left: 8px;
-    background: rgba(15, 23, 42, 0.82);
-    color: #f8fafc;
-    font-size: 0.72rem;
-    font-weight: 700;
-    padding: 3px 9px;
-    border-radius: 999px;
-    border: 1px solid rgba(255,255,255,0.15);
-    z-index: 10;
-  }
 
-  /* Mouth Overlay Container anchored on Bobi's mouth (y=46.8%, x=50.0%) */
-  .mouth-anchor {
-    position: absolute;
-    left: 50.0%;
-    top: 46.8%;
-    width: 13.5%;
-    height: 8.5%;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-    z-index: 5;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  /* Soft skin patch only active when mouth opens so rest smile looks 100% natural */
-  .skin-cover {
-    position: absolute;
-    inset: -12% -18%;
-    border-radius: 50%;
-    background: radial-gradient(ellipse at center, #df9c76 48%, rgba(223,156,118,0.85) 72%, rgba(223,156,118,0) 100%);
-    opacity: 0;
-    transition: opacity 0.05s linear;
-  }
-  .mouth-anchor.speaking .skin-cover {
-    opacity: 1;
-  }
-  .mouth-anchor svg {
+  .avatar-rig {
     position: relative;
+    width: 310px;
+    height: 340px;
+    transform-origin: 50% 85%;
+    animation: idleBreath 4.2s ease-in-out infinite;
+    transition: transform 0.18s ease-out;
+  }
+
+  .avatar-rig.speaking-nod {
+    animation: speakNod 0.95s ease-in-out infinite;
+  }
+
+  @keyframes idleBreath {
+    0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+    50% { transform: translateY(-3px) rotate(0.4deg) scale(1.006); }
+  }
+
+  @keyframes speakNod {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    25% { transform: translateY(2.5px) rotate(-0.8deg); }
+    55% { transform: translateY(-1.5px) rotate(0.9deg); }
+    80% { transform: translateY(1.5px) rotate(-0.4deg); }
+  }
+
+  /* Calibration Controls (Collapsible) */
+  .rig-controls {
     width: 100%;
-    height: 100%;
-    overflow: visible;
-    opacity: 0;
-    transition: opacity 0.05s linear;
-  }
-  .mouth-anchor.speaking svg {
-    opacity: 1;
-  }
-
-  .status-line {
-    font-size: 0.8rem;
-    color: #93c5fd;
-    font-weight: 500;
-    text-align: center;
-    margin-top: 4px;
-  }
-
-  .levels-row {
-    display: flex;
-    gap: 6px;
-    justify-content: center;
-  }
-  .lvl-btn {
-    background: #1e293b;
-    border: 1px solid #334155;
-    color: #cbd5e1;
-    border-radius: 999px;
-    padding: 4px 11px;
-    font-size: 0.74rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .lvl-btn.active {
-    background: #2563eb;
-    border-color: #60a5fa;
-    color: #fff;
-  }
-
-  .call-controls {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .phone-btn {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    border: none;
-    background: #10b981;
-    color: white;
-    font-size: 1.3rem;
-    cursor: pointer;
-    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.22);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: 0.15s;
-  }
-  .phone-btn.active {
-    background: #ef4444;
-    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25);
-  }
-  .replay-btn {
-    background: #1e293b;
-    border: 1px solid #334155;
-    color: #e2e8f0;
-    padding: 7px 14px;
-    border-radius: 999px;
+    background: #f8fafc;
+    border: 1px solid var(--border-soft);
+    border-radius: 16px;
+    padding: 10px 14px;
     font-size: 0.78rem;
-    font-weight: 600;
-    cursor: pointer;
   }
-  .replay-btn:hover { border-color: #60a5fa; }
 
-  /* Right Panel: Chat & Quick Replies */
-  .chat-panel {
-    background: #131c31;
-    border: 1px solid #23314d;
-    border-radius: 14px;
-    padding: 10px;
+  .rig-controls summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--text-muted);
+    list-style: none;
     display: flex;
-    flex-direction: column;
-    min-height: 0;
-    gap: 8px;
+    justify-content: space-between;
+    align-items: center;
   }
-  .chat-log {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
+
+  .rig-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 12px;
+    margin-top: 10px;
+  }
+
+  .rig-item label {
     display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding-right: 4px;
-  }
-  .msg {
-    max-width: 84%;
-    padding: 8px 12px;
-    border-radius: 12px;
-    font-size: 0.85rem;
-    line-height: 1.38;
-  }
-  .msg.bobi {
-    align-self: flex-start;
-    background: #1e293b;
-    border: 1px solid #334155;
-    color: #f1f5f9;
-  }
-  .msg.user {
-    align-self: flex-end;
-    background: #2563eb;
-    color: #fff;
-  }
-  .msg-sender {
-    font-size: 0.68rem;
-    font-weight: 700;
-    opacity: 0.75;
+    justify-content: space-between;
+    color: var(--text-muted);
     margin-bottom: 2px;
   }
 
-  .input-bar {
-    display: flex;
-    gap: 6px;
-    flex-shrink: 0;
-  }
-  .input-bar input {
-    flex: 1;
-    background: #0f172a;
-    border: 1px solid #334155;
-    border-radius: 10px;
-    padding: 8px 12px;
-    color: #f8fafc;
-    font-size: 0.84rem;
-    outline: none;
-  }
-  .input-bar input:focus { border-color: #60a5fa; }
-  .send-btn {
-    background: #2563eb;
-    color: white;
-    border: none;
-    border-radius: 10px;
-    padding: 0 16px;
-    font-weight: 700;
-    font-size: 0.82rem;
-    cursor: pointer;
-  }
-
-  .quick-chips {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-    flex-shrink: 0;
-  }
-  .chip {
-    background: #1e293b;
-    border: 1px solid #334155;
-    color: #cbd5e1;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 0.73rem;
-    cursor: pointer;
-  }
-  .chip:hover { border-color: #60a5fa; color: #fff; }
-
-  /* Modals */
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(2, 6, 23, 0.78);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 50;
-    padding: 16px;
-  }
-  .modal-backdrop.open { display: flex; }
-  .modal-card {
-    background: #131c31;
-    border: 1px solid #334155;
-    border-radius: 16px;
-    padding: 16px;
-    max-width: 680px;
+  .rig-item input[type="range"] {
     width: 100%;
-    max-height: 86vh;
-    overflow-y: auto;
+    accent-color: var(--primary);
   }
-  .modal-header {
+
+  /* Right Chat & Lesson Panel */
+  .chat-card {
+    background: var(--card-bg);
+    border-radius: 28px;
+    box-shadow: var(--shadow-lg);
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+  }
+
+  .chat-topbar {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border-soft);
+    display: flex;
     align-items: center;
-    margin-bottom: 12px;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
   }
-  .shapes-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
-    gap: 6px;
+
+  .topic-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
   }
-  .shape-tile {
-    background: #1e293b;
-    border: 1px solid #334155;
-    border-radius: 8px;
-    padding: 6px;
-    text-align: center;
+
+  .topic-btn {
+    border: 1px solid var(--border-soft);
+    background: #f8fafc;
+    color: var(--text-main);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+
+  .topic-btn:hover, .topic-btn.active {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    color: #1d4ed8;
+  }
+
+  .voice-select-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  select.voice-select {
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 5px 10px;
+    font-size: 0.82rem;
+    color: var(--text-main);
+    background: #fff;
+    max-width: 185px;
+  }
+
+  /* Messages Area */
+  .messages-box {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background: #fcfdff;
+  }
+
+  .msg-row {
+    display: flex;
+    flex-direction: column;
+    max-width: 78%;
+  }
+
+  .msg-row.bobi {
+    align-self: flex-start;
+  }
+
+  .msg-row.user {
+    align-self: flex-end;
+    align-items: flex-end;
+  }
+
+  .msg-bubble {
+    padding: 12px 16px;
+    border-radius: 18px;
+    font-size: 0.96rem;
+    line-height: 1.48;
+    position: relative;
+  }
+
+  .msg-row.bobi .msg-bubble {
+    background: #eff6ff;
+    color: #1e293b;
+    border-bottom-left-radius: 4px;
+  }
+
+  .msg-row.user .msg-bubble {
+    background: var(--primary);
+    color: #ffffff;
+    border-bottom-right-radius: 4px;
+  }
+
+  .msg-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .replay-btn {
+    background: none;
+    border: none;
+    color: var(--primary);
+    font-weight: 600;
     cursor: pointer;
     font-size: 0.75rem;
-    font-weight: 700;
+    padding: 0;
   }
-  .shape-tile:hover { border-color: #60a5fa; }
-  .control-group { margin-bottom: 12px; }
-  .control-group label { display: block; font-size: 0.8rem; margin-bottom: 4px; color: #cbd5e1; }
-  .control-group select, .control-group input[type="range"], .control-group input[type="text"], .control-group input[type="password"] {
-    width: 100%;
-    background: #0f172a;
+
+  .replay-btn:hover {
+    text-decoration: underline;
+  }
+
+  /* Quick Replies */
+  .quick-replies {
+    padding: 10px 24px 0;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: #ffffff;
+  }
+
+  .chip-btn {
+    background: #f1f5f9;
+    border: none;
+    border-radius: 999px;
+    padding: 6px 13px;
+    font-size: 0.82rem;
+    color: #334155;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .chip-btn:hover {
+    background: #e2e8f0;
+  }
+
+  /* Composer */
+  .composer-bar {
+    padding: 14px 24px 18px;
+    background: #ffffff;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .mic-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 1.15rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .mic-btn.recording {
+    background: #ef4444;
     color: #fff;
-    border: 1px solid #334155;
-    border-radius: 8px;
-    padding: 6px 8px;
+    animation: pulseMic 1.2s infinite;
+  }
+
+  @keyframes pulseMic {
+    0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+    70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+  }
+
+  .text-input {
+    flex: 1;
+    height: 44px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border-soft);
+    padding: 0 18px;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .text-input:focus {
+    border-color: var(--primary);
+  }
+
+  .send-btn {
+    height: 44px;
+    padding: 0 22px;
+    border-radius: 999px;
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .send-btn:hover {
+    background: var(--primary-hover);
+  }
+
+  @media (max-width: 900px) {
+    html, body { overflow: auto; height: auto; }
+    .app-shell { grid-template-columns: 1fr; height: auto; }
   }
 </style>
 </head>
 <body>
+
 <div class="app-shell">
-  <header>
-    <div class="brand">
-      <h1>BOBI</h1>
-      <span class="badge-dr">prepared by Dr. George Cabrera</span>
-      <span class="subtitle">American English Conversation Partner &bull; 44-Phoneme Lip Sync</span>
+  <!-- LEFT: 3D Stylized Bobi Character Stage -->
+  <section class="stage-card">
+    <div class="stage-header">
+      <div class="brand-badge">✨ Bobi AI Buddy</div>
+      <div class="status-pill" id="statusPill">
+        <span class="status-dot"></span>
+        <span id="statusText">Ready to chat</span>
+      </div>
     </div>
-    <div class="header-actions">
-      <button class="btn-pill" onclick="openModal('shapesModal')">44 Shapes</button>
-      <button class="btn-pill" onclick="openModal('settingsModal')">&#9881; Voice &amp; Mouth</button>
-    </div>
-  </header>
 
-  <div class="main-grid">
-    <!-- Left Column -->
-    <section class="avatar-panel">
-      <div class="avatar-stage" id="avatarStage">
-        <div class="phoneme-tag" id="phonemeTag">REST &bull; Smile</div>
-        <img src="data:image/png;base64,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" alt="Bobi" />
-        <div class="mouth-anchor" id="mouthAnchor">
-          <div class="skin-cover"></div>
-          <svg id="mouthSvg" viewBox="0 0 100 60" preserveAspectRatio="xMidYMid meet">
-            <!-- Dynamically rendered phoneme mouth -->
-          </svg>
+    <div class="avatar-viewport">
+      <div class="avatar-rig" id="avatarRig">
+        <!-- Full 3D-shaded SVG Character with Blinking Eyes & Pixar-Style Sculpted Mouth -->
+        <svg viewBox="0 0 320 350" width="310" height="340" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- Skin Gradients -->
+            <radialGradient id="faceGrad" cx="48%" cy="40%" r="58%">
+              <stop offset="0%" stop-color="#ffe4cc" />
+              <stop offset="68%" stop-color="#f7c59f" />
+              <stop offset="100%" stop-color="#e39f72" />
+            </radialGradient>
+            <radialGradient id="cheekBlush" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ff8a7a" stop-opacity="0.42" />
+              <stop offset="100%" stop-color="#ff8a7a" stop-opacity="0" />
+            </radialGradient>
+            <!-- Hair Gradient -->
+            <linearGradient id="hairGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#4a2e1b" />
+              <stop offset="55%" stop-color="#2e1a0e" />
+              <stop offset="100%" stop-color="#1a0e07" />
+            </linearGradient>
+            <!-- Hoodie Gradient -->
+            <linearGradient id="hoodieGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#3b82f6" />
+              <stop offset="100%" stop-color="#1d4ed8" />
+            </linearGradient>
+            <!-- Oral Cavity & Tongue -->
+            <radialGradient id="cavityGrad" cx="50%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#5e131e" />
+              <stop offset="70%" stop-color="#360810" />
+              <stop offset="100%" stop-color="#1f0307" />
+            </radialGradient>
+            <radialGradient id="tongueGrad" cx="50%" cy="25%" r="70%">
+              <stop offset="0%" stop-color="#ff8fa3" />
+              <stop offset="65%" stop-color="#e0526b" />
+              <stop offset="100%" stop-color="#a82c43" />
+            </radialGradient>
+            <linearGradient id="upperLipGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#e58c78" />
+              <stop offset="100%" stop-color="#c96857" />
+            </linearGradient>
+            <linearGradient id="lowerLipGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#f29b88" />
+              <stop offset="55%" stop-color="#e07a68" />
+              <stop offset="100%" stop-color="#c25d4c" />
+            </linearGradient>
+            <clipPath id="mouthClip">
+              <path id="mouthClipPath" d="M -28,0 Q 0,-4 28,0 Q 0,10 -28,0 Z" />
+            </clipPath>
+          </defs>
+
+          <!-- Shoulders & Hoodie -->
+          <path d="M 55,350 C 60,285 100,268 160,268 C 220,268 260,285 265,350 Z" fill="url(#hoodieGrad)" />
+          <path d="M 118,268 Q 160,305 202,268 L 192,262 Q 160,288 128,262 Z" fill="#1e40af" />
+          <!-- Hoodie Drawstrings -->
+          <line x1="142" y1="286" x2="140" y2="332" stroke="#eff6ff" stroke-width="3.5" stroke-linecap="round" />
+          <line x1="178" y1="286" x2="180" y2="332" stroke="#eff6ff" stroke-width="3.5" stroke-linecap="round" />
+
+          <!-- Neck -->
+          <path d="M 136,225 L 136,274 Q 160,286 184,274 L 184,225 Z" fill="#e5a67b" />
+          <path d="M 136,228 Q 160,248 184,228 L 184,242 Q 160,260 136,242 Z" fill="#c78358" opacity="0.45" />
+
+          <!-- Ears -->
+          <ellipse cx="75" cy="166" rx="14" ry="22" fill="#efb48c" />
+          <ellipse cx="77" cy="166" rx="8" ry="13" fill="#d9946c" />
+          <ellipse cx="245" cy="166" rx="14" ry="22" fill="#efb48c" />
+          <ellipse cx="243" cy="166" rx="8" ry="13" fill="#d9946c" />
+
+          <!-- Back Hair -->
+          <path d="M 72,155 C 65,85 105,42 160,42 C 215,42 255,85 248,155 Z" fill="url(#hairGrad)" />
+
+          <!-- Head Base -->
+          <path d="M 80,145 C 80,82 115,58 160,58 C 205,58 240,82 240,145 C 240,206 206,244 160,244 C 114,244 80,206 80,145 Z" fill="url(#faceGrad)" />
+
+          <!-- Warm Cheek Rosiness -->
+          <ellipse cx="108" cy="182" rx="20" ry="12" fill="url(#cheekBlush)" />
+          <ellipse cx="212" cy="182" rx="20" ry="12" fill="url(#cheekBlush)" />
+
+          <!-- Eyebrows (Animated Subtle Lift) -->
+          <g id="eyebrowsGroup">
+            <path d="M 103,124 Q 122,116 139,123" fill="none" stroke="#3b2212" stroke-width="5.5" stroke-linecap="round" />
+            <path d="M 181,123 Q 198,116 217,124" fill="none" stroke="#3b2212" stroke-width="5.5" stroke-linecap="round" />
+          </g>
+
+          <!-- Eyes with Natural Blinking -->
+          <g id="eyesGroup">
+            <!-- Left Eye -->
+            <ellipse cx="122" cy="148" rx="17" ry="18" fill="#ffffff" />
+            <circle cx="123" cy="149" r="10.5" fill="#3b2314" />
+            <circle cx="123" cy="149" r="5.5" fill="#0f0906" />
+            <circle cx="127" cy="144" r="3.4" fill="#ffffff" />
+            <circle cx="119" cy="153" r="1.5" fill="#ffffff" opacity="0.8" />
+            <!-- Left Eyelid (scales vertically for blinking) -->
+            <ellipse id="leftEyelid" cx="122" cy="148" rx="18" ry="19" fill="#efb48c" transform="scale(1, 0)" style="transform-origin: 122px 130px;" />
+
+            <!-- Right Eye -->
+            <ellipse cx="198" cy="148" rx="17" ry="18" fill="#ffffff" />
+            <circle cx="197" cy="149" r="10.5" fill="#3b2314" />
+            <circle cx="197" cy="149" r="5.5" fill="#0f0906" />
+            <circle cx="201" cy="144" r="3.4" fill="#ffffff" />
+            <circle cx="193" cy="153" r="1.5" fill="#ffffff" opacity="0.8" />
+            <!-- Right Eyelid -->
+            <ellipse id="rightEyelid" cx="198" cy="148" rx="18" ry="19" fill="#efb48c" transform="scale(1, 0)" style="transform-origin: 198px 130px;" />
+          </g>
+
+          <!-- Sculpted 3D Nose -->
+          <path d="M 156,154 Q 151,173 155,179 Q 160,183 166,179" fill="none" stroke="#cf8a63" stroke-width="3.2" stroke-linecap="round" />
+          <ellipse cx="158" cy="175" rx="4.5" ry="2.5" fill="#ffe9d6" opacity="0.55" />
+
+          <!-- Front Stylized Hair Tufts -->
+          <path d="M 76,142 C 74,78 112,38 164,38 C 216,38 248,78 244,142 C 237,112 222,94 202,88 C 194,104 178,112 162,110 C 170,96 168,85 160,82 C 145,102 124,112 104,108 C 110,95 108,86 102,84 C 88,98 80,118 76,142 Z" fill="url(#hairGrad)" />
+          <!-- Hair Specular Highlight -->
+          <path d="M 114,62 Q 158,48 204,64" fill="none" stroke="#7c5236" stroke-width="4" stroke-linecap="round" opacity="0.45" />
+
+          <!-- SCULPTED 3D MOUTH RIG -->
+          <g id="mouthAnchor" transform="translate(160, 206) scale(1, 1)">
+            <!-- Ambient Mouth Corner Dimples -->
+            <circle cx="-29" cy="0" r="3.2" fill="#c9805b" opacity="0.45" />
+            <circle cx="29" cy="0" r="3.2" fill="#c9805b" opacity="0.45" />
+
+            <!-- Inner Oral Cavity (Clipped to Dynamic Lip Opening) -->
+            <g clip-path="url(#mouthClip)">
+              <rect x="-40" y="-25" width="80" height="55" fill="url(#cavityGrad)" />
+              <!-- Upper Teeth -->
+              <path id="upperTeeth" d="M -21,-9 L 21,-9 L 19,-1 Q 0,1 -19,-1 Z" fill="#f8fafc" />
+              <!-- Sculpted Tongue -->
+              <ellipse id="tongueShape" cx="0" cy="13" rx="16" ry="10" fill="url(#tongueGrad)" />
+              <!-- Lower Teeth -->
+              <path id="lowerTeeth" d="M -18,14 L 18,14 L 16,8 Q 0,7 -16,8 Z" fill="#f1f5f9" />
+            </g>
+
+            <!-- Upper Lip Cupid's Bow -->
+            <path id="upperLipPath" d="M -28,0 Q -12,-5 0,-3 Q 12,-5 28,0 Q 12,-1 0,-1 Q -12,-1 -28,0 Z" fill="url(#upperLipGrad)" />
+            <!-- Lower Lip Plump Cushion & Specular Highlight -->
+            <path id="lowerLipPath" d="M -28,0 Q 0,10 28,0 Q 14,13 0,13 Q -14,13 -28,0 Z" fill="url(#lowerLipGrad)" />
+            <ellipse id="lipHighlight" cx="0" cy="7.5" rx="9" ry="1.8" fill="#ffd6cc" opacity="0.55" />
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Mouth Rig Fine-Tuning Controls -->
+    <details class="rig-controls">
+      <summary>
+        <span>🎛️ Fine-Tune Mouth &amp; Facial Rig</span>
+        <span style="font-size:0.72rem; color:#3b82f6;">Adjust</span>
+      </summary>
+      <div class="rig-grid">
+        <div class="rig-item">
+          <label><span>Vertical Y</span><span id="valY">206</span></label>
+          <input type="range" id="sliderY" min="192" max="220" value="206" />
+        </div>
+        <div class="rig-item">
+          <label><span>Horizontal X</span><span id="valX">160</span></label>
+          <input type="range" id="sliderX" min="150" max="170" value="160" />
+        </div>
+        <div class="rig-item">
+          <label><span>Mouth Scale</span><span id="valS">1.00</span></label>
+          <input type="range" id="sliderS" min="0.80" max="1.25" step="0.02" value="1.00" />
+        </div>
+        <div class="rig-item">
+          <label><span>Voice Pitch</span><span id="valP">1.14</span></label>
+          <input type="range" id="sliderP" min="0.95" max="1.30" step="0.02" value="1.14" />
         </div>
       </div>
+    </details>
+  </section>
 
-      <div class="status-line" id="statusLine">Ready! Tap the green phone button to talk with Bobi.</div>
-
-      <div class="levels-row">
-        <button class="lvl-btn active" onclick="setLevel('Starter', this)">Starter</button>
-        <button class="lvl-btn" onclick="setLevel('Beginner', this)">Beginner</button>
-        <button class="lvl-btn" onclick="setLevel('Intermediate', this)">Intermediate</button>
-        <button class="lvl-btn" onclick="setLevel('Natural', this)">Natural</button>
+  <!-- RIGHT: Conversation & Practice Panel -->
+  <section class="chat-card">
+    <div class="chat-topbar">
+      <div class="topic-pills" id="topicPills">
+        <button class="topic-btn active" data-topic="casual">👋 Friendly Chat</button>
+        <button class="topic-btn" data-topic="travel">✈️ Travel &amp; Food</button>
+        <button class="topic-btn" data-topic="school">🎒 School &amp; Hobbies</button>
+        <button class="topic-btn" data-topic="pronounce">🗣️ Pronunciation Drill</button>
       </div>
 
-      <div class="call-controls">
-        <button class="phone-btn" id="phoneBtn" onclick="toggleCall()" title="Start / End Call">&#128222;</button>
-        <button class="replay-btn" onclick="replayLast()">&#9654; Replay</button>
+      <div class="voice-select-wrap">
+        <label for="voiceSelect">Voice:</label>
+        <select id="voiceSelect" class="voice-select"></select>
       </div>
-    </section>
-
-    <!-- Right Column -->
-    <section class="chat-panel">
-      <div class="chat-log" id="chatLog">
-        <div class="msg bobi">
-          <div class="msg-sender">Bobi</div>
-          Hi! I'm Bobi. Tap the green phone button to talk to me, or type below!
-        </div>
-      </div>
-
-      <div class="input-bar">
-        <input type="text" id="textInput" placeholder="Type here or speak when call is active..." onkeydown="if(event.key==='Enter') sendText()" />
-        <button class="send-btn" onclick="sendText()">Send</button>
-      </div>
-
-      <div class="quick-chips">
-        <button class="chip" onclick="quickAsk('Hi Bobi!')">Hi Bobi!</button>
-        <button class="chip" onclick="quickAsk('What is your favorite food?')">Favorite food?</button>
-        <button class="chip" onclick="quickAsk('Let us practice ordering ice cream!')">Practice ice cream</button>
-        <button class="chip" onclick="quickAsk('こんにちはボビ！')">日本語で話しかける</button>
-      </div>
-    </section>
-  </div>
-</div>
-
-<!-- 44 Shapes Modal -->
-<div class="modal-backdrop" id="shapesModal" onclick="if(event.target===this) closeModal('shapesModal')">
-  <div class="modal-card">
-    <div class="modal-header">
-      <h3>Bobi's 44 Phonic Mouth Shapes (Tap to Preview)</h3>
-      <button class="btn-pill" onclick="closeModal('shapesModal')">&#10005;</button>
-    </div>
-    <div class="shapes-grid" id="shapesGrid"></div>
-  </div>
-</div>
-
-<!-- Settings & Calibration Modal -->
-<div class="modal-backdrop" id="settingsModal" onclick="if(event.target===this) closeModal('settingsModal')">
-  <div class="modal-card">
-    <div class="modal-header">
-      <h3>Voice &amp; Mouth Alignment Settings</h3>
-      <button class="btn-pill" onclick="closeModal('settingsModal')">&#10005;</button>
     </div>
 
-    <div class="control-group">
-      <label>Voice Selection (Natural Boy / Young Male — No Chipmunk/Mickey Pitch)</label>
-      <select id="voiceSelect"></select>
-    </div>
+    <div class="messages-box" id="messagesBox"></div>
 
-    <div class="control-group">
-      <label>Voice Pitch: <span id="pitchVal">1.14</span>x (Natural 7–9 yr old boy range: 1.08–1.18)</label>
-      <input type="range" id="pitchRange" min="0.90" max="1.35" step="0.02" value="1.14" oninput="document.getElementById('pitchVal').textContent=this.value" />
-    </div>
+    <div class="quick-replies" id="quickReplies"></div>
 
-    <div class="control-group">
-      <label>Speaking Speed: <span id="rateVal">0.94</span>x</label>
-      <input type="range" id="rateRange" min="0.70" max="1.15" step="0.02" value="0.94" oninput="document.getElementById('rateVal').textContent=this.value" />
+    <div class="composer-bar">
+      <button class="mic-btn" id="micBtn" title="Speak with microphone">🎙️</button>
+      <input type="text" class="text-input" id="textInput" placeholder="Say something to Bobi..." autocomplete="off" />
+      <button class="send-btn" id="sendBtn">Send</button>
     </div>
-
-    <div class="control-group">
-      <label>Mouth Vertical Position (Y%): <span id="mouthYVal">46.8</span>%</label>
-      <input type="range" id="mouthYRange" min="42.0" max="52.0" step="0.2" value="46.8" oninput="updateMouthPos()" />
-    </div>
-
-    <div class="control-group">
-      <label>Mouth Width Scale (%): <span id="mouthWVal">13.5</span>%</label>
-      <input type="range" id="mouthWRange" min="9.0" max="19.0" step="0.5" value="13.5" oninput="updateMouthPos()" />
-    </div>
-
-    <div class="control-group">
-      <label>Optional OpenAI API Key (for Neural Youthful Voice &amp; AI Replies)</label>
-      <input type="password" id="apiKeyInput" placeholder="sk-... (optional, leaves blank for free offline mode)" />
-    </div>
-
-    <div style="display:flex; gap:8px; margin-top:10px;">
-      <button class="send-btn" style="padding:8px 14px;" onclick="speakText('Hi! My mouth is right on my smile now, and I sound like a real boy!')">Test Voice &amp; Mouth</button>
-      <button class="btn-pill" onclick="resetCalibration()">Reset Defaults</button>
-    </div>
-  </div>
+  </section>
 </div>
 
 <script>
-const PHONEMES_44 = [
-  {id:1, label:'A', type:'open_wide', sample:'apple'},
-  {id:2, label:'B', type:'closed_press', sample:'ball'},
-  {id:3, label:'C', type:'teeth_smile', sample:'cat'},
-  {id:4, label:'D', type:'teeth_open', sample:'dog'},
-  {id:5, label:'E', type:'mid_smile', sample:'egg'},
-  {id:6, label:'F', type:'lip_bite', sample:'fish'},
-  {id:7, label:'G', type:'open_mid', sample:'go'},
-  {id:8, label:'H', type:'soft_open', sample:'hat'},
-  {id:9, label:'I', type:'wide_teeth', sample:'igloo'},
-  {id:10, label:'J', type:'round_teeth', sample:'jump'},
-  {id:11, label:'K', type:'open_mid', sample:'kite'},
-  {id:12, label:'L', type:'tongue_up', sample:'lion'},
-  {id:13, label:'M', type:'closed_press', sample:'mom'},
-  {id:14, label:'N', type:'tongue_up', sample:'no'},
-  {id:15, label:'O', type:'round_o', sample:'octopus'},
-  {id:16, label:'P', type:'closed_press', sample:'pig'},
-  {id:17, label:'Q', type:'round_small', sample:'queen'},
-  {id:18, label:'R', type:'round_teeth', sample:'red'},
-  {id:19, label:'S', type:'teeth_smile', sample:'sun'},
-  {id:20, label:'T', type:'teeth_open', sample:'top'},
-  {id:21, label:'U', type:'round_small', sample:'up'},
-  {id:22, label:'V', type:'lip_bite', sample:'van'},
-  {id:23, label:'W', type:'round_small', sample:'water'},
-  {id:24, label:'X', type:'teeth_smile', sample:'box'},
-  {id:25, label:'Y', type:'wide_teeth', sample:'yes'},
-  {id:26, label:'Z', type:'teeth_smile', sample:'zebra'},
-  {id:27, label:'SH', type:'round_teeth', sample:'ship'},
-  {id:28, label:'CH', type:'round_teeth', sample:'chair'},
-  {id:29, label:'TH', type:'tongue_out', sample:'think'},
-  {id:30, label:'TH (voiced)', type:'tongue_out', sample:'this'},
-  {id:31, label:'NG', type:'open_mid', sample:'sing'},
-  {id:32, label:'OW', type:'round_o', sample:'cow'},
-  {id:33, label:'OI', type:'round_o', sample:'coin'},
-  {id:34, label:'OY', type:'round_o', sample:'boy'},
-  {id:35, label:'ER', type:'round_teeth', sample:'bird'},
-  {id:36, label:'OR', type:'round_o', sample:'fork'},
-  {id:37, label:'AR', type:'open_wide', sample:'car'},
-  {id:38, label:'EE', type:'wide_teeth', sample:'tree'},
-  {id:39, label:'OO', type:'round_small', sample:'moon'},
-  {id:40, label:'OO (short)', type:'round_small', sample:'book'},
-  {id:41, label:'AI', type:'wide_teeth', sample:'rain'},
-  {id:42, label:'AY', type:'wide_teeth', sample:'play'},
-  {id:43, label:'UE', type:'round_small', sample:'blue'},
-  {id:44, label:'YO', type:'round_o', sample:'yo-yo'}
-];
+(() => {
+  // DOM References
+  const avatarRig = document.getElementById("avatarRig");
+  const statusPill = document.getElementById("statusPill");
+  const statusText = document.getElementById("statusText");
+  const mouthAnchor = document.getElementById("mouthAnchor");
+  const mouthClipPath = document.getElementById("mouthClipPath");
+  const upperLipPath = document.getElementById("upperLipPath");
+  const lowerLipPath = document.getElementById("lowerLipPath");
+  const upperTeeth = document.getElementById("upperTeeth");
+  const tongueShape = document.getElementById("tongueShape");
+  const lipHighlight = document.getElementById("lipHighlight");
+  const leftEyelid = document.getElementById("leftEyelid");
+  const rightEyelid = document.getElementById("rightEyelid");
+  const eyebrowsGroup = document.getElementById("eyebrowsGroup");
 
-function renderMouthShape(type) {
-  const svg = document.getElementById('mouthSvg');
-  // Carefully scaled inside 100x60 viewBox to match Bobi's actual mouth width & natural shading
-  const shapes = {
-    closed_press: `
-      <path d="M 16 30 Q 50 32 84 30" stroke="#7c3a2d" stroke-width="4.5" stroke-linecap="round" fill="none"/>
-      <path d="M 22 33 Q 50 37 78 33" stroke="#c87d65" stroke-width="2" stroke-linecap="round" fill="none"/>
-    `,
-    open_wide: `
-      <path d="M 18 22 Q 50 16 82 22 Q 80 50 50 52 Q 20 50 18 22 Z" fill="#5e1916" stroke="#8f4334" stroke-width="3"/>
-      <path d="M 24 22 Q 50 25 76 22 L 73 28 Q 50 30 27 28 Z" fill="#ffffff"/>
-      <path d="M 30 44 Q 50 37 70 44 Q 62 50 50 50 Q 38 50 30 44 Z" fill="#e06c75"/>
-    `,
-    open_mid: `
-      <path d="M 20 24 Q 50 19 80 24 Q 76 44 50 46 Q 24 44 20 24 Z" fill="#631b18" stroke="#8f4334" stroke-width="2.8"/>
-      <path d="M 25 24 Q 50 27 75 24 L 72 29 Q 50 31 28 29 Z" fill="#ffffff"/>
-      <path d="M 32 40 Q 50 35 68 40 Q 58 45 50 45 Q 42 45 32 40 Z" fill="#e06c75"/>
-    `,
-    soft_open: `
-      <path d="M 23 25 Q 50 21 77 25 Q 73 40 50 41 Q 27 40 23 25 Z" fill="#6b1f1c" stroke="#8f4334" stroke-width="2.6"/>
-      <path d="M 34 36 Q 50 33 66 36 Q 58 40 50 40 Q 42 40 34 36 Z" fill="#de6a73"/>
-    `,
-    wide_teeth: `
-      <path d="M 12 24 Q 50 20 88 24 Q 85 40 50 41 Q 15 40 12 24 Z" fill="#631b18" stroke="#8f4334" stroke-width="2.8"/>
-      <path d="M 16 24 Q 50 27 84 24 L 82 31 Q 50 32 18 31 Z" fill="#ffffff"/>
-      <path d="M 19 33 Q 50 34 81 33 L 78 39 Q 50 40 22 39 Z" fill="#f8fafc"/>
-    `,
-    teeth_smile: `
-      <path d="M 15 24 Q 50 21 85 24 Q 82 38 50 39 Q 18 38 15 24 Z" fill="#631b18" stroke="#8f4334" stroke-width="2.6"/>
-      <path d="M 19 24 Q 50 26 81 24 L 79 31 Q 50 32 21 31 Z" fill="#ffffff"/>
-      <path d="M 22 32 Q 50 33 78 32 L 75 37 Q 50 38 25 37 Z" fill="#f1f5f9"/>
-    `,
-    mid_smile: `
-      <path d="M 16 24 Q 50 20 84 24 Q 80 41 50 42 Q 20 41 16 24 Z" fill="#631b18" stroke="#8f4334" stroke-width="2.6"/>
-      <path d="M 21 24 Q 50 27 79 24 L 76 30 Q 50 31 24 30 Z" fill="#ffffff"/>
-      <path d="M 30 37 Q 50 33 70 37 Q 60 41 50 41 Q 40 41 30 37 Z" fill="#e06c75"/>
-    `,
-    teeth_open: `
-      <path d="M 19 23 Q 50 19 81 23 Q 78 41 50 42 Q 22 41 19 23 Z" fill="#631b18" stroke="#8f4334" stroke-width="2.6"/>
-      <path d="M 23 23 Q 50 26 77 23 L 75 29 Q 50 30 25 29 Z" fill="#ffffff"/>
-      <path d="M 31 37 Q 50 32 69 37 Q 60 41 50 41 Q 40 41 31 37 Z" fill="#e06c75"/>
-    `,
-    lip_bite: `
-      <path d="M 18 25 Q 50 23 82 25 Q 78 36 50 36 Q 22 36 18 25 Z" fill="#7c3a2d"/>
-      <path d="M 24 25 Q 50 27 76 25 L 74 31 Q 50 32 26 31 Z" fill="#ffffff"/>
-      <path d="M 22 31 Q 50 36 78 31 Q 68 39 50 39 Q 32 39 22 31 Z" fill="#d4846a"/>
-    `,
-    tongue_up: `
-      <path d="M 20 23 Q 50 19 80 23 Q 76 42 50 43 Q 24 42 20 23 Z" fill="#631b18" stroke="#8f4334" stroke-width="2.6"/>
-      <path d="M 25 23 Q 50 26 75 23 L 73 28 Q 50 29 27 28 Z" fill="#ffffff"/>
-      <path d="M 33 38 Q 50 25 67 38 Q 58 42 50 42 Q 42 42 33 38 Z" fill="#e57373"/>
-    `,
-    tongue_out: `
-      <path d="M 18 24 Q 50 20 82 24 Q 78 39 50 40 Q 22 39 18 24 Z" fill="#631b18" stroke="#8f4334" stroke-width="2.6"/>
-      <path d="M 23 24 Q 50 26 77 24 L 75 29 Q 50 30 25 29 Z" fill="#ffffff"/>
-      <path d="M 30 31 Q 50 28 70 31 Q 68 44 50 45 Q 32 44 30 31 Z" fill="#f08080" stroke="#c95b5b" stroke-width="1.5"/>
-    `,
-    round_o: `
-      <ellipse cx="50" cy="31" rx="18" ry="16" fill="#5e1916" stroke="#8f4334" stroke-width="3"/>
-      <ellipse cx="50" cy="40" rx="10" ry="5" fill="#de6a73"/>
-    `,
-    round_small: `
-      <ellipse cx="50" cy="31" rx="12" ry="11" fill="#5e1916" stroke="#8f4334" stroke-width="3"/>
-    `,
-    round_teeth: `
-      <rect x="27" y="21" width="46" height="20" rx="10" fill="#631b18" stroke="#8f4334" stroke-width="2.8"/>
-      <path d="M 31 23 L 69 23 L 68 29 L 32 29 Z" fill="#ffffff"/>
-      <path d="M 32 32 L 68 32 L 67 38 L 33 38 Z" fill="#f1f5f9"/>
-    `
-  };
-  svg.innerHTML = shapes[type] || shapes.open_mid;
-}
+  const sliderY = document.getElementById("sliderY");
+  const sliderX = document.getElementById("sliderX");
+  const sliderS = document.getElementById("sliderS");
+  const sliderP = document.getElementById("sliderP");
 
-// Build 44 Shapes modal
-const grid = document.getElementById('shapesGrid');
-PHONEMES_44.forEach(p => {
-  const div = document.createElement('div');
-  div.className = 'shape-tile';
-  div.innerHTML = `<div style="color:#60a5fa;">${p.id}. ${p.label}</div><div style="font-size:0.65rem;color:#94a3b8;">"${p.sample}"</div>`;
-  div.onclick = () => {
-    closeModal('shapesModal');
-    previewSinglePhoneme(p);
-  };
-  grid.appendChild(div);
-});
+  const messagesBox = document.getElementById("messagesBox");
+  const quickReplies = document.getElementById("quickReplies");
+  const textInput = document.getElementById("textInput");
+  const sendBtn = document.getElementById("sendBtn");
+  const micBtn = document.getElementById("micBtn");
+  const voiceSelect = document.getElementById("voiceSelect");
 
-function previewSinglePhoneme(p) {
-  const anchor = document.getElementById('mouthAnchor');
-  const tag = document.getElementById('phonemeTag');
-  renderMouthShape(p.type);
-  anchor.classList.add('speaking');
-  tag.textContent = `Phoneme: ${p.label} ("${p.sample}")`;
-  speakRaw(p.sample, false);
-  setTimeout(() => {
-    anchor.classList.remove('speaking');
-    tag.textContent = 'REST • Smile';
-  }, 750);
-}
+  // Rig Transform State
+  let rigX = 160, rigY = 206, rigScale = 1.0, voicePitch = 1.14;
 
-// Map English text to sequence of phoneme objects
-function textToPhonemes(text) {
-  const clean = text.toUpperCase().replace(/[^A-Z\s]/g, '');
-  const seq = [];
-  let i = 0;
-  while (i < clean.length) {
-    if (clean[i] === ' ') {
-      seq.push({ label: 'PAUSE', type: 'closed_press' });
-      i++;
-      continue;
-    }
-    const two = clean.slice(i, i + 2);
-    if (two === 'TH') { seq.push({ label: 'TH', type: 'tongue_out' }); i += 2; continue; }
-    if (two === 'SH') { seq.push({ label: 'SH', type: 'round_teeth' }); i += 2; continue; }
-    if (two === 'CH') { seq.push({ label: 'CH', type: 'round_teeth' }); i += 2; continue; }
-    if (two === 'OO') { seq.push({ label: 'OO', type: 'round_small' }); i += 2; continue; }
-    if (two === 'EE' || two === 'EA') { seq.push({ label: 'EE', type: 'wide_teeth' }); i += 2; continue; }
-    if (two === 'OW' || two === 'OU') { seq.push({ label: 'OW', type: 'round_o' }); i += 2; continue; }
-    if (two === 'AI' || two === 'AY') { seq.push({ label: 'AY', type: 'wide_teeth' }); i += 2; continue; }
-    if (two === 'OI' || two === 'OY') { seq.push({ label: 'OY', type: 'round_o' }); i += 2; continue; }
-    if (two === 'AR') { seq.push({ label: 'AR', type: 'open_wide' }); i += 2; continue; }
-    if (two === 'NG') { seq.push({ label: 'NG', type: 'open_mid' }); i += 2; continue; }
-
-    const ch = clean[i];
-    const map = {
-      A: 'open_wide', E: 'mid_smile', I: 'wide_teeth', O: 'round_o', U: 'round_small',
-      B: 'closed_press', M: 'closed_press', P: 'closed_press',
-      F: 'lip_bite', V: 'lip_bite',
-      L: 'tongue_up', N: 'tongue_up',
-      S: 'teeth_smile', Z: 'teeth_smile', C: 'teeth_smile', X: 'teeth_smile',
-      D: 'teeth_open', T: 'teeth_open',
-      R: 'round_teeth', J: 'round_teeth',
-      W: 'round_small', Q: 'round_small',
-      Y: 'wide_teeth',
-      G: 'open_mid', K: 'open_mid', H: 'soft_open'
-    };
-    seq.push({ label: ch, type: map[ch] || 'open_mid' });
-    i++;
+  function updateRigTransform() {
+    mouthAnchor.setAttribute("transform", `translate(${rigX}, ${rigY}) scale(${rigScale}, ${rigScale})`);
   }
-  return seq.length ? seq : [{ label: 'A', type: 'open_mid' }];
-}
 
-// Voice selection: prioritize natural young/male American English voices without chipmunk pitch
-let availableVoices = [];
-function loadVoices() {
-  availableVoices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
-  const sel = document.getElementById('voiceSelect');
-  if (!sel) return;
-  sel.innerHTML = '';
-  const enVoices = availableVoices.filter(v => v.lang.startsWith('en'));
-  const list = enVoices.length ? enVoices : availableVoices;
-
-  // Rank natural boy/male voices first (e.g., Aaron, Alex, Andrew, Guy, Christopher, Matthew, Daniel, David, Google US English)
-  const preferredKeywords = ['aaron', 'andrew', 'guy', 'christopher', 'matthew', 'alex', 'daniel', 'boy', 'child', 'junior', 'justin', 'en-us'];
-  list.sort((a, b) => {
-    const sa = preferredKeywords.findIndex(k => a.name.toLowerCase().includes(k));
-    const sb = preferredKeywords.findIndex(k => b.name.toLowerCase().includes(k));
-    return (sa === -1 ? 99 : sa) - (sb === -1 ? 99 : sb);
+  sliderY.addEventListener("input", e => {
+    rigY = parseFloat(e.target.value);
+    document.getElementById("valY").textContent = rigY;
+    updateRigTransform();
+  });
+  sliderX.addEventListener("input", e => {
+    rigX = parseFloat(e.target.value);
+    document.getElementById("valX").textContent = rigX;
+    updateRigTransform();
+  });
+  sliderS.addEventListener("input", e => {
+    rigScale = parseFloat(e.target.value);
+    document.getElementById("valS").textContent = rigScale.toFixed(2);
+    updateRigTransform();
+  });
+  sliderP.addEventListener("input", e => {
+    voicePitch = parseFloat(e.target.value);
+    document.getElementById("valP").textContent = voicePitch.toFixed(2);
   });
 
-  list.forEach((v, idx) => {
-    const opt = document.createElement('option');
-    opt.value = v.name;
-    opt.textContent = `${v.name} (${v.lang})`;
-    if (idx === 0) opt.selected = true;
-    sel.appendChild(opt);
-  });
-}
-if ('speechSynthesis' in window) {
-  loadVoices();
-  window.speechSynthesis.onvoiceschanged = loadVoices;
-}
+  // Natural Eye Blinking Loop
+  function triggerBlink() {
+    const duration = 130;
+    leftEyelid.style.transition = `transform ${duration}ms ease-in-out`;
+    rightEyelid.style.transition = `transform ${duration}ms ease-in-out`;
+    leftEyelid.setAttribute("transform", "scale(1, 1)");
+    rightEyelid.setAttribute("transform", "scale(1, 1)");
 
-let lipTimer = null;
-let isSpeaking = false;
-let callActive = false;
-let currentLevel = 'Starter';
-let lastBobiReply = "Hi there! I'm Bobi! What do you want to talk about today?";
+    setTimeout(() => {
+      leftEyelid.setAttribute("transform", "scale(1, 0)");
+      rightEyelid.setAttribute("transform", "scale(1, 0)");
+    }, duration + 40);
 
-function startLipSync(text, estimatedDurationMs) {
-  stopLipSync();
-  const seq = textToPhonemes(text);
-  const anchor = document.getElementById('mouthAnchor');
-  const tag = document.getElementById('phonemeTag');
-  anchor.classList.add('speaking');
-
-  let idx = 0;
-  const interval = Math.max(65, Math.min(115, Math.floor(estimatedDurationMs / seq.length)));
-
-  function tick() {
-    const item = seq[idx % seq.length];
-    renderMouthShape(item.type);
-    tag.textContent = item.label === 'PAUSE' ? 'Bobi • Breathing' : `Phoneme: ${item.label}`;
-    idx++;
+    // Occasional double-blink
+    const nextDelay = Math.random() < 0.18 ? 380 : (2600 + Math.random() * 3400);
+    setTimeout(triggerBlink, nextDelay);
   }
-  tick();
-  lipTimer = setInterval(tick, interval);
-}
+  setTimeout(triggerBlink, 1800);
 
-function stopLipSync() {
-  if (lipTimer) clearInterval(lipTimer);
-  lipTimer = null;
-  const anchor = document.getElementById('mouthAnchor');
-  const tag = document.getElementById('phonemeTag');
-  anchor.classList.remove('speaking');
-  tag.textContent = 'REST • Smile';
-}
+  // Smooth Pixar-Style Viseme Morphing Engine
+  let isSpeaking = false;
+  let targetOpen = 0;   // 0 (closed) -> 1 (wide open)
+  let targetWidth = 1;  // 0.72 (round 'O'/'U') -> 1.15 (wide 'E'/'I')
+  let currentOpen = 0;
+  let currentWidth = 1;
+  let lipAnimFrame = null;
 
-function speakRaw(text, resumeMicAfter = true) {
-  if (!('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
-  const utter = new SpeechSynthesisUtterance(text);
-  const selectedName = document.getElementById('voiceSelect')?.value;
-  const voice = availableVoices.find(v => v.name === selectedName);
-  if (voice) utter.voice = voice;
+  function renderMouthShape(openAmt, widthScale) {
+    const w = 27 * widthScale;
+    const topY = -2 - openAmt * 7.5;
+    const botY = 3 + openAmt * 19.5;
+    const lipThick = 5.5 + openAmt * 2.5;
 
-  // Natural 7-9 year old boy pitch (1.14 default instead of 1.55 Mickey Mouse pitch)
-  utter.pitch = parseFloat(document.getElementById('pitchRange')?.value || '1.14');
-  utter.rate = parseFloat(document.getElementById('rateRange')?.value || '0.94');
+    // Clip path for oral cavity
+    const clipD = `M ${-w},0 Q 0,${topY - 2} ${w},0 Q 0,${botY + 2} ${-w},0 Z`;
+    mouthClipPath.setAttribute("d", clipD);
 
-  const estMs = Math.max(1100, text.length * 62);
-  utter.onstart = () => {
-    isSpeaking = true;
-    if (recognition) try { recognition.stop(); } catch(e) {}
-    document.getElementById('statusLine').textContent = 'Call connected! Bobi is speaking...';
-    startLipSync(text, estMs);
-  };
-  utter.onend = () => {
-    isSpeaking = false;
-    stopLipSync();
-    if (callActive && resumeMicAfter) {
-      startListening();
+    // Upper lip
+    const upperD = `M ${-w - 1},0 Q ${-w * 0.42},${topY - 4.2} 0,${topY - 2.4} Q ${w * 0.42},${topY - 4.2} ${w + 1},0 Q 0,${topY + 1.5} ${-w - 1},0 Z`;
+    upperLipPath.setAttribute("d", upperD);
+
+    // Lower lip
+    const lowerD = `M ${-w - 1},0 Q 0,${botY - 1} ${w + 1},0 Q ${w * 0.48},${botY + lipThick} 0,${botY + lipThick} Q ${-w * 0.48},${botY + lipThick} ${-w - 1},0 Z`;
+    lowerLipPath.setAttribute("d", lowerD);
+
+    // Teeth & tongue subtle follow
+    upperTeeth.setAttribute("transform", `translate(0, ${-openAmt * 2.2})`);
+    tongueShape.setAttribute("cy", 12 + openAmt * 4.5);
+    lipHighlight.setAttribute("cy", botY + lipThick * 0.48);
+    lipHighlight.setAttribute("rx", 8 * widthScale);
+
+    // Subtle eyebrow expressiveness while speaking
+    const browLift = -openAmt * 2.4;
+    eyebrowsGroup.setAttribute("transform", `translate(0, ${browLift})`);
+  }
+
+  function animateLipSync() {
+    currentOpen += (targetOpen - currentOpen) * 0.34;
+    currentWidth += (targetWidth - currentWidth) * 0.28;
+    renderMouthShape(currentOpen, currentWidth);
+
+    if (isSpeaking || currentOpen > 0.01 || Math.abs(currentWidth - 1) > 0.01) {
+      lipAnimFrame = requestAnimationFrame(animateLipSync);
     } else {
-      document.getElementById('statusLine').textContent = callActive ? 'Listening... Speak to Bobi!' : 'Ready! Tap the green phone button.';
+      renderMouthShape(0, 1);
     }
-  };
-  utter.onerror = () => {
-    isSpeaking = false;
-    stopLipSync();
-  };
-  window.speechSynthesis.speak(utter);
-}
+  }
 
-async function speakText(text) {
-  lastBobiReply = text;
-  const apiKey = document.getElementById('apiKeyInput')?.value.trim();
-  if (apiKey) {
-    try {
+  // Vowel/Consonant Viseme Pulse Scheduler
+  let visemeTimer = null;
+  function pulseVisemeFromChar(ch) {
+    const c = (ch || "").toLowerCase();
+    if ("aáàä".includes(c)) {
+      targetOpen = 0.92; targetWidth = 1.04;
+    } else if ("eéèií".includes(c)) {
+      targetOpen = 0.58; targetWidth = 1.16;
+    } else if ("oóòuúw".includes(c)) {
+      targetOpen = 0.72; targetWidth = 0.74;
+    } else if ("mbp".includes(c)) {
+      targetOpen = 0.04; targetWidth = 0.96;
+    } else if ("fv".includes(c)) {
+      targetOpen = 0.24; targetWidth = 1.05;
+    } else if (" ".includes(c)) {
+      targetOpen = 0.15; targetWidth = 1.0;
+    } else {
+      targetOpen = 0.46; targetWidth = 1.0;
+    }
+  }
+
+  // Speech Synthesis Setup (Young Boy Profile)
+  let voices = [];
+  function populateVoices() {
+    voices = window.speechSynthesis.getVoices();
+    voiceSelect.innerHTML = "";
+    if (!voices.length) return;
+
+    // Prefer natural English voices
+    const preferredOrder = ["Google US English", "Samantha", "Daniel", "Alex", "Microsoft Aria", "Microsoft Guy"];
+    let bestIdx = 0;
+    voices.forEach((v, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = `${v.name} (${v.lang})`;
+      voiceSelect.appendChild(opt);
+      if (preferredOrder.some(p => v.name.includes(p)) && bestIdx === 0) {
+        bestIdx = idx;
+      }
+    });
+    voiceSelect.value = bestIdx;
+  }
+  populateVoices();
+  if (speechSynthesis.onvoiceschanged !== undefined) {
+    speechSynthesis.onvoiceschanged = populateVoices;
+  }
+
+  function speakText(text) {
+    window.speechSynthesis.cancel();
+    clearInterval(visemeTimer);
+
+    const utter = new SpeechSynthesisUtterance(text);
+    const selectedVoice = voices[voiceSelect.value];
+    if (selectedVoice) utter.voice = selectedVoice;
+    utter.pitch = voicePitch;
+    utter.rate = 1.02;
+
+    let charPointer = 0;
+
+    utter.onstart = () => {
       isSpeaking = true;
-      if (recognition) try { recognition.stop(); } catch(e) {}
-      document.getElementById('statusLine').textContent = 'Bobi is speaking...';
-      const res = await fetch('https://api.openai.com/v1/audio/speech', {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: 'tts-1', voice: 'alloy', input: text, speed: 1.0 })
-      });
-      if (res.ok) {
-        const blob = await res.blob();
-        const url = URL.createObjectURL(blob);
-        const audio = new Audio(url);
-        audio.onplay = () => startLipSync(text, Math.max(1200, text.length * 60));
-        audio.onended = () => {
-          isSpeaking = false;
-          stopLipSync();
-          if (callActive) startListening();
-        };
-        await audio.play();
-        return;
-      }
-    } catch (e) {
-      // Fallback to browser TTS
-    }
-  }
-  speakRaw(text, true);
-}
+      avatarRig.classList.add("speaking-nod");
+      statusPill.className = "status-pill speaking";
+      statusText.textContent = "Bobi is speaking...";
+      cancelAnimationFrame(lipAnimFrame);
+      animateLipSync();
 
-// Speech Recognition (Microphone)
-const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-let recognition = null;
-if (SpeechRec) {
-  recognition = new SpeechRec();
-  recognition.continuous = false;
-  recognition.interimResults = false;
-  recognition.lang = 'en-US';
-
-  recognition.onstart = () => {
-    if (!isSpeaking && callActive) {
-      document.getElementById('statusLine').textContent = 'Listening... Speak to Bobi!';
-    }
-  };
-  recognition.onresult = (event) => {
-    const transcript = event.results[0][0].transcript;
-    if (transcript && transcript.trim()) {
-      handleUserMessage(transcript.trim());
-    }
-  };
-  recognition.onerror = (e) => {
-    if (callActive && !isSpeaking && e.error !== 'not-allowed') {
-      setTimeout(() => { if (callActive && !isSpeaking) startListening(); }, 500);
-    } else if (e.error === 'not-allowed') {
-      document.getElementById('statusLine').textContent = 'Mic blocked by browser — type below to chat with Bobi!';
-    }
-  };
-  recognition.onend = () => {
-    if (callActive && !isSpeaking) {
-      setTimeout(() => { if (callActive && !isSpeaking) startListening(); }, 350);
-    }
-  };
-}
-
-function startListening() {
-  if (!recognition) {
-    document.getElementById('statusLine').textContent = 'Type your message below to talk with Bobi!';
-    return;
-  }
-  try { recognition.start(); } catch(e) {}
-}
-
-function toggleCall() {
-  const btn = document.getElementById('phoneBtn');
-  if (!callActive) {
-    callActive = true;
-    btn.classList.add('active');
-    const greeting = "Hi there! I'm Bobi! What do you want to talk about today?";
-    appendMsg('bobi', greeting);
-    speakText(greeting);
-  } else {
-    callActive = false;
-    btn.classList.remove('active');
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
-    if (recognition) try { recognition.stop(); } catch(e) {}
-    stopLipSync();
-    document.getElementById('statusLine').textContent = 'Call ended. Tap the green phone button anytime!';
-  }
-}
-
-function replayLast() {
-  speakText(lastBobiReply);
-}
-
-function setLevel(lvl, el) {
-  currentLevel = lvl;
-  document.querySelectorAll('.lvl-btn').forEach(b => b.classList.remove('active'));
-  el.classList.add('active');
-  document.getElementById('statusLine').textContent = `Level set to ${lvl}!`;
-}
-
-function appendMsg(role, text) {
-  const log = document.getElementById('chatLog');
-  const div = document.createElement('div');
-  div.className = `msg ${role}`;
-  div.innerHTML = `<div class="msg-sender">${role === 'bobi' ? 'Bobi' : 'You'}</div>${text}`;
-  log.appendChild(div);
-  log.scrollTop = log.scrollHeight;
-}
-
-async function handleUserMessage(text) {
-  appendMsg('user', text);
-  const apiKey = document.getElementById('apiKeyInput')?.value.trim();
-  if (apiKey) {
-    try {
-      const res = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'gpt-4o-mini',
-          messages: [
-            { role: 'system', content: `You are Bobi, a friendly 8-year-old American boy helping a student practice conversational English at the ${currentLevel} level. Keep replies warm, encouraging, natural, and 1-2 short sentences. If the student speaks Japanese or another language, reply in friendly American English and gently help them practice.` },
-            { role: 'user', content: text }
-          ]
-        })
-      });
-      if (res.ok) {
-        const data = await res.json();
-        const reply = data.choices[0].message.content.trim();
-        appendMsg('bobi', reply);
-        speakText(reply);
-        return;
-      }
-    } catch(e) {}
-  }
-
-  // Smart built-in conversational responses by topic & level
-  const lower = text.toLowerCase();
-  let reply = "";
-  if (/[\u3040-\u30ff\u4e00-\u9faf]/.test(text)) {
-    reply = "I heard you speaking Japanese! In English, you can say: Hello Bobi, nice to meet you! Want to try saying that?";
-  } else if (lower.includes('hello') || lower.includes('hi ') || lower === 'hi' || lower.includes('bobi') || lower.includes('bobby')) {
-    reply = currentLevel === 'Starter'
-      ? "Hey! Nice to meet you! How are you doing today?"
-      : "Hi! It is awesome to talk with you! What fun things did you do today?";
-  } else if (lower.includes('food') || lower.includes('eat') || lower.includes('pizza') || lower.includes('ice cream')) {
-    reply = "Ooh, I love pizza and chocolate ice cream! What is your favorite food to eat?";
-  } else if (lower.includes('weather') || lower.includes('temperature') || lower.includes('hot') || lower.includes('cold')) {
-    reply = "Today feels pretty nice outside! Do you like sunny days or snowy days better?";
-  } else if (lower.includes('name')) {
-    reply = "My name is Bobi! I am super happy to be your English practice buddy.";
-  } else if (lower.includes('how are you')) {
-    reply = "I am doing great, thanks for asking! How are you feeling today?";
-  } else {
-    const prompts = {
-      Starter: `Nice job! You said: "${text}". Can you tell me one more thing you like?`,
-      Beginner: `Awesome! "${text}" sounds really cool! Why do you like that?`,
-      Intermediate: `That is super interesting! Tell me a little more about that!`,
-      Natural: `Oh nice, I totally get what you mean! What happens next?`
+      // Fallback smooth cadence timer if onboundary fires sparsely
+      visemeTimer = setInterval(() => {
+        if (!isSpeaking) return;
+        const ch = text[charPointer % text.length] || "a";
+        pulseVisemeFromChar(ch);
+        charPointer++;
+      }, 95);
     };
-    reply = prompts[currentLevel] || prompts.Starter;
+
+    utter.onboundary = (event) => {
+      if (typeof event.charIndex === "number") {
+        charPointer = event.charIndex;
+        pulseVisemeFromChar(text[event.charIndex]);
+      }
+    };
+
+    utter.onend = () => {
+      isSpeaking = false;
+      clearInterval(visemeTimer);
+      targetOpen = 0;
+      targetWidth = 1;
+      avatarRig.classList.remove("speaking-nod");
+      statusPill.className = "status-pill";
+      statusText.textContent = "Ready to chat";
+    };
+
+    utter.onerror = () => {
+      isSpeaking = false;
+      clearInterval(visemeTimer);
+      targetOpen = 0;
+      targetWidth = 1;
+      avatarRig.classList.remove("speaking-nod");
+      statusPill.className = "status-pill";
+      statusText.textContent = "Ready to chat";
+    };
+
+    window.speechSynthesis.speak(utter);
   }
 
-  appendMsg('bobi', reply);
-  speakText(reply);
-}
+  // Conversation Lessons & Intelligent Partner Responses
+  const lessons = {
+    casual: {
+      greeting: "Hey there! I'm Bobi. It's awesome to see you again! What's been the best part of your day so far?",
+      chips: ["I had a great lunch!", "Tell me a fun fact", "Let's practice small talk"]
+    },
+    travel: {
+      greeting: "Pack your bags! Imagine we just landed in Tokyo or Paris. What kind of food do you want to try first?",
+      chips: ["Fresh ramen noodles!", "A warm croissant", "How do I ask for directions?"]
+    },
+    school: {
+      greeting: "Let's talk hobbies! Outside of work or school, what's something you really enjoy doing to relax?",
+      chips: ["Watching movies", "Playing video games", "Listening to music"]
+    },
+    pronounce: {
+      greeting: "Pronunciation time! Repeat after me: 'She sells seashells by the seashore.' Ready when you are!",
+      chips: ["She sells seashells by the seashore", "Give me another tongue twister", "How did I sound?"]
+    }
+  };
 
-function sendText() {
-  const inp = document.getElementById('textInput');
-  const val = inp.value.trim();
-  if (!val) return;
-  inp.value = '';
-  handleUserMessage(val);
-}
+  let currentTopic = "casual";
 
-function quickAsk(phrase) {
-  handleUserMessage(phrase);
-}
+  function appendMessage(sender, text, autoSpeak = false) {
+    const row = document.createElement("div");
+    row.className = `msg-row ${sender}`;
 
-function openModal(id) { document.getElementById(id).classList.add('open'); }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    const bubble = document.createElement("div");
+    bubble.className = "msg-bubble";
+    bubble.textContent = text;
+    row.appendChild(bubble);
 
-function updateMouthPos() {
-  const y = document.getElementById('mouthYRange').value;
-  const w = document.getElementById('mouthWRange').value;
-  document.getElementById('mouthYVal').textContent = y;
-  document.getElementById('mouthWVal').textContent = w;
-  const anchor = document.getElementById('mouthAnchor');
-  anchor.style.top = y + '%';
-  anchor.style.width = w + '%';
-}
+    const meta = document.createElement("div");
+    meta.className = "msg-meta";
+    meta.textContent = sender === "bobi" ? "Bobi" : "You";
 
-function resetCalibration() {
-  document.getElementById('pitchRange').value = 1.14;
-  document.getElementById('pitchVal').textContent = '1.14';
-  document.getElementById('rateRange').value = 0.94;
-  document.getElementById('rateVal').textContent = '0.94';
-  document.getElementById('mouthYRange').value = 46.8;
-  document.getElementById('mouthWRange').value = 13.5;
-  updateMouthPos();
-}
+    if (sender === "bobi") {
+      const replay = document.createElement("button");
+      replay.className = "replay-btn";
+      replay.textContent = "🔊 Replay";
+      replay.onclick = () => speakText(text);
+      meta.appendChild(replay);
+    }
+
+    row.appendChild(meta);
+    messagesBox.appendChild(row);
+    messagesBox.scrollTop = messagesBox.scrollHeight;
+
+    if (sender === "bobi" && autoSpeak) {
+      speakText(text);
+    }
+  }
+
+  function renderChips(chips) {
+    quickReplies.innerHTML = "";
+    chips.forEach(label => {
+      const btn = document.createElement("button");
+      btn.className = "chip-btn";
+      btn.textContent = label;
+      btn.onclick = () => handleUserSend(label);
+      quickReplies.appendChild(btn);
+    });
+  }
+
+  function generateBobiReply(userText) {
+    const lower = userText.toLowerCase();
+    if (lower.includes("fact")) {
+      return "Here is a cool fact: octopuses have three hearts, and two of them actually stop beating when they swim! Want another one?";
+    }
+    if (lower.includes("ramen") || lower.includes("croissant") || lower.includes("food") || lower.includes("lunch")) {
+      return "Yum, that sounds delicious! When you order at a restaurant, you can say: 'Could I please get that with extra toppings?' What would you drink with it?";
+    }
+    if (lower.includes("directions")) {
+      return "Super useful! Try saying: 'Excuse me, could you tell me the quickest way to the train station?' Give it a try!";
+    }
+    if (lower.includes("seashells") || lower.includes("tongue twister")) {
+      return "Nice job! Here is a tricky one: 'Red lorry, yellow lorry, red lorry, yellow lorry.' Try saying it twice fast!";
+    }
+    if (lower.includes("movie") || lower.includes("game") || lower.includes("music")) {
+      return "That sounds like a blast! What's your all-time favorite title or artist in that category?";
+    }
+    return `That's really interesting! You said: "${userText}". Tell me a little more about why you like that, or ask me anything!`;
+  }
+
+  function handleUserSend(overrideText) {
+    const raw = (overrideText !== undefined ? overrideText : textInput.value).trim();
+    if (!raw) return;
+    if (overrideText === undefined) textInput.value = "";
+
+    appendMessage("user", raw, false);
+
+    setTimeout(() => {
+      const reply = generateBobiReply(raw);
+      appendMessage("bobi", reply, true);
+    }, 320);
+  }
+
+  sendBtn.addEventListener("click", () => handleUserSend());
+  textInput.addEventListener("keydown", e => {
+    if (e.key === "Enter") handleUserSend();
+  });
+
+  // Topic Switcher
+  document.querySelectorAll(".topic-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".topic-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentTopic = btn.dataset.topic;
+      const lesson = lessons[currentTopic];
+      appendMessage("bobi", lesson.greeting, true);
+      renderChips(lesson.chips);
+    });
+  });
+
+  // Web Speech Recognition (Microphone Input)
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SpeechRecognition) {
+    const recognition = new SpeechRecognition();
+    recognition.lang = "en-US";
+    recognition.interimResults = false;
+
+    micBtn.addEventListener("click", () => {
+      window.speechSynthesis.cancel();
+      try {
+        recognition.start();
+        micBtn.classList.add("recording");
+        statusPill.className = "status-pill listening";
+        statusText.textContent = "Listening...";
+      } catch (err) {
+        console.warn(err);
+      }
+    });
+
+    recognition.onresult = event => {
+      const transcript = event.results[0][0].transcript;
+      micBtn.classList.remove("recording");
+      statusPill.className = "status-pill";
+      statusText.textContent = "Ready to chat";
+      handleUserSend(transcript);
+    };
+
+    recognition.onerror = () => {
+      micBtn.classList.remove("recording");
+      statusPill.className = "status-pill";
+      statusText.textContent = "Mic unavailable";
+    };
+
+    recognition.onend = () => {
+      micBtn.classList.remove("recording");
+      if (!isSpeaking) {
+        statusPill.className = "status-pill";
+        statusText.textContent = "Ready to chat";
+      }
+    };
+  } else {
+    micBtn.title = "Speech recognition not supported in this browser";
+    micBtn.style.opacity = "0.5";
+  }
+
+  // Initial Boot
+  appendMessage("bobi", lessons.casual.greeting, false);
+  renderChips(lessons.casual.chips);
+})();
 </script>
 </body>
 </html>
