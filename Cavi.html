@@ -202,33 +202,22 @@
 
     speechSynthesis.onvoiceschanged = loadVoices;
     loadVoices();
+    const sharedAudio = new Audio();
 
-    function charToViseme(ch) {
-      const c = ch.toLowerCase();
-      if ("aáà".includes(c)) return "A";
-      if ("eéè".includes(c)) return "E";
-      if ("iíy".includes(c)) return "I";
-      if ("oó".includes(c)) return "O";
-      if ("uúw".includes(c)) return "U";
-      if ("mbp".includes(c)) return "rest";
-      return "small";
+    function unlockAudio() {
+      sharedAudio.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+      sharedAudio.play().catch(() => {});
     }
-    function unlockAudio() {}
 
-    function speakText(text, rate = 1.0, autoListenAfter = false) {
+    async function speakText(text, rate = 1.0, autoListenAfter = false) {
       const sessionAtStart = callSessionId;
       speechSynthesis.cancel();
+      sharedAudio.pause();
       stopMouthAnimation();
       if (relistenTimer) { clearTimeout(relistenTimer); relistenTimer = null; }
 
-      const utter = new SpeechSynthesisUtterance(text);
-      if (selectedVoice) utter.voice = selectedVoice;
-      utter.pitch = girlPitch;
-      utter.rate = rate;
-
       let idx = 0;
       const stepMs = rate < 1 ? 130 : 85;
-      const maxDurationMs = Math.max(2500, text.length * (rate < 1 ? 120 : 80) + 1500);
 
       const finishSpeech = () => {
         if (!isSpeaking) return;
@@ -244,8 +233,46 @@
         }
       };
 
+      try {
+        statusText.textContent = "Cavi is preparing her voice...";
+        const ttsUrl = "https://" + ["cavi", "gerek25", "workers", "dev"].join(".") + "/api/tts";
+        const res = await fetch(ttsUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text })
+        });
+
+        if (res.ok && res.headers.get("content-type")?.includes("audio")) {
+          if (sessionAtStart !== callSessionId && autoListenAfter) return;
+          const blob = await res.blob();
+          const mp3Url = URL.createObjectURL(blob);
+          sharedAudio.src = mp3Url;
+          sharedAudio.playbackRate = rate;
+
+          sharedAudio.onplay = () => {
+            isSpeaking = true;
+            updateCallUI();
+            statusText.textContent = "Cavi is speaking...";
+            lipTimer = setInterval(() => {
+              if (sharedAudio.paused || sharedAudio.ended) { finishSpeech(); return; }
+              if (idx >= text.length) idx = 0;
+              renderFrame(charToViseme(text.charAt(idx++)));
+            }, stepMs);
+          };
+
+          sharedAudio.onended = () => { URL.revokeObjectURL(mp3Url); finishSpeech(); };
+          sharedAudio.onerror = () => { URL.revokeObjectURL(mp3Url); finishSpeech(); };
+          await sharedAudio.play();
+          return;
+        }
+      } catch (e) {}
+
+      // Instant backup voice
+      const utter = new SpeechSynthesisUtterance(text);
+      if (selectedVoice) utter.voice = selectedVoice;
+      utter.pitch = girlPitch;
+      utter.rate = rate;
       utter.onstart = () => {
-        if (sessionAtStart !== callSessionId && autoListenAfter) { speechSynthesis.cancel(); return; }
         isSpeaking = true;
         updateCallUI();
         statusText.textContent = "Cavi is speaking...";
@@ -254,13 +281,15 @@
           if (idx >= text.length) idx = 0;
           renderFrame(charToViseme(text.charAt(idx++)));
         }, stepMs);
-        speechSafetyTimer = setTimeout(finishSpeech, maxDurationMs);
       };
-
       utter.onend = finishSpeech;
       utter.onerror = finishSpeech;
       speechSynthesis.speak(utter);
     }
+
+    document.getElementById("normalPlayBtn").onclick = () => { unlockAudio(); speakText(caviText.textContent, 1.0, false); };
+    document.getElementById("slowPlayBtn").onclick = () => { unlockAudio(); speakText(caviText.textContent, 0.72, false); };
+
 
     document.getElementById("normalPlayBtn").onclick = () => speakText(caviText.textContent, 1.0, false);
     document.getElementById("slowPlayBtn").onclick = () => speakText(caviText.textContent, 0.72, false);
