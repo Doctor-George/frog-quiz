@@ -120,8 +120,8 @@
         <strong>Speak in any language. Cavi replies in American English.</strong>
             Ask her how to say a word or sentence, then repeat it. Use 🐢 to hear it slowly.
          </p>
-      <div style="font-size: 0.82rem; margin-bottom: 6px;">Voice: <strong id="voiceName">Detecting US voice...</strong></div>
-      <div class="slider-row">Girl Pitch: <span id="pitchVal">1.40</span>x<input type="range" id="pitchSlider" min="0.8" max="1.8" step="0.02" value="1.4" /></div>
+      <div style="font-size: 0.82rem; margin-bottom: 6px;">Voice: <strong id="voiceName">Cavi (Gemini live voice)</strong></div>
+      <div class="slider-row">Girl Pitch: <span id="pitchVal">1.22</span>x<input type="range" id="pitchSlider" min="1" max="1.45" step="0.01" value="1.22" /></div>
       <div class="slider-row">Mouth Y: <span id="mouthYVal">0</span><input type="range" id="mouthYSlider" min="-20" max="20" step="1" value="0" /></div>
       <div class="slider-row">Mouth Scale: <span id="mouthScaleVal">1.00</span><input type="range" id="mouthScaleSlider" min="0.85" max="1.25" step="0.01" value="1.00" /></div>
       <button class="pill-btn" id="testLipSyncBtn" style="width: 100%; margin-top: 6px;">🗣 Test Lip-Sync</button>
@@ -133,9 +133,15 @@
     const $ = (id) => document.getElementById(id);
     const sprite = $("sprite"), missingBanner = $("missingBanner"), caviText = $("caviText");
     const statusText = $("statusText"), micBtn = $("micBtn"), endCallBtn = $("endCallBtn");
-    const WORKER = "https://" + ["cavi", "gerek25", "workers", "dev"].join(".");
-    const IDLE_TEXT = "Tap the microphone to talk with Cavi";
 
+    // Cavi's own backend: the Gemini key stays in Cloudflare
+    const TOKEN_URL = "https://cavi.gerek25.workers.dev/token";
+    const DEFAULT_MODEL = "models/gemini-3.8-live";
+    const LIVE_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=";
+    const IDLE_TEXT = "Tap the microphone to talk with Cavi";
+    const LISTEN_TEXT = "Cavi is listening... Speak any language!";
+
+    // One-screen fit: the whole design is scaled up or down together
     const app = document.querySelector(".app");
     function fitScreen() {
       const w = window.innerWidth, h = window.innerHeight;
@@ -158,7 +164,6 @@
       img.src = CANDIDATE_IMAGES[index];
     }
     tryLoadSprite();
-
     $("pickImageBtn").onclick = () => $("imageFileInput").click();
     $("imageFileInput").onchange = (e) => {
       const file = e.target.files.item(0);
@@ -168,12 +173,10 @@
       reader.readAsDataURL(file);
     };
 
+    // ---------- face ----------
     const FRAMES = { rest: "0,0", halfBlink: "1,0", closed: "2,0", small: "0,1", A: "1,1", E: "2,1", I: "0,2", O: "1,2", U: "2,2" };
-    let currentFrame = "rest", mouthY = 0, mouthScale = 1.0, girlPitch = 1.4, selectedLevel = "Auto adapt", selectedVoice = null;
-    let isSpeaking = false, isBusy = false, isListening = false, callActive = false, callSessionId = 0, speechId = 0;
-    let lipTimer = null, speechSafetyTimer = null, relistenTimer = null, silenceTimer = null;
-    let serverVoiceRetryAt = 0, heardText = "", answered = false, quietTries = 0, pending = null, currentUtterance = null;
-    const history = [];
+    let currentFrame = "rest", mouthY = 0, mouthScale = 1.0, girlPitch = 1.22, selectedLevel = "Auto adapt";
+    let isSpeaking = false, lipTimer = null;
 
     function renderFrame(name) {
       currentFrame = name;
@@ -181,31 +184,6 @@
       sprite.style.backgroundPosition = `${x * 50}% ${y * 50}%`;
       sprite.style.transform = `translateY(${mouthY}px) scale(${mouthScale})`;
     }
-
-    function charToViseme(ch) {
-      const c = ch.toLowerCase();
-      if (c === "a") return "A";
-      if (c === "e") return "E";
-      if (c === "i" || c === "y") return "I";
-      if (c === "o") return "O";
-      if (c === "u" || c === "w") return "U";
-      if (!/[a-z]/.test(c)) return "rest";
-      return "small";
-    }
-
-    function stopMouthAnimation() {
-      isSpeaking = false;
-      clearInterval(lipTimer); lipTimer = null;
-      clearTimeout(speechSafetyTimer); speechSafetyTimer = null;
-      renderFrame("rest");
-    }
-
-    function updateCallUI() {
-      const on = callActive || isListening || isSpeaking;
-      micBtn.classList.toggle("active-call", on);
-      endCallBtn.classList.toggle("show", on);
-    }
-
     setInterval(() => {
       if (isSpeaking) return;
       renderFrame("halfBlink");
@@ -214,124 +192,294 @@
       setTimeout(() => { if (!isSpeaking) renderFrame("rest"); }, 220);
     }, 3800);
 
-    function loadVoices() {
-      if (!window.speechSynthesis) return;
-      const voices = speechSynthesis.getVoices();
-      const usVoices = voices.filter(v => v.lang.replace("_", "-") === "en-US");
-      const excludeVoices = /albert|alex|aaron|arthur|bad news|bahh|bells|boing|bruce|bubbles|cellos|daniel|david|fred|good news|gordon|jester|junior|mark|organ|ralph|reed|rocko|sandy|shelley|superstar|tom|trinoids|whisper|wobble|zarvox|grandpa|grandma|eddy|guy\b|\bmale/i;
-      const girls = usVoices.filter(v => !excludeVoices.test(v.name));
-      // On-device voices start faster than online ones
-      const prefer = [/\bana\b/i, /samantha/i, /ava|zoe|allison|nicky|susan|aria|jenny|zira/i];
-      selectedVoice = null;
-      for (const re of prefer) { selectedVoice = girls.find(v => re.test(v.name)); if (selectedVoice) break; }
-      selectedVoice = selectedVoice || girls.find(v => v.localService) || girls[0] || usVoices[0] || null;
-      $("voiceName").textContent = selectedVoice ? selectedVoice.name : "System default";
+    // The mouth follows how loud the sound is (or moves steadily when we can't measure it)
+    function startMouth(analyser) {
+      stopMouth();
+      isSpeaking = true;
+      const samples = analyser ? new Uint8Array(analyser.fftSize) : null;
+      const shapes = ["small", "E", "A", "O", "I", "U"];
+      let step = 0;
+      lipTimer = setInterval(() => {
+        step++;
+        if (!analyser) { renderFrame(shapes[step % shapes.length]); return; }
+        analyser.getByteTimeDomainData(samples);
+        const loud = Math.sqrt(samples.reduce((sum, v) => sum + ((v - 128) / 128) ** 2, 0) / samples.length);
+        renderFrame(loud < 0.008 ? "rest" : loud < 0.03 ? "small" : loud < 0.09 ? shapes[1 + step % 2 * 3] : shapes[2 + step % 2]);
+      }, 90);
     }
-    if (window.speechSynthesis) { speechSynthesis.onvoiceschanged = loadVoices; loadVoices(); }
-
-    const sharedAudio = new Audio();
-    let audioUnlocked = false;
-
-    // Phones only allow sound that was started by a tap, so "warm up" both players on the first tap
-    function unlockAudio() {
-      if (audioUnlocked) return;
-      audioUnlocked = true;
-      sharedAudio.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
-      sharedAudio.play().catch(() => {});
-      if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); }
+    function stopMouth() {
+      isSpeaking = false;
+      clearInterval(lipTimer); lipTimer = null;
+      renderFrame("rest");
     }
 
-    function stopSpeaking() {
-      speechId++;
-      isBusy = false;
-      clearTimeout(relistenTimer);
-      if (window.speechSynthesis) speechSynthesis.cancel();
-      sharedAudio.onplay = sharedAudio.onended = sharedAudio.onerror = null;
-      sharedAudio.pause();
-      stopMouthAnimation();
+    // ---------- history ----------
+    let historyEmpty = true;
+    function addHistory(role, text) {
+      if (!text) return;
+      const list = $("historyList");
+      if (historyEmpty) { list.textContent = ""; historyEmpty = false; }
+      const item = document.createElement("div");
+      item.className = "history-item";
+      const who = document.createElement("strong");
+      who.textContent = role + ": ";
+      item.append(who, text);
+      list.append(item);
     }
 
-    async function fetchWithTimeout(url, options, ms) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), ms);
-      pending = controller;
-      try {
-        const res = await fetch(url, { ...options, signal: controller.signal });
-        const isAudio = res.headers.get("content-type")?.includes("audio");
-        const body = isAudio ? await res.blob() : await res.json().catch(() => ({}));
-        return { res, isAudio, body };
-      } finally { clearTimeout(timer); }
+    // ---------- live conversation ----------
+    let call = null;          // everything belonging to the current call
+    let lastReplyChunks = []; // Cavi's last answer, for the Normal / Slow buttons
+
+    function updateCallUI() {
+      micBtn.classList.toggle("active-call", !!call);
+      endCallBtn.classList.toggle("show", !!call);
     }
 
-    async function speakText(text, rate = 1.0, autoListenAfter = false) {
-      stopSpeaking();
-      const myId = speechId, session = callSessionId;
-      isBusy = true;
-      let idx = 0, usingBackup = false;
-      const stepMs = rate < 1 ? 120 : 80;
+    function systemInstruction() {
+      return `You are Cavi, a cheerful, playful little-girl character who chats with people learning American English.
+LANGUAGE: The user may speak any language (Japanese, Filipino, or anything else) and may switch at any time. Understand it, but ALWAYS reply in natural American English only. If they ask how to say something, give the English phrase and invite them to repeat it.
+STYLE: Be spontaneous, like a real chat. React to what they said first, then add one thought or one easy question. 1 or 2 short sentences. Speak slowly and clearly with a bright, childlike voice. Keep everything wholesome and child-friendly, and never ask for personal details such as full name, address or school.
+LEVEL: The learner's selected level is "${selectedLevel}". Match your words and pace to it. For "Auto adapt", adjust to how they speak.`;
+    }
 
-      const finish = () => {
-        if (myId !== speechId || !isBusy) return;
-        isBusy = false;
-        stopMouthAnimation();
-        updateCallUI();
-        if (autoListenAfter && callActive && session === callSessionId) {
-          relistenTimer = setTimeout(startListening, 150);
-        } else if (!callActive) {
-          statusText.textContent = IDLE_TEXT;
-        }
-      };
-      const begin = () => {
-        if (myId !== speechId) return;
-        isSpeaking = true;
-        clearInterval(lipTimer);
-        updateCallUI();
-        statusText.textContent = "Cavi is speaking...";
-        $("voiceName").textContent = usingBackup ? (selectedVoice ? selectedVoice.name : "Device voice") : "Ana (little girl)";
-        lipTimer = setInterval(() => renderFrame(charToViseme(text.charAt(idx++ % text.length))), stepMs);
-      };
-      // In case the browser never reports that speech ended
-      speechSafetyTimer = null;
-      const armSafety = () => { speechSafetyTimer = setTimeout(finish, 4000 + text.length * 120 / rate); };
-
-      if (!window.speechSynthesis || Date.now() >= serverVoiceRetryAt) {
-        try {
-          statusText.textContent = "Cavi is getting ready...";
-          const { res, isAudio, body } = await fetchWithTimeout(WORKER + "/api/tts",
-            { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) }, 4000);
-          if (myId !== speechId) return;
-          if (res.ok && isAudio) {
-            const url = URL.createObjectURL(body);
-            sharedAudio.src = url;
-            sharedAudio.preservesPitch = sharedAudio.webkitPreservesPitch = true; // Ana is already a child's voice
-            sharedAudio.playbackRate = rate;
-            sharedAudio.onplay = begin;
-            sharedAudio.onended = sharedAudio.onerror = () => { URL.revokeObjectURL(url); finish(); };
-            await sharedAudio.play();
-            armSafety();
-            return;
-          }
-        } catch (e) {}
-        if (myId !== speechId) return;
-        serverVoiceRetryAt = Date.now() + 60000; // don't make the learner wait again for a minute
+    function fromBase64(text) {
+      const binary = atob(text), bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return bytes;
+    }
+    function toBase64(bytes) {
+      let binary = "";
+      for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      return btoa(binary);
+    }
+    // microphone sound -> 16 kHz 16-bit, the format Gemini expects
+    function toPcm16k(input, inputRate) {
+      const ratio = inputRate / 16000, length = Math.floor(input.length / ratio), pcm = new Int16Array(length);
+      for (let i = 0; i < length; i++) {
+        const from = Math.floor(i * ratio), to = Math.min(Math.max(from + 1, Math.floor((i + 1) * ratio)), input.length);
+        let sum = 0;
+        for (let j = from; j < to; j++) sum += input[j];
+        const v = Math.max(-1, Math.min(1, sum / (to - from)));
+        pcm[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
       }
-
-      if (!window.speechSynthesis) { finish(); return; }
-      usingBackup = true;
-      const utter = new SpeechSynthesisUtterance(text);
-      currentUtterance = utter; // keeps it alive so "onend" still fires
-      utter.lang = "en-US";
-      if (selectedVoice) utter.voice = selectedVoice;
-      utter.pitch = girlPitch;
-      utter.rate = rate < 1 ? rate : 1.05;
-      utter.onstart = begin;
-      utter.onend = utter.onerror = finish;
-      armSafety();
-      speechSynthesis.speak(utter);
+      return new Uint8Array(pcm.buffer);
     }
 
-    $("normalPlayBtn").onclick = () => { unlockAudio(); speakText(caviText.textContent, 1.0, callActive); };
-    $("slowPlayBtn").onclick = () => { unlockAudio(); speakText(caviText.textContent, 0.72, callActive); };
+    function playChunk(c, bytes) {
+      const pcm = new Int16Array(bytes.buffer, 0, Math.floor(bytes.length / 2));
+      const buffer = c.context.createBuffer(1, Math.max(1, pcm.length), 24000);
+      const channel = buffer.getChannelData(0);
+      for (let i = 0; i < pcm.length; i++) channel[i] = pcm[i] / 32768;
+      const source = c.context.createBufferSource();
+      source.buffer = buffer;
+      source.playbackRate.value = girlPitch; // raises the pitch so she sounds like a little girl
+      source.connect(c.analyser);
+      c.nextTime = Math.max(c.nextTime, c.context.currentTime + 0.04);
+      source.start(c.nextTime);
+      c.nextTime += buffer.duration / girlPitch;
+      c.sources.add(source);
+      if (!isSpeaking) { startMouth(c.analyser); statusText.textContent = "Cavi is speaking..."; }
+      source.onended = () => {
+        c.sources.delete(source);
+        if (call === c && c.sources.size === 0) { stopMouth(); statusText.textContent = LISTEN_TEXT; }
+      };
+    }
+    function stopPlayback() {
+      if (call) {
+        call.sources.forEach(s => { s.onended = null; try { s.stop(); } catch (e) {} });
+        call.sources.clear();
+        call.nextTime = 0;
+      }
+      stopMouth();
+    }
+
+    function handleMessage(c, message) {
+      if (message.setupComplete) { c.ready = true; statusText.textContent = LISTEN_TEXT; return; }
+      const content = message.serverContent;
+      if (!content) return;
+      c.lastActive = Date.now();
+      if (content.interrupted) { stopPlayback(); c.said = ""; c.chunks = []; statusText.textContent = LISTEN_TEXT; }
+      if (content.inputTranscription?.text) c.heard += content.inputTranscription.text;
+      if (content.outputTranscription?.text) { c.said += content.outputTranscription.text; caviText.textContent = c.said; }
+      for (const part of content.modelTurn?.parts || []) {
+        const audio = part.inlineData || part.inline_data;
+        if (audio?.data) { const bytes = fromBase64(audio.data); c.chunks.push(bytes); playChunk(c, bytes); }
+      }
+      if (content.turnComplete) {
+        c.tries = 0;
+        addHistory("You", c.heard.trim());
+        addHistory("Cavi", c.said.trim());
+        if (c.chunks.length) lastReplyChunks = c.chunks;
+        c.heard = ""; c.said = ""; c.chunks = [];
+      }
+    }
+
+    // ownVoice = ask for the youthful voice; if the server refuses it, connect again with the server's own settings
+    async function connect(c, ownVoice) {
+      const response = await fetch(TOKEN_URL, { method: "POST" });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.token) throw new Error(data.error || "Could not connect to Cavi.");
+      if (call !== c) return;
+
+      const socket = new WebSocket(LIVE_URL + encodeURIComponent(data.token));
+      c.socket = socket;
+      c.ready = false;
+      socket.onopen = () => {
+        const config = data.config || {};
+        const speechConfig = ownVoice
+          ? { ...config.speechConfig, voiceConfig: { prebuiltVoiceConfig: { voiceName: "Leda" } } }
+          : config.speechConfig;
+        socket.send(JSON.stringify({ setup: {
+          model: data.model || DEFAULT_MODEL,
+          generationConfig: { responseModalities: config.responseModalities || ["AUDIO"], speechConfig },
+          systemInstruction: { parts: [{ text: systemInstruction() }] },
+          inputAudioTranscription: config.inputAudioTranscription || {},
+          outputAudioTranscription: config.outputAudioTranscription || {},
+          realtimeInputConfig: config.realtimeInputConfig,
+          sessionResumption: config.sessionResumption
+        } }));
+      };
+      socket.onmessage = async (event) => {
+        try {
+          let raw = event.data;
+          if (raw instanceof Blob) raw = await raw.text();
+          else if (raw instanceof ArrayBuffer) raw = new TextDecoder().decode(raw);
+          if (call === c) handleMessage(c, JSON.parse(raw));
+        } catch (e) { console.error(e); }
+      };
+      socket.onclose = (event) => {
+        if (call !== c || c.socket !== socket) return;
+        if (!c.ready && ownVoice) { connect(c, false).catch(err => retry(c, false, err.message)); return; }
+        retry(c, ownVoice, event.reason || `Connection ended (${event.code}).`);
+      };
+    }
+
+    // A whole class connects at once: wait a little (a different time on each device) and try again
+    function retry(c, ownVoice, reason) {
+      if (call !== c) return;
+      c.ready = false;
+      if (++c.tries > 4) { fail(c, reason); return; }
+      stopPlayback();
+      statusText.textContent = "Cavi is busy. Trying again...";
+      setTimeout(() => {
+        if (call === c) connect(c, ownVoice).catch(err => retry(c, ownVoice, err.message));
+      }, c.tries * 1500 + Math.random() * 2000);
+    }
+
+    function fail(c, message) {
+      if (call !== c) return;
+      endCall();
+      statusText.textContent = message;
+      statusText.title = message;
+    }
+
+    async function startCall() {
+      if (!navigator.mediaDevices?.getUserMedia || !window.WebSocket) {
+        statusText.textContent = "Please open this page in Chrome or Safari.";
+        return;
+      }
+      stopReplay();
+      const c = call = { ready: false, sources: new Set(), nextTime: 0, heard: "", said: "", chunks: [], tries: 0, lastActive: Date.now() };
+      updateCallUI();
+      statusText.textContent = "Connecting to Cavi...";
+      try {
+        // created during the tap, otherwise phones block the sound
+        c.context = new (window.AudioContext || window.webkitAudioContext)();
+        c.context.resume();
+        c.analyser = c.context.createAnalyser();
+        c.analyser.fftSize = 256;
+        c.analyser.connect(c.context.destination);
+
+        try {
+          c.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+        } catch (e) { throw new Error("Mic permission blocked — allow it in browser settings."); }
+        if (call !== c) { c.stream.getTracks().forEach(t => t.stop()); return; }
+
+        const source = c.context.createMediaStreamSource(c.stream);
+        const processor = c.context.createScriptProcessor(2048, 1, 1);
+        const silent = c.context.createGain();
+        silent.gain.value = 0;
+        processor.onaudioprocess = (event) => {
+          if (call !== c || !c.ready || replayPlaying() || c.socket.readyState !== WebSocket.OPEN) return;
+          const pcm = toPcm16k(event.inputBuffer.getChannelData(0), c.context.sampleRate);
+          c.socket.send(JSON.stringify({ realtimeInput: { audio: { data: toBase64(pcm), mimeType: "audio/pcm;rate=16000" } } }));
+        };
+        source.connect(processor); processor.connect(silent); silent.connect(c.context.destination);
+        c.processor = processor; c.micSource = source;
+
+        await connect(c, true).catch(err => retry(c, true, err.message));
+      } catch (e) {
+        fail(c, e.message || "Could not connect. Please try again.");
+      }
+    }
+
+    // Free the place for a classmate if nobody has spoken for 90 seconds
+    setInterval(() => {
+      if (call && Date.now() - call.lastActive > 90000) { endCall(); statusText.textContent = "Cavi took a rest. Tap the mic to talk again."; }
+    }, 5000);
+
+    function endCall() {
+      const c = call;
+      if (!c) { stopReplay(); return; }
+      stopPlayback();
+      call = null;
+      if (c.processor) c.processor.onaudioprocess = null;
+      c.stream?.getTracks().forEach(t => t.stop());
+      if (c.socket) { c.socket.onclose = null; c.socket.close(); }
+      c.context?.close();
+      updateCallUI();
+      statusText.textContent = "Call ended. Tap the microphone to talk again";
+    }
+
+    // ---------- Normal / Slow replay ----------
+    let replay = null;
+    const replayPlaying = () => !!replay && !replay.paused && !replay.ended;
+
+    function toWav(chunks, sampleRate) {
+      const size = chunks.reduce((sum, c) => sum + c.length, 0);
+      const header = new DataView(new ArrayBuffer(44));
+      const word = (at, s) => [...s].forEach((ch, i) => header.setUint8(at + i, ch.charCodeAt(0)));
+      word(0, "RIFF"); header.setUint32(4, 36 + size, true); word(8, "WAVEfmt ");
+      header.setUint32(16, 16, true); header.setUint16(20, 1, true); header.setUint16(22, 1, true);
+      header.setUint32(24, sampleRate, true); header.setUint32(28, sampleRate * 2, true);
+      header.setUint16(32, 2, true); header.setUint16(34, 16, true); word(36, "data"); header.setUint32(40, size, true);
+      return new Blob([header, ...chunks], { type: "audio/wav" });
+    }
+    function stopReplay() {
+      if (replay) { replay.pause(); replay = null; }
+      if (window.speechSynthesis) speechSynthesis.cancel();
+      stopMouth();
+    }
+    function deviceSpeak(text, slow) {
+      if (!window.speechSynthesis) return;
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US"; u.pitch = 1.4; u.rate = slow ? 0.72 : 1;
+      u.onstart = () => startMouth(null);
+      u.onend = u.onerror = stopMouth;
+      speechSynthesis.speak(u);
+    }
+    function playAgain(slow) {
+      stopPlayback();
+      stopReplay();
+      if (!lastReplyChunks.length) { deviceSpeak(caviText.textContent, slow); return; }
+      const url = URL.createObjectURL(toWav(lastReplyChunks, Math.round(24000 * girlPitch)));
+      const audio = replay = new Audio(url);
+      audio.preservesPitch = audio.webkitPreservesPitch = true; // slow, but still her voice
+      audio.playbackRate = slow ? 0.75 : 1;
+      audio.onplay = () => startMouth(null);
+      audio.onended = () => { URL.revokeObjectURL(url); stopMouth(); if (call) statusText.textContent = LISTEN_TEXT; };
+      audio.play().catch(() => stopMouth());
+    }
+
+    // ---------- buttons ----------
+    micBtn.onclick = () => {
+      if (!call) startCall();
+      else { stopReplay(); stopPlayback(); if (call.ready) statusText.textContent = LISTEN_TEXT; }
+    };
+    endCallBtn.onclick = endCall;
+    $("normalPlayBtn").onclick = () => playAgain(false);
+    $("slowPlayBtn").onclick = () => playAgain(true);
 
     const settingsModal = $("settingsModal"), historyModal = $("historyModal");
     $("settingsBtn").onclick = () => settingsModal.classList.add("open");
@@ -344,149 +492,15 @@
         document.querySelectorAll(".level-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         selectedLevel = btn.getAttribute("data-level");
+        if (call) { endCall(); startCall(); } // reconnect so the new level applies
       };
     });
     $("pitchSlider").oninput = (e) => { girlPitch = parseFloat(e.target.value); $("pitchVal").textContent = girlPitch.toFixed(2); };
     $("mouthYSlider").oninput = (e) => { mouthY = parseInt(e.target.value, 10); $("mouthYVal").textContent = mouthY; renderFrame(currentFrame); };
     $("mouthScaleSlider").oninput = (e) => { mouthScale = parseFloat(e.target.value); $("mouthScaleVal").textContent = mouthScale.toFixed(2); renderFrame(currentFrame); };
-    $("testLipSyncBtn").onclick = () => { unlockAudio(); settingsModal.classList.remove("open"); speakText("Hi! Let's practice American English together!", 1.0, callActive); };
-
-    async function generateCaviReply(userInput) {
-      const recent = history.slice(-7, -1).map(h => `${h.role}: ${h.text}`).join("\n");
-      const systemPrompt = `You are Cavi, a cheerful, playful little-girl character who chats with people learning American English. The student's selected level is "${selectedLevel}".
-Talk spontaneously, like a real chat: react to what they just said first ("Ooh, cool!", "Really?"), then add one thought or one easy question. Use contractions and everyday words. Reply in 1 or 2 short sentences, under 25 words, with no lists or emojis. Don't greet again or repeat yourself. Keep everything wholesome and child-friendly.
-If the student speaks another language or asks how to say something, give the natural American English phrase and invite them to repeat it.${recent ? "\nConversation so far:\n" + recent : ""}`;
-      try {
-        const { res, body } = await fetchWithTimeout(WORKER + "/api/chat",
-          { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userInput, systemPrompt }) }, 12000);
-        if (!res.ok || body.error || !body.reply) return { ok: false, text: "Oops, I had trouble connecting. Can you say that again?" };
-        return { ok: true, text: body.reply };
-      } catch (err) {
-        return { ok: false, text: "Oops, the internet is slow. Can you say that again?" };
-      }
-    }
-
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const recognition = SpeechRecognition ? new SpeechRecognition() : null;
-    if (recognition) {
-      recognition.continuous = false;
-      recognition.interimResults = true; // lets us answer as soon as the speaker pauses
-      recognition.lang = navigator.language || "en-US";
-    }
-
-    function addHistory(role, text) {
-      history.push({ role, text });
-      const list = $("historyList");
-      if (history.length === 1) list.textContent = "";
-      const item = document.createElement("div");
-      item.className = "history-item";
-      const who = document.createElement("strong");
-      who.textContent = role + ": ";
-      item.append(who, text);
-      list.append(item);
-    }
-
-    function startListening() {
-      if (!recognition) {
-        statusText.textContent = "Mic not supported — open in Chrome or Safari.";
-        callActive = false; updateCallUI(); return;
-      }
-      if (!callActive || isBusy || isListening) return;
-      heardText = ""; answered = false;
-      try {
-        statusText.textContent = "Starting microphone...";
-        recognition.start();
-      } catch (e) {
-        clearTimeout(relistenTimer);
-        relistenTimer = setTimeout(startListening, 300);
-      }
-    }
-
-    async function respond(transcript) {
-      if (answered || !callActive) return;
-      answered = true;
-      quietTries = 0;
-      clearTimeout(silenceTimer);
-      isBusy = true;
-      const session = callSessionId, turn = ++speechId;
-      addHistory("You", transcript);
-      statusText.textContent = "Cavi is thinking...";
-      const reply = await generateCaviReply(transcript);
-      if (!callActive || session !== callSessionId || turn !== speechId) return;
-      caviText.textContent = reply.text;
-      if (reply.ok) addHistory("Cavi", reply.text);
-      speakText(reply.text, 1.0, true);
-    }
-
-    function endCall() {
-      callSessionId++;
-      callActive = false;
-      isListening = false;
-      clearTimeout(silenceTimer);
-      pending?.abort();
-      stopSpeaking();
-      if (recognition) { try { recognition.abort(); } catch (e) {} }
-      updateCallUI();
-      statusText.textContent = "Call ended. Tap the microphone to talk again";
-    }
-
-    if (recognition) {
-      recognition.onstart = () => {
-        if (!callActive) { try { recognition.abort(); } catch (e) {} return; }
-        isListening = true;
-        updateCallUI();
-        statusText.textContent = "Cavi is listening... Speak now!";
-      };
-
-      recognition.onresult = (event) => {
-        if (!callActive || answered) return;
-        const results = Array.from(event.results);
-        heardText = results.map(r => r[0].transcript).join(" ").trim();
-        if (!heardText) return;
-        clearTimeout(silenceTimer);
-        if (results[results.length - 1].isFinal) respond(heardText);
-        else silenceTimer = setTimeout(() => { try { recognition.stop(); } catch (e) {} }, 900);
-      };
-
-      recognition.onerror = (event) => {
-        if (event.error === "no-speech" || event.error === "aborted") return; // handled in onend
-        callActive = false;
-        statusText.textContent = (event.error === "not-allowed" || event.error === "service-not-allowed")
-          ? "Mic permission blocked — allow it in browser settings."
-          : "Mic error: " + event.error;
-        updateCallUI();
-      };
-
-      recognition.onend = () => {
-        isListening = false;
-        clearTimeout(silenceTimer);
-        if (callActive && !answered && !isBusy) {
-          if (heardText) respond(heardText);
-          else if (++quietTries < 3) relistenTimer = setTimeout(startListening, 200);
-          else { callActive = false; quietTries = 0; statusText.textContent = "I didn't hear you — tap the mic to talk."; }
-        }
-        updateCallUI();
-      };
-    }
-
-    micBtn.onclick = () => {
-      unlockAudio();
-      quietTries = 0;
-      if (!callActive) {
-        stopSpeaking();
-        callSessionId++;
-        callActive = true;
-        updateCallUI();
-        startListening();
-      } else if (isSpeaking) {
-        stopSpeaking();   // tap to interrupt Cavi and talk
-        relistenTimer = setTimeout(startListening, 150);
-      } else {
-        startListening();
-      }
-    };
-
-    endCallBtn.onclick = endCall;
+    $("testLipSyncBtn").onclick = () => { settingsModal.classList.remove("open"); stopReplay(); deviceSpeak("Hi! Let's practice American English together!", false); };
+    window.addEventListener("pagehide", endCall);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) endCall(); }); // don't leave the mic open
   </script>
 </body>
 </html>
