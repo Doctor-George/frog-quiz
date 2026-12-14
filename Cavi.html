@@ -281,16 +281,25 @@
       const loud = Math.sqrt(samples.reduce((s, v) => s + v * v, 0) / samples.length);
       // learn how noisy the room is, so classroom noise is not mistaken for speech
       c.noise = loud < c.noise ? loud : Math.min(0.05, c.noise * (1 + seconds * 0.15));
-      const speaking = loud > Math.max(0.015, c.noise * 2.5);
+      const speaking = loud > Math.max(0.008, c.noise * 2.5);
       c.chunks.push(new Float32Array(samples));
       c.total += seconds;
       if (speaking) { c.voiced += seconds; c.quietFor = 0; } else c.quietFor += seconds;
+      c.heardAudio = c.heardAudio || loud > 0.0005;
+      if (speaking) statusText.textContent = "I can hear you... pause or tap 🎙 when done";
       if (c.voiced < 0.25) {
         // nothing said yet: keep only the last second, and rest after 45 quiet seconds
-        while (c.chunks.length * seconds > 1) c.chunks.shift();
+        while (c.chunks.length * seconds > 10) c.chunks.shift();
         if (c.total > 45) { endCall(); statusText.textContent = "Cavi took a rest. Tap the mic to talk again."; }
       } else if (c.quietFor > 1 || c.total > 15) send(c);
     }
+
+    let lastProblem = "";
+    function showProblem(text) {
+      statusText.textContent = text;
+      caviText.textContent = "Problem: " + text; // the bubble has room for the whole message
+    }
+    function stopWith(text) { endCall(); showProblem(text); }
 
     async function send(c) {
       if (call !== c || c.state !== "listening" || !c.chunks.length) return;
@@ -306,8 +315,12 @@
           data = await response.json().catch(() => ({}));
         } catch (e) {}
         if (call !== c) return;
+        if (response?.ok && typeof data.heard !== "string") {
+          stopWith("Server not updated: deploy the new worker.js in Cloudflare.");
+          return;
+        }
         if (response?.ok) {
-          if (!data.heard) { listen(); return; }
+          if (!data.heard) { listen(); statusText.textContent = "I didn't catch any words. Please say it again."; return; }
           turns.push({ role: "user", content: data.heard }, { role: "assistant", content: data.reply });
           addHistory("You", data.heard);
           addHistory("Cavi", data.reply);
@@ -316,12 +329,13 @@
           return;
         }
         if (data.usedUp) { endCall(); statusText.textContent = "Today's free talking time is used up. Try tomorrow after 9 AM."; return; }
-        if (response && response.status !== 429 && response.status < 500) { endCall(); statusText.textContent = data.error || "Cavi can't connect."; return; }
+        if (response && response.status !== 429 && response.status < 500) { stopWith(data.error || "Server error " + response.status); return; }
+        lastProblem = response ? data.error || "Server error " + response.status : "Can't reach the server (internet, address or old worker).";
         statusText.textContent = "Cavi is busy. Trying again...";
         await new Promise(r => setTimeout(r, attempt * 1000 + Math.random() * 1500));
         if (call !== c) return;
       }
-      statusText.textContent = "Cavi is busy. Tap 🎙 to try again.";
+      showProblem(lastProblem);
       c.state = "paused";
     }
 
@@ -402,6 +416,7 @@
         c.processor.onaudioprocess = (e) => hear(c, e.inputBuffer.getChannelData(0));
         c.source.connect(c.processor); c.processor.connect(silent); silent.connect(c.context.destination);
         listen();
+        setTimeout(() => { if (call === c && !c.heardAudio) stopWith("No sound from the microphone. Check the mic permission, then reload."); }, 4000);
       } catch (e) {
         if (call !== c) return;
         endCall();
