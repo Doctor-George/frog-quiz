@@ -623,6 +623,12 @@
     resetMouth();
   }
   function handleGeminiMessage(message) {
+    if(message.error){
+      const detail=message.error.message||message.error.status||JSON.stringify(message.error);
+      console.error("Gemini Live server error:",message.error);
+      setVisualState("thinking",`Gemini rejected the Cavi session: ${detail}`);
+      return;
+    }
     if(message.setupComplete){clearTimeout(state.setupTimer);state.setupReady=true;setVisualState("listening","I’m listening. Take your time.");startMicrophoneProcessing();return;}
     const content=message.serverContent;if(!content)return;
     if(content.interrupted){stopPlayback();setVisualState("listening","I’m listening. Take your time.");}
@@ -713,8 +719,18 @@ IMPORTANT: You are a conversation partner, not a translator. Even when the user'
         socket.send(JSON.stringify({setup}));
       };
       socket.onmessage=async event=>{try{let raw=event.data;if(raw instanceof Blob)raw=await raw.text();else if(raw instanceof ArrayBuffer)raw=new TextDecoder().decode(raw);const message=typeof raw==="string"?JSON.parse(raw):raw;if(message&&typeof message==="object")handleGeminiMessage(message);}catch(error){console.error("Could not process Gemini message:",error);}};
-      socket.onerror=()=>{if(state.inCall)setVisualState("thinking","Connection failed. Check the Cavi Worker and Gemini access.");};
-      socket.onclose=event=>{if(state.inCall&&!state.stopping){console.warn("Gemini Live socket closed",event.code,event.reason);setVisualState(null,event.reason?`Connection ended (${event.code}): ${event.reason}`:`Connection ended (${event.code}). Tap to try again.`);endCall(false);}};
+      socket.onerror=event=>{
+        console.error("Cavi WebSocket transport error:",event);
+        if(state.inCall)setVisualState("thinking","Gemini connection failed. Checking the server response...");
+      };
+      socket.onclose=async event=>{
+        if(state.inCall&&!state.stopping){
+          const detail=event.reason?`Connection closed (${event.code}): ${event.reason}`:`Connection closed (${event.code}).`;
+          console.warn("Gemini Live socket closed",event.code,event.reason);
+          await endCall(false);
+          setVisualState(null,`${detail} Check the browser console for the server error.`);
+        }
+      };
     } catch(error){console.error(error);setVisualState(null,error.message||"Could not connect. Please try again.");await endCall(false);}
   }
   async function endCall(showEnded=true) {
