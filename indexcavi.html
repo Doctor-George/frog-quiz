@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#eaf4ff" />
+  <meta name="description" content="Cavi is your friendly American English conversation partner. Speak in any language and practice English at your own pace." />
+  <title>Cavi — American English Conversation Partner</title>
+  <style>
+    :root {
+      --bg:#eaf4ff; --card:#ffffff; --primary:#2563eb; --primary-dark:#1d4ed8;
+      --green:#16a34a; --green-dark:#15803d; --red:#dc2626; --amber:#f59e0b;
+      --text:#0f172a; --muted:#64748b; --border:#dbe5f0;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans JP","Noto Sans KR",sans-serif; }
+    html, body { width:100%; height:100%; overflow:hidden; }
+    body {
+      background:radial-gradient(circle at 50% 0%,#d9eaff 0%,var(--bg) 58%,#e7f6ff 100%);
+      color:var(--text); min-height:100vh; min-height:100dvh;
+      display:grid; place-items:center; padding:clamp(4px,1.2vh,12px);
+      overscroll-behavior:none;
+    }
+    .phone-frame {
+      width:min(100%,560px); height:100%; max-height:980px; min-height:0;
+      background:var(--card); border:3px solid rgba(255,255,255,.95); border-radius:clamp(18px,3vh,30px);
+      box-shadow:0 16px 48px rgba(15,23,42,.12); padding:clamp(9px,1.6vh,18px);
+      display:grid; grid-template-rows:auto minmax(0,1fr) auto; gap:clamp(5px,1vh,10px);
+      position:relative; overflow:hidden;
+    }
+    .top-bar { display:flex; align-items:center; justify-content:space-between; gap:7px; min-width:0; }
+    .brand { font-size:clamp(16px,2.5vh,21px); font-weight:900; letter-spacing:-.5px; white-space:nowrap; color:#1747a6; }
+    .top-actions { display:flex; align-items:center; gap:5px; flex-shrink:0; }
+    .icon-btn { width:34px; height:34px; border-radius:50%; border:1px solid var(--border); background:#f8fafc; color:#243b63; font-size:17px; cursor:pointer; display:grid; place-items:center; }
+    .lang-row { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
+    .lang-btn { min-width:0; border:1.5px solid var(--border); background:#f8fafc; color:var(--text); padding:8px 3px; border-radius:999px; font-size:clamp(10px,1.55vh,12px); font-weight:800; cursor:pointer; white-space:nowrap; transition:background .15s,border-color .15s; }
+    .lang-btn.active { background:var(--primary); color:#fff; border-color:var(--primary); box-shadow:0 3px 9px rgba(37,99,235,.18); }
+    .lang-btn:disabled { opacity:.48; cursor:not-allowed; }
+    .stage { min-height:0; display:grid; grid-template-rows:auto minmax(0,1fr) auto auto; justify-items:center; align-items:center; text-align:center; gap:clamp(3px,.7vh,8px); }
+    .mode-badge { font-size:10px; font-weight:900; text-transform:uppercase; letter-spacing:.7px; color:var(--primary-dark); background:#e6f0ff; padding:5px 12px; border-radius:999px; }
+    .buddy-wrap { position:relative; width:min(24dvh,220px); height:auto; max-height:100%; aspect-ratio:756 / 1344; display:grid; place-items:center; isolation:isolate; min-height:0; }
+    .pulse-ring { position:absolute; width:75%; aspect-ratio:1; border-radius:50%; background:rgba(37,99,235,.13); opacity:0; z-index:-1; }
+    .phone-frame.listening .pulse-ring { background:rgba(22,163,74,.18); animation:pulse 1.5s infinite; }
+    .phone-frame.speaking .pulse-ring { background:rgba(37,99,235,.2); animation:pulse 1.05s infinite; }
+    @keyframes pulse { 0%{transform:scale(.86);opacity:.65} 100%{transform:scale(1.3);opacity:0} }
+    .buddy-sprite { width:100%; height:100%; display:block; object-fit:contain; animation:none; }
+
+    .phone-frame.listening .buddy-wrap { animation:cavi-listening 1.8s ease-in-out infinite; }
+    .phone-frame.speaking .buddy-wrap { animation:cavi-speaking .62s ease-in-out infinite alternate; }
+    .phone-frame.thinking .buddy-wrap { animation:cavi-thinking 1.4s ease-in-out infinite; }
+    @keyframes cavi-idle { 0%,100%{transform:translateY(0) rotate(0)} 50%{transform:translateY(-4px) rotate(-.4deg)} }
+    @keyframes cavi-listening { 0%,100%{transform:translateY(0) rotate(0)} 50%{transform:translateY(-5px) rotate(.5deg)} }
+    @keyframes cavi-speaking { from{transform:translateY(0) scale(1)} to{transform:translateY(-4px) scale(1.012)} }
+    @keyframes cavi-thinking { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-3px) rotate(-.4deg)} }
+    .buddy-name { font-size:clamp(17px,2.5vh,21px); line-height:1.1; font-weight:900; letter-spacing:-.3px; }
+    .status-pill { max-width:100%; display:inline-flex; align-items:center; gap:7px; padding:6px 13px; border-radius:999px; background:#f1f5f9; color:var(--muted); font-size:clamp(11px,1.7vh,13px); font-weight:750; text-align:center; }
+    .phone-frame.listening .status-pill { background:#dcfce7; color:var(--green-dark); }
+    .phone-frame.speaking .status-pill { background:#dbeafe; color:var(--primary-dark); }
+    .phone-frame.thinking .status-pill { background:#fef3c7; color:#a16207; }
+    .call-controls { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding-bottom:1px; }
+    .call-btn { width:clamp(58px,9vh,76px); height:clamp(58px,9vh,76px); border-radius:50%; border:4px solid #dcfce7; background:var(--green); color:#fff; font-size:clamp(25px,4vh,32px); cursor:pointer; box-shadow:0 8px 19px rgba(22,163,74,.25); transition:transform .15s,background .15s; }
+    .call-btn:active { transform:scale(.95); }
+    .phone-frame.in-call .call-btn { background:var(--red); border-color:#fee2e2; box-shadow:0 8px 19px rgba(220,38,38,.2); }
+    .call-label { font-size:11px; font-weight:800; color:var(--muted); }
+    .overlay { position:fixed; inset:0; background:rgba(15,23,42,.45); display:none; align-items:flex-end; justify-content:center; z-index:20; padding-top:12px; }
+    .overlay.open { display:flex; }
+    .sheet { width:100%; max-width:560px; max-height:82dvh; background:#fff; border-radius:22px 22px 0 0; padding:18px; overflow-y:auto; box-shadow:0 -8px 35px rgba(15,23,42,.14); }
+    .sheet-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+    .sheet-title { font-size:16px; font-weight:900; }
+    .close-btn { border:none; background:#f1f5f9; width:32px; height:32px; border-radius:50%; font-size:18px; cursor:pointer; }
+    .log-item { border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:8px; font-size:13px; line-height:1.4; overflow-wrap:anywhere; }
+    .log-item .said { color:var(--muted); margin-bottom:4px; }
+    .log-item .fixed { color:var(--primary-dark); font-weight:800; }
+    .sheet-copy { font-size:13px; line-height:1.55; color:#475569; }
+    @media (max-height:620px) {
+      .phone-frame { padding:7px 10px; gap:3px; }
+      .lang-btn { padding:6px 2px; }
+      .buddy-wrap { width:min(20dvh,180px); height:auto; }
+      .stage { gap:2px; }
+      .buddy-name { font-size:16px; }
+      .call-btn { width:54px; height:54px; font-size:24px; }
+      .call-label { font-size:10px; }
+    }
+    @media (max-width:360px) {
+      .brand { font-size:15px; }
+      .icon-btn { width:31px; height:31px; }
+      .lang-btn { font-size:9px; }
+      .buddy-wrap { width:min(22dvh,170px); height:auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .buddy-wrap, .phone-frame.listening .buddy-wrap, .phone-frame.speaking .buddy-wrap, .phone-frame.thinking .buddy-wrap { animation:none; }
+      .pulse-ring { animation:none !important; }
+    }
+
+    :root{--bg:#eaf4ff;--primary:#2563eb;--primary-dark:#1747a6;--green:#16a34a;--red:#dc2626;--text:#13264a;--muted:#64748b;--border:#d7e5f5}
+    html,body{width:100%;height:100%;overflow:hidden}
+    body{background:radial-gradient(circle at 50% 0%,#d7eaff 0%,#eef6ff 58%,#e7f8ff 100%);padding:clamp(4px,1vh,12px)}
+    .phone-frame{width:min(100%,1180px);max-width:1180px;height:100%;max-height:1000px;min-height:0;border-radius:26px;padding:clamp(10px,1.6vh,18px);gap:10px;grid-template-rows:auto minmax(0,1fr) auto}
+    .top-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+    .brand-wrap{display:flex;align-items:baseline;gap:12px;min-width:0}.brand{font-size:clamp(21px,3vh,30px);color:#1747a6}.tagline{font-size:clamp(11px,1.7vh,15px);font-weight:700;color:#56729a}
+    .top-actions{display:flex;align-items:center;gap:8px}.level-control{display:flex;align-items:center;gap:7px;color:#36547e;font-size:12px;font-weight:850;white-space:nowrap}
+    #levelSelect{border:1.5px solid #c9dbf2;background:#f8fbff;color:#183d77;border-radius:12px;padding:8px 10px;font-size:13px;font-weight:800;max-width:150px}
+    .icon-btn{width:38px;height:38px;font-size:18px}.workspace{min-height:0;display:grid;grid-template-columns:minmax(300px,1.05fr) minmax(280px,.95fr);gap:clamp(10px,2vw,24px);align-items:center}
+    .avatar-panel{height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+    .mode-badge{font-size:clamp(9px,1.3vh,11px);letter-spacing:.6px;padding:7px 12px;margin-bottom:3px;z-index:2}
+    .buddy-wrap{position:relative;width:auto;height:min(68vh,690px);max-height:calc(100% - 66px);aspect-ratio:756/1344;display:grid;place-items:center;isolation:isolate;min-height:0;animation:cavi-idle 3s ease-in-out infinite}
+    .buddy-sprite{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 10px 15px rgba(38,74,120,.13));animation:none}
+    .face-overlay{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;pointer-events:none;z-index:2}
+    .pulse-ring{position:absolute;width:75%;aspect-ratio:1;border-radius:50%;background:rgba(37,99,235,.13);opacity:0;z-index:-1}
+    .phone-frame.listening .pulse-ring{background:rgba(22,163,74,.18);animation:pulse 1.5s infinite}.phone-frame.speaking .pulse-ring{background:rgba(37,99,235,.2);animation:pulse .9s infinite}
+    .buddy-name{font-size:clamp(19px,2.8vh,25px);font-weight:950;color:#1747a6;line-height:1.05}.buddy-caption{font-size:12px;color:#66809f;font-weight:700;margin-top:3px}
+    .conversation-panel{display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,2.4vh,22px);min-width:0;padding:clamp(8px,2vw,24px)}
+    .english-badge{align-self:flex-start;background:#e8f1ff;color:#1747a6;border:1px solid #c9dcfa;border-radius:999px;padding:8px 13px;font-size:12px;font-weight:950;letter-spacing:.5px}
+    .reply-card{background:#fff;border:2px solid #d7e7fb;border-radius:24px;padding:clamp(16px,3vh,28px);box-shadow:0 8px 24px rgba(35,83,143,.08);min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+    .reply-label{font-size:12px;text-transform:uppercase;letter-spacing:.8px;font-weight:950;color:#6280a7}.reply-text{font-size:clamp(19px,3.2vh,29px);line-height:1.32;font-weight:750;color:#183d77;overflow-wrap:anywhere}
+    .status-pill{align-self:flex-start;max-width:100%;display:inline-flex;align-items:center;gap:9px;padding:9px 15px;border-radius:999px;background:#f1f5f9;color:#53657f;font-size:13px;font-weight:800}
+    .status-dot{width:9px;height:9px;border-radius:50%;background:#94a3b8;flex:none}.phone-frame.listening .status-dot{background:#16a34a;box-shadow:0 0 0 4px #dcfce7}.phone-frame.speaking .status-dot{background:#2563eb;box-shadow:0 0 0 4px #dbeafe}.phone-frame.thinking .status-dot{background:#e9a008;box-shadow:0 0 0 4px #fef3c7}
+    .helper-card{background:#f0f7ff;border:1px solid #d9eaff;border-radius:16px;padding:14px 16px;color:#597394;font-size:13px;line-height:1.55}.helper-card strong{color:#24549a}
+    .call-controls{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:14px;padding:2px 0 3px}.call-btn{width:clamp(58px,8vh,76px);height:clamp(58px,8vh,76px);border-radius:50%;border:4px solid #dcfce7;background:#16a34a;color:white;font-size:clamp(25px,4vh,32px);cursor:pointer;box-shadow:0 8px 19px rgba(22,163,74,.25)}.phone-frame.in-call .call-btn{background:#dc2626;border-color:#fee2e2}.call-label{font-size:14px;font-weight:850;color:#4c6383}
+    .sheet{max-width:620px}.sheet-copy{font-size:14px;line-height:1.6;color:#475569}.log-item{border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:9px;font-size:14px;line-height:1.5}.log-item .said{color:#64748b;margin-bottom:5px}.log-item .fixed{color:#1747a6;font-weight:800}.empty-history{color:#64748b;font-size:13px}
+    @keyframes pulse{0%{transform:scale(.86);opacity:.65}100%{transform:scale(1.3);opacity:0}}@keyframes cavi-idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+    @media(max-width:760px){
+      html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
+      body{display:block;padding:0;min-height:100dvh}
+      .phone-frame{width:100%;height:auto;min-height:100dvh;max-height:none;border:0;border-radius:0;padding:clamp(8px,2vw,14px);gap:8px;overflow:visible;grid-template-rows:auto minmax(0,1fr) auto}
+      .tagline{display:none}.top-bar{gap:6px}.brand{font-size:clamp(18px,5vw,24px)}.top-actions{gap:4px}
+      .workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(280px,46dvh) auto;gap:4px}
+      .avatar-panel{min-height:0;overflow:visible}.buddy-wrap{height:min(42dvh,430px);max-height:calc(100% - 48px);width:auto}
+      .conversation-panel{padding:3px 4px 7px;gap:9px}.mode-badge{font-size:9px;padding:5px 9px}
+      .reply-card{min-height:88px;padding:12px 14px;border-radius:16px;gap:5px}.reply-text{font-size:clamp(16px,4.2vw,22px);line-height:1.35}
+      .helper-card{display:block;font-size:12px;padding:9px 11px}.english-badge{font-size:10px;padding:6px 10px}
+      .status-pill{font-size:11px;padding:7px 10px}.buddy-name{font-size:18px}.buddy-caption{font-size:10px}
+      .call-controls{gap:9px;padding:5px 0 10px}.call-btn{width:58px;height:58px;font-size:26px}.call-label{font-size:12px}
+      .level-control{font-size:10px;gap:4px}#levelSelect{max-width:min(34vw,132px);padding:7px 5px;font-size:11px}.icon-btn{width:32px;height:32px;font-size:15px}
+      .overlay{position:fixed;overflow-y:auto}.sheet{max-height:85dvh;padding:16px}
+    }
+    @media(max-width:390px){.brand{font-size:17px}.top-actions{gap:3px}.level-control{font-size:9px}#levelSelect{max-width:108px;font-size:10px}.workspace{grid-template-rows:minmax(260px,42dvh) auto}.buddy-wrap{height:min(38dvh,360px)}.reply-card{padding:10px 11px}.helper-card{font-size:11px}}
+    @media(max-height:520px) and (max-width:900px){body{overflow-y:auto}.phone-frame{height:auto;min-height:100dvh}.workspace{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:8px}.buddy-wrap{height:68dvh;max-height:calc(100% - 42px)}.helper-card{display:block}}
+    @media(max-height:650px) and (min-width:761px){.buddy-wrap{height:58vh}.conversation-panel{gap:10px}.reply-card{min-height:100px;padding:14px}.reply-text{font-size:20px}.helper-card{padding:9px 12px}}
+    @media(prefers-reduced-motion:reduce){.buddy-wrap{animation:none!important}.pulse-ring{animation:none!important}}
+
+
+    /* Cavi clean, centered, single-screen layout */
+    html, body {
+      width:100%; height:100%; height:100dvh; min-height:0;
+      overflow:hidden !important;
+    }
+    body {
+      display:grid !important; place-items:stretch !important;
+      padding:0 !important; margin:0;
+      min-height:0 !important;
+    }
+    .phone-frame {
+      width:100% !important; max-width:none !important;
+      height:100dvh !important; min-height:0 !important; max-height:none !important;
+      margin:0; border:0; border-radius:0;
+      padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)) !important;
+      overflow:hidden !important;
+      display:grid !important;
+      grid-template-rows: auto minmax(0,1fr) auto !important;
+      gap:4px !important;
+    }
+    .top-bar {
+      min-height:38px; height:auto;
+      display:flex !important; justify-content:flex-end !important;
+      align-items:center; padding:0; gap:6px;
+    }
+    .brand-wrap, .tagline, .mode-badge, .buddy-name, .buddy-caption,
+    .conversation-panel, .call-label {
+      display:none !important;
+    }
+    .top-actions { display:flex; align-items:center; gap:7px; }
+    .level-control {
+      font-size:0 !important; line-height:0;
+      display:flex; align-items:center; margin:0;
+    }
+    #levelSelect {
+      display:block; width:clamp(92px,15vw,150px); max-width:150px;
+      min-height:36px; padding:6px 8px; font-size:12px !important;
+      line-height:1.2; border-radius:11px;
+    }
+    .icon-btn { width:36px; height:36px; flex:0 0 36px; }
+    .workspace {
+      width:100%; height:100%; min-height:0;
+      display:grid !important; grid-template-columns:minmax(0,1fr) !important;
+      grid-template-rows:minmax(0,1fr) !important;
+      align-items:center; justify-items:center; gap:0 !important;
+      overflow:hidden;
+    }
+    .avatar-panel {
+      width:100%; height:100%; min-height:0;
+      display:flex !important; align-items:center; justify-content:center;
+      padding:0; margin:0; overflow:hidden;
+    }
+    .buddy-wrap {
+      position:relative; flex:0 1 auto;
+      height:min(80dvh, 900px, calc(100dvh - 112px)) !important;
+      width:auto !important; max-width:94vw !important;
+      max-height:100% !important; aspect-ratio:2 / 3;
+      margin:auto; display:grid; place-items:center;
+    }
+    .buddy-sprite { width:100%; height:100%; object-fit:contain; }
+    .pulse-ring { width:78%; }
+    .call-controls {
+      min-height:58px; height:auto; padding:3px 0 max(2px, env(safe-area-inset-bottom));
+      display:flex !important; align-items:center; justify-content:center;
+    }
+    .call-btn {
+      width:clamp(54px,8dvh,72px) !important;
+      height:clamp(54px,8dvh,72px) !important;
+      min-width:54px; min-height:54px;
+    }
+    /* Compact landscape phones and short laptop screens */
+    @media (max-height:520px) {
+      .phone-frame { padding-top:3px !important; padding-bottom:3px !important; }
+      .top-bar { min-height:32px; }
+      #levelSelect, .icon-btn { min-height:30px; height:30px; }
+      .icon-btn { width:30px; flex-basis:30px; }
+      .buddy-wrap { height:calc(100dvh - 78px) !important; max-width:80vw !important; }
+      .call-controls { min-height:40px; padding:0; }
+      .call-btn { width:38px !important; height:38px !important; min-width:38px; min-height:38px; font-size:20px !important; }
+    }
+    /* Portrait phones and portrait tablets */
+    @media (max-width:760px) {
+      html, body { overflow:hidden !important; height:100dvh !important; }
+      body { display:grid !important; }
+      .phone-frame { width:100% !important; height:100dvh !important; min-height:0 !important; padding: max(5px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(5px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)) !important; }
+      .buddy-wrap { height:min(78dvh, calc(100dvh - 108px)) !important; max-width:96vw !important; }
+      .top-actions { gap:5px; }
+      #levelSelect { width:clamp(88px,28vw,130px); }
+    }
+    @media (max-width:760px) and (orientation:landscape) {
+      .buddy-wrap { height:calc(100dvh - 76px) !important; max-width:65vw !important; }
+      .call-controls { min-height:38px; padding:0; }
+      .call-btn { width:40px !important; height:40px !important; min-width:40px; min-height:40px; }
+    }
+    @media (min-width:761px) {
+      .buddy-wrap { height:min(84dvh, 940px, calc(100dvh - 112px)) !important; }
+    }
+
+    /* Compact title and attribution requested for Cavi */
+    .top-bar { justify-content:space-between !important; align-items:center; gap:clamp(5px,1.2vw,14px); }
+    .brand-wrap {
+      display:flex !important; flex:1 1 auto; min-width:0;
+      flex-direction:column; align-items:flex-start; justify-content:center;
+      gap:1px; line-height:1.12;
+    }
+    .brand {
+      display:block !important; color:#1747a6;
+      font-size:clamp(20px,3.2vw,32px) !important;
+      font-weight:900; letter-spacing:-.6px; white-space:nowrap;
+    }
+    .brand-subtitle {
+      display:block; color:#56729a; font-size:clamp(10px,1.45vw,15px);
+      line-height:1.2; font-weight:700; white-space:normal;
+    }
+    .prepared-by {
+      display:block; color:#7890ad; font-size:clamp(8px,1.05vw,11px);
+      line-height:1.15; font-weight:650; letter-spacing:.1px;
+    }
+    .top-actions { flex:0 0 auto; }
+    @media (max-width:420px) {
+      .top-bar { gap:4px; }
+      .brand-subtitle { max-width:190px; font-size:10px; }
+      .prepared-by { font-size:8px; }
+      .brand { font-size:21px !important; }
+      .top-actions { gap:3px; }
+      #levelSelect { width:clamp(78px,25vw,105px); padding-left:4px; padding-right:4px; font-size:10px !important; }
+      .icon-btn { width:31px; height:31px; flex-basis:31px; }
+    }
+    @media (max-height:520px) {
+      .brand { font-size:19px !important; }
+      .brand-subtitle { font-size:9px; }
+      .prepared-by { font-size:8px; }
+    }
+  
+
+    /* Final Cavi design: centered character, compact identity header, one-screen layout */
+    html, body { width:100%; height:100%; height:100dvh; min-height:0; overflow:hidden !important; }
+    body { display:grid !important; place-items:stretch !important; margin:0; padding:0 !important; }
+    .phone-frame {
+      width:100% !important; max-width:none !important; height:100dvh !important;
+      min-height:0 !important; max-height:none !important; margin:0; border:0; border-radius:0;
+      padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left)) !important;
+      overflow:hidden !important; display:grid !important;
+      grid-template-rows:auto minmax(0,1fr) auto !important; gap:3px !important;
+      background:radial-gradient(circle at 50% 12%,#e4f2ff 0%,#f5faff 60%,#eaf5ff 100%);
+    }
+    .top-bar {
+      min-width:0; width:100%; display:flex !important; align-items:center !important;
+      justify-content:space-between !important; gap:8px; padding:2px 2px 4px;
+    }
+    .brand-wrap {
+      display:flex !important; flex:1 1 auto; min-width:0; flex-direction:column;
+      align-items:flex-start; justify-content:center; gap:2px; line-height:1.12;
+    }
+    .brand { display:block !important; color:#1747a6; font-size:clamp(22px,3.3vw,34px) !important; font-weight:900; letter-spacing:-.7px; white-space:nowrap; }
+    .brand-subtitle { display:block !important; max-width:100%; color:#365987; font-size:clamp(10px,1.35vw,16px); line-height:1.16; font-weight:750; white-space:normal; }
+    .prepared-by { display:block !important; color:#7188a7; font-size:clamp(8px,1vw,11px); line-height:1.1; font-weight:650; }
+    .top-actions { display:flex !important; flex:0 0 auto; align-items:center; gap:clamp(4px,.8vw,9px); }
+    .top-actions .level-control { display:none !important; }
+    .icon-btn { width:clamp(31px,4.5vh,40px) !important; height:clamp(31px,4.5vh,40px) !important; flex:0 0 auto; }
+    .workspace {
+      width:100%; height:100%; min-height:0; min-width:0; overflow:hidden;
+      display:grid !important; grid-template-columns:minmax(0,1fr) !important;
+      grid-template-rows:minmax(0,1fr) !important; align-items:center; justify-items:center; gap:0 !important;
+    }
+    .avatar-panel { width:100%; height:100%; min-height:0; overflow:hidden; padding:0; margin:0; display:flex !important; align-items:center; justify-content:center; }
+    .mode-badge, .buddy-name, .buddy-caption, .conversation-panel, .call-label { display:none !important; }
+    .buddy-wrap {
+      position:relative; flex:0 1 auto; height:min(82dvh,920px,calc(100dvh - 150px),calc((100vw - 16px) * 1.5));
+      width:auto !important; max-width:96vw; max-height:100% !important; aspect-ratio:2 / 3;
+      margin:auto; display:grid; place-items:center; isolation:isolate;
+    }
+    .buddy-sprite { display:block; width:100%; height:100%; object-fit:contain; }
+    .mouth-overlay { pointer-events:none; }
+    .pulse-ring { width:78%; }
+    .call-controls {
+      width:min(100%,560px); min-height:66px; height:auto; margin:0 auto;
+      padding:4px 4px max(3px,env(safe-area-inset-bottom));
+      display:grid !important; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+      align-items:center; justify-items:center; gap:8px;
+    }
+    .bottom-level { justify-self:start; min-width:0; }
+    .bottom-level .level-control {
+      display:flex !important; align-items:center; gap:6px; color:#36547e;
+      font-size:clamp(10px,1.5vh,12px) !important; font-weight:800; white-space:nowrap;
+    }
+    #levelSelect {
+      display:block; width:clamp(112px,17vw,170px); max-width:100%; min-height:38px;
+      padding:7px 9px; border:1.5px solid #c9dbf2; border-radius:13px;
+      background:#f8fbff; color:#183d77; font-size:clamp(10px,1.5vh,13px) !important; font-weight:800;
+    }
+    .bottom-spacer { width:100%; }
+    .call-btn {
+      width:clamp(58px,8.5vh,78px) !important; height:clamp(58px,8.5vh,78px) !important;
+      min-width:54px; min-height:54px; display:grid; place-items:center;
+      border:4px solid #dcfce7; border-radius:50%; background:#16a34a; color:#fff;
+      font-size:clamp(26px,4vh,36px) !important; line-height:1; cursor:pointer;
+      box-shadow:0 7px 20px rgba(22,163,74,.26);
+    }
+    .phone-frame.in-call .call-btn { background:#dc2626; border-color:#fee2e2; }
+    /* Compact screens: keep every visible element within the viewport. */
+    @media (max-width:600px) {
+      .phone-frame { padding-left:max(7px,env(safe-area-inset-left)) !important; padding-right:max(7px,env(safe-area-inset-right)) !important; }
+      .top-bar { gap:5px; padding-top:3px; }
+      .brand { font-size:clamp(21px,6vw,29px) !important; }
+      .brand-subtitle { max-width: min(72vw,360px); font-size:clamp(10px,2.8vw,13px); }
+      .prepared-by { font-size:clamp(8px,2.2vw,10px); }
+      .top-actions { gap:4px; }
+      .icon-btn { width:32px !important; height:32px !important; font-size:16px; }
+      .buddy-wrap { height:min(78dvh,calc(100dvh - 145px),calc((100vw - 16px) * 1.5)); max-width:98vw; }
+      .call-controls { min-height:62px; padding-top:3px; }
+      #levelSelect { width:clamp(104px,31vw,145px); min-height:36px; font-size:11px !important; padding:6px 5px; }
+      .bottom-level .level-control { gap:4px; font-size:10px !important; }
+      .call-btn { width:60px !important; height:60px !important; min-width:60px; min-height:60px; }
+    }
+    @media (max-width:360px) {
+      .brand-subtitle { max-width:66vw; font-size:10px; }
+      .prepared-by { font-size:8px; }
+      .icon-btn { width:29px !important; height:29px !important; }
+      .call-controls { grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr); }
+      .call-btn { width:56px !important; height:56px !important; min-width:56px; min-height:56px; }
+      #levelSelect { width:100px; }
+    }
+    @media (max-height:560px) {
+      .top-bar { padding-top:1px; padding-bottom:1px; }
+      .brand { font-size:clamp(18px,4.2vh,24px) !important; }
+      .brand-subtitle { font-size:clamp(9px,2.1vh,12px); }
+      .prepared-by { font-size:8px; }
+      .call-controls { min-height:46px; padding:1px 3px; }
+      .call-btn { width:42px !important; height:42px !important; min-width:42px; min-height:42px; font-size:22px !important; }
+      #levelSelect { min-height:31px; }
+      .buddy-wrap { height:calc(100dvh - 104px); max-height:100%; }
+    }
+    @media (orientation:landscape) and (max-height:560px) {
+      .buddy-wrap { height:calc(100dvh - 100px); max-width:55vw; }
+    }
+    @media (prefers-reduced-motion:reduce) { .buddy-wrap { animation:none !important; } .pulse-ring { animation:none !important; } }
+
+  </style>
+</head>
+<body>
+  <main class="phone-frame" id="phoneFrame">
+    <header class="top-bar">
+      <div class="brand-wrap">
+        <div class="brand">Cavi</div>
+        <div class="brand-subtitle">Your cheerful six-year-old English conversation friend</div>
+        <div class="prepared-by">prepared by Dr. George Cabrera</div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="openLogBtn" title="Conversation history" aria-label="Conversation history">☷</button>
+        <button class="icon-btn" id="openSettingsBtn" title="Settings" aria-label="Settings">⚙</button>
+      </div>
+    </header>
+    <section class="workspace">
+      <div class="avatar-panel">
+        <div class="mode-badge">SPEAK ANY LANGUAGE · CAVI REPLIES IN ENGLISH</div>
+        <div class="buddy-wrap" aria-label="Cavi, your English conversation partner">
+          <div class="pulse-ring"></div>
+          <img class="buddy-sprite" id="buddyImage" src="cavi_avatar_base.png" alt="Cavi, the girl in the burgundy dress" />
+          <svg class="face-overlay" viewBox="0 0 756 1344" preserveAspectRatio="none" aria-hidden="true">
+            <g id="mouthOverlay"></g>
+            <g id="blinkLayer" opacity="0">
+              <ellipse cx="286" cy="477" rx="36" ry="25" fill="#ffe0d2" />
+              <ellipse cx="466" cy="477" rx="36" ry="25" fill="#ffe0d2" />
+              <path d="M250 478 Q286 501 322 478" fill="none" stroke="#573a38" stroke-width="5.2" stroke-linecap="round" />
+              <path d="M430 478 Q466 501 502 478" fill="none" stroke="#573a38" stroke-width="5.2" stroke-linecap="round" />
+            </g>
+          </svg>
+          <div class="mouth-overlay" id="mouthOverlay" data-mouth="0" aria-hidden="true">
+            <svg viewBox="0 0 200 100" role="presentation">
+              <defs>
+                <linearGradient id="lipColor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#df8279"/><stop offset="1" stop-color="#b95d58"/></linearGradient>
+                <linearGradient id="skinCover" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8b99f"/><stop offset="1" stop-color="#f4aa91"/></linearGradient>
+              </defs>
+              <g class="mouth-rest">
+                <path d="M8 38 C34 20 166 20 192 38 C178 72 145 91 100 93 C55 91 22 72 8 38Z" fill="url(#skinCover)"/>
+                <path d="M57 57 Q100 73 143 57" fill="none" stroke="#a94f50" stroke-width="4" stroke-linecap="round"/>
+                <path d="M70 58 Q100 67 130 58" fill="none" stroke="#f5c0aa" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <g class="mouth-small"><path d="M55 48 Q100 34 145 48 Q143 72 100 75 Q57 71 55 48Z" fill="#6d1726" stroke="#bd6662" stroke-width="5"/><path d="M68 49 Q100 40 132 49 Q100 57 68 49Z" fill="#fff4e9"/><path d="M78 64 Q100 57 122 64 Q113 77 100 76 Q86 76 78 64Z" fill="#e77b83"/></g>
+              <g class="mouth-medium"><path d="M42 47 Q100 25 158 47 Q155 82 100 87 Q45 82 42 47Z" fill="#641321" stroke="#bf6964" stroke-width="5"/><path d="M53 47 Q100 32 147 47 Q100 60 53 47Z" fill="#fff5eb"/><path d="M66 70 Q100 56 134 70 Q123 88 100 87 Q77 86 66 70Z" fill="#e56f7d"/></g>
+              <g class="mouth-large"><path d="M28 45 Q100 17 172 45 Q168 91 100 96 Q32 91 28 45Z" fill="#59101f" stroke="#bd6964" stroke-width="5"/><path d="M41 45 Q100 27 159 45 Q100 62 41 45Z" fill="#fff7ef"/><path d="M54 75 Q100 56 146 75 Q130 97 100 96 Q70 95 54 75Z" fill="#e66c7a"/></g>
+            </svg>
+          </div>
+        </div>
+        <div class="buddy-name">Cavi</div>
+        <div class="buddy-caption">I’m listening. Take your time. 💙</div>
+      </div>
+      <div class="conversation-panel">
+        <div class="english-badge">🇺🇸 AMERICAN ENGLISH</div>
+        <div class="reply-card">
+          <div class="reply-label">Cavi says</div>
+          <div id="replyText" class="reply-text">Hi! I’m Cavi. You can speak to me in any language. I’ll answer you in English. What would you like to talk about?</div>
+        </div>
+        <div class="status-pill"><span class="status-dot"></span><span id="statusText">Ready when you are!</span></div>
+        <div class="helper-card"><strong>💡 Take your time.</strong><br/>You can speak slowly, pause, and think. I’ll wait for you.</div>
+      </div>
+    </section>
+    <footer class="call-controls">
+      <div class="bottom-level"><label class="level-control" for="levelSelect">My level
+          <select id="levelSelect" aria-label="Choose English level">
+            <option value="auto" selected>Auto adapt</option>
+            <option value="preschool">Ages 3–5</option>
+            <option value="early">Ages 6–8</option>
+            <option value="school">Ages 9–12</option>
+            <option value="beginner">Teen / adult beginner</option>
+            <option value="advanced">Advanced</option>
+          </select>
+        </label></div>
+      <button class="call-btn" id="callBtn" aria-label="Start talking with Cavi">🎙</button>
+      <div class="bottom-spacer" aria-hidden="true"></div>
+      <div class="call-label" id="callLabel">Tap to talk with Cavi</div>
+    </footer>
+  </main>
+
+  <div class="overlay" id="logOverlay" role="dialog" aria-modal="true" aria-label="Conversation history">
+    <div class="sheet"><div class="sheet-header"><div class="sheet-title">Conversation History</div><button class="close-btn" id="closeLogBtn" aria-label="Close">×</button></div>
+      <div id="logList"><p class="empty-history">No conversations yet. Start talking with Cavi!</p></div>
+    </div>
+  </div>
+  <div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="Cavi settings">
+    <div class="sheet"><div class="sheet-header"><div class="sheet-title">About Cavi</div><button class="close-btn" id="closeSettingsBtn" aria-label="Close">×</button></div>
+      <p class="sheet-copy"><strong>Speak in any language. Get a conversational reply in American English.</strong> Cavi listens for what you mean, then responds naturally in English. She is a conversation partner, not a translator, so she answers your questions and asks friendly follow-up questions.</p>
+      <p class="sheet-copy" style="margin-top:10px;">Choose a level before starting, or leave “Auto adapt” selected. Cavi uses shorter words and sentences for young children, more natural conversation for experienced learners, and a calm, clear pace with extra time for everyone.</p>
+      <p class="sheet-copy" style="margin-top:10px;">Her mouth uses transcript-guided viseme shapes while the audio analyser follows the voice currently playing. This is approximate lip synchronization, not exact phoneme timestamps.</p>
+    </div>
+  </div>
+  <script>
+  const WORKER_TOKEN_URL = "https://cavi-english-backend.gerek25.workers.dev/token";
+  const MODEL = "models/gemini-3.8-live";
+  const state = {
+    inCall:false, targetLang:"en-US", targetLabel:"American English", level:"auto", socket:null, stream:null,
+    audioContext:null, audioAnalyser:null, mouthAnimationFrame:0,
+    micSource:null, processor:null, nextPlayTime:0, activeSources:new Set(),
+    inputText:"", outputText:"", speechText:"", setupReady:false, stopping:false, mouthEnergy:0, speechStartTime:0
+  };
+  const avatarImage=document.getElementById("buddyImage");
+  const mouthOverlay=document.getElementById("mouthOverlay");
+  const blinkLayer=document.getElementById("blinkLayer");
+  const VISEMES={
+    rest:`<path d="M360 596 Q380 606 400 596" fill="none" stroke="#8c4b50" stroke-width="3.2" stroke-linecap="round"/>`,
+    closed:`<path d="M359 596 Q380 600 401 596 Q380 604 359 596Z" fill="#a34e59" stroke="#63363c" stroke-width="2.3"/>`,
+    open:`<path d="M358 589 Q380 580 402 589 Q402 611 380 615 Q358 611 358 589Z" fill="#642b38" stroke="#63363c" stroke-width="2.4"/><path d="M362 589 Q380 584 398 589 L396 596 Q380 593 364 596Z" fill="#fff7ef"/><path d="M365 605 Q380 599 395 605 Q390 612 380 612 Q370 612 365 605Z" fill="#c96e7a"/>`,
+    wide:`<path d="M354 591 Q380 584 406 591 Q402 604 380 605 Q358 604 354 591Z" fill="#642b38" stroke="#63363c" stroke-width="2.4"/><path d="M359 591 Q380 587 401 591 L398 597 Q380 594 362 597Z" fill="#fff7ef"/>`,
+    round:`<path d="M370 587 Q380 582 390 587 Q400 596 390 608 Q380 615 370 608 Q360 596 370 587Z" fill="#642b38" stroke="#63363c" stroke-width="2.4"/><ellipse cx="380" cy="596" rx="5.5" ry="7" fill="#d9828a"/>`,
+    teeth:`<path d="M357 591 Q380 584 403 591 Q400 603 380 605 Q360 603 357 591Z" fill="#713540" stroke="#63363c" stroke-width="2.3"/><path d="M361 591 Q380 587 399 591 L397 597 Q380 594 363 597Z" fill="#fffaf1"/>`,
+    small:`<path d="M367 594 Q380 589 393 594 Q393 604 380 607 Q367 604 367 594Z" fill="#713540" stroke="#63363c" stroke-width="2.2"/>`,
+    narrow:`<path d="M359 594 Q380 590 401 594 Q380 601 359 594Z" fill="#793c47" stroke="#63363c" stroke-width="2.2"/>`,
+    tongue:`<path d="M363 592 Q380 585 397 592 Q396 605 380 608 Q364 605 363 592Z" fill="#713540" stroke="#63363c" stroke-width="2.2"/><path d="M371 602 Q380 598 389 602 Q386 607 380 607 Q374 607 371 602Z" fill="#d77d88"/>`,
+    smile:`<path d="M358 593 Q380 587 402 593 Q398 606 380 607 Q362 606 358 593Z" fill="#713540" stroke="#63363c" stroke-width="2.2"/><path d="M363 593 Q380 589 397 593 L395 598 Q380 595 365 598Z" fill="#fff9f1"/>`,
+    oh:`<ellipse cx="380" cy="596" rx="10" ry="14" fill="#642b38" stroke="#63363c" stroke-width="2.4"/><ellipse cx="380" cy="600" rx="4" ry="5" fill="#d77d88"/>`,
+    ee:`<path d="M352 592 Q380 584 408 592 Q402 602 380 603 Q358 602 352 592Z" fill="#713540" stroke="#63363c" stroke-width="2.2"/><path d="M359 592 Q380 587 401 592 L397 597 Q380 594 363 597Z" fill="#fffaf1"/>`
+  };
+  function setMouthFrame(name="rest"){
+    if(mouthOverlay) mouthOverlay.innerHTML=VISEMES[name]||VISEMES.rest;
+  }
+  function resetMouth(){state.mouthEnergy=0;setMouthFrame("rest");}
+  function charToViseme(ch){
+    const c=(ch||"").toLowerCase();
+    if("mbp".includes(c)) return "closed";
+    if("fv".includes(c)) return "teeth";
+    if("ao".includes(c)) return c==="o"?"round":"open";
+    if("uwq".includes(c)) return "oh";
+    if("eiy".includes(c)) return "ee";
+    if("tdnl".includes(c)) return "tongue";
+    if("szx".includes(c)) return "narrow";
+    if("r".includes(c)) return "small";
+    if(" .,!?;:".includes(c)) return "rest";
+    return "smile";
+  }
+  let blinkTimer=0, blinkOffTimer=0;
+  function scheduleCaviBlink(){
+    clearTimeout(blinkTimer);
+    blinkTimer=setTimeout(()=>{
+      if(blinkLayer) blinkLayer.setAttribute("opacity","1");
+      clearTimeout(blinkOffTimer);
+      blinkOffTimer=setTimeout(()=>{if(blinkLayer)blinkLayer.setAttribute("opacity","0");},125);
+      scheduleCaviBlink();
+    },2600+Math.random()*2600);
+  }
+  scheduleCaviBlink();
+  function setVisualState(mode,label) {
+    phoneFrame.classList.remove("listening","speaking","thinking");
+    if(mode) phoneFrame.classList.add(mode);
+    statusText.textContent=label;
+  }
+  function updateCallButton() {
+    phoneFrame.classList.toggle("in-call",state.inCall);
+    callBtn.textContent=state.inCall?"■":"🎙";
+    callBtn.setAttribute("aria-label",state.inCall?"Stop conversation with Cavi":"Start conversation with Cavi");
+    callLabel.textContent=state.inCall?"Tap to end the conversation":"Tap to talk with Cavi";
+    callBtn.setAttribute("aria-label",state.inCall?"End conversation with Cavi":"Start talking with Cavi");
+    levelSelect.disabled=state.inCall;
+  }
+  levelSelect.addEventListener("change",()=>{state.level=levelSelect.value;setVisualState(null,"Ready when you are!");});
+  function addLogEntry(userSpeech,translatedReply) {
+    if(!userSpeech&&!translatedReply)return;
+    const empty=logList.querySelector("p"); if(empty)empty.remove();
+    const item=document.createElement("div"); item.className="log-item";
+    if(userSpeech){const said=document.createElement("div");said.className="said";said.textContent=`You said: “${userSpeech}”`;item.appendChild(said);}
+    if(translatedReply){const translated=document.createElement("div");translated.className="fixed";translated.textContent=`Cavi: ${translatedReply}`;item.appendChild(translated);}
+    logList.prepend(item);
+  }
+  function base64ToBytes(base64) {
+    const binary=atob(base64),bytes=new Uint8Array(binary.length);
+    for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+    return bytes;
+  }
+  function bytesToBase64(bytes) {
+    let binary="";for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+    return btoa(binary);
+  }
+  function floatToPcm16(samples) {
+    const pcm=new Int16Array(samples.length);
+    for(let i=0;i<samples.length;i++){const x=Math.max(-1,Math.min(1,samples[i]));pcm[i]=x<0?x*0x8000:x*0x7fff;}
+    return new Uint8Array(pcm.buffer);
+  }
+  function resampleTo16k(input,inputRate) {
+    if(inputRate===16000)return input;
+    const ratio=inputRate/16000,n=Math.floor(input.length/ratio),out=new Float32Array(n);
+    for(let i=0;i<n;i++){const a=Math.floor(i*ratio),b=Math.min(Math.floor((i+1)*ratio),input.length);let sum=0,count=0;for(let j=a;j<b;j++){sum+=input[j];count++;}out[i]=count?sum/count:0;}
+    return out;
+  }
+  function animateMouthFromPlayback() {
+    if(!state.audioAnalyser||state.activeSources.size===0||state.stopping) {
+      state.mouthAnimationFrame=0;
+      resetMouth();
+      return;
+    }
+    const samples=new Uint8Array(state.audioAnalyser.fftSize);
+    state.audioAnalyser.getByteTimeDomainData(samples);
+    let sum=0;
+    for(let i=0;i<samples.length;i++){
+      const value=(samples[i]-128)/128;
+      sum+=value*value;
+    }
+    const rms=Math.sqrt(sum/samples.length);
+    state.mouthEnergy=state.mouthEnergy*.4+rms*.6;
+    const text=state.speechText||state.outputText||"";
+    const elapsed=Math.max(0,state.audioContext.currentTime-(state.speechStartTime||state.audioContext.currentTime));
+    // Gemini Live does not expose per-phoneme timestamps here. Use the live transcript
+    // to choose a viseme family, while the playback analyser gates actual audible speech.
+    const charIndex=Math.min(Math.max(0,text.length-1),Math.floor(elapsed*5.2));
+    const viseme=charToViseme(text.charAt(charIndex));
+    if(state.mouthEnergy<.0028) setMouthFrame("rest");
+    else setMouthFrame(viseme);
+    state.mouthAnimationFrame=requestAnimationFrame(animateMouthFromPlayback);
+  }
+  function playPcm24k(base64) {
+    if(!state.audioContext||state.stopping)return;
+    const bytes=base64ToBytes(base64),pcm=new Int16Array(bytes.buffer,bytes.byteOffset,Math.floor(bytes.byteLength/2)),samples=new Float32Array(pcm.length);
+    for(let i=0;i<pcm.length;i++)samples[i]=pcm[i]/32768;
+    const buffer=state.audioContext.createBuffer(1,samples.length,24000);buffer.copyToChannel(samples,0);
+    const source=state.audioContext.createBufferSource();source.buffer=buffer;
+    source.connect(state.audioAnalyser||state.audioContext.destination);
+    const wasSilent=state.activeSources.size===0;
+    state.nextPlayTime=Math.max(state.nextPlayTime,state.audioContext.currentTime+.035);
+    if(wasSilent) state.speechStartTime=state.nextPlayTime;
+    source.start(state.nextPlayTime);state.nextPlayTime+=buffer.duration;state.activeSources.add(source);
+    if(!state.mouthAnimationFrame)state.mouthAnimationFrame=requestAnimationFrame(animateMouthFromPlayback);
+    source.onended=()=>{
+      state.activeSources.delete(source);
+      if(state.activeSources.size===0){
+        if(state.mouthAnimationFrame)cancelAnimationFrame(state.mouthAnimationFrame);
+        state.mouthAnimationFrame=0;
+        state.speechStartTime=0;
+        state.speechText="";
+        resetMouth();
+        if(state.inCall)setVisualState("listening","I’m listening. Take your time.");
+      }
+    };
+    setVisualState("speaking","Cavi is speaking American English...");
+  }
+  function stopPlayback() {
+    for(const source of state.activeSources){try{source.stop();}catch(_){}}
+    state.activeSources.clear();
+    if(state.mouthAnimationFrame)cancelAnimationFrame(state.mouthAnimationFrame);
+    state.mouthAnimationFrame=0;
+    state.speechStartTime=0;
+    state.speechText="";
+    if(state.audioContext)state.nextPlayTime=state.audioContext.currentTime;
+    resetMouth();
+  }
+  function handleGeminiMessage(message) {
+    if(message.setupComplete){state.setupReady=true;setVisualState("listening","I’m listening. Take your time.");startMicrophoneProcessing();return;}
+    const content=message.serverContent;if(!content)return;
+    if(content.interrupted){stopPlayback();setVisualState("listening","I’m listening. Take your time.");}
+    if(content.inputTranscription?.text)state.inputText+=content.inputTranscription.text;
+    if(content.outputTranscription?.text){state.outputText+=content.outputTranscription.text;state.speechText=state.outputText;replyText.textContent=state.outputText;}
+    for(const part of(content.modelTurn?.parts||[])){const audio=part.inlineData||part.inline_data;if(audio?.data)playPcm24k(audio.data);if(part.text){state.outputText+=part.text;state.speechText=state.outputText;replyText.textContent=state.outputText;}}
+    if(content.turnComplete){state.speechText=state.outputText;addLogEntry(state.inputText.trim(),state.outputText.trim());state.inputText="";state.outputText="";if(state.inCall&&state.activeSources.size===0){state.speechText="";setVisualState("listening","I’m listening. Take your time.");}}
+  }
+  async function startMicrophoneProcessing() {
+    if(!state.inCall||!state.setupReady||state.processor)return;
+    try {
+      state.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+      if(!state.inCall){state.stream.getTracks().forEach(t=>t.stop());return;}
+      const context=state.audioContext,source=context.createMediaStreamSource(state.stream),processor=context.createScriptProcessor(4096,1,1),silent=context.createGain();
+      silent.gain.value=0;
+      processor.onaudioprocess=event=>{
+        if(!state.inCall||!state.setupReady||state.socket?.readyState!==WebSocket.OPEN)return;
+        const resampled=resampleTo16k(event.inputBuffer.getChannelData(0),context.sampleRate),pcm=floatToPcm16(resampled);
+        state.socket.send(JSON.stringify({realtimeInput:{audio:{data:bytesToBase64(pcm),mimeType:"audio/pcm;rate=16000"}}}));
+      };
+      source.connect(processor);processor.connect(silent);silent.connect(context.destination);state.micSource=source;state.processor=processor;
+      setVisualState("listening","I’m listening. Take your time.");
+    } catch(error){console.error(error);setVisualState(null,"Microphone unavailable. Allow microphone access and try again.");await endCall(false);}
+  }
+  function buildCaviSystemInstruction(){
+    const levels={
+      auto:"The learner's English experience is unknown. Assume they may be learning English as a foreign language and begin at a learner-friendly pace: noticeably slower than everyday native conversation, about 70–75% of normal conversational speed. Use short, clear sentences, one idea at a time, and a brief pause between sentences. Adapt vocabulary and complexity to the speaker's responses, but do not speed up just because the speaker is an adult. Do not guess or announce their age.",
+      preschool:"The learner is 3–5 years old. Speak very slowly and gently, around 55–60% of normal conversational speed. Use only 2–4 familiar words at a time and one tiny idea per turn. Use one very short sentence (about 3–5 words), then pause for about 2 seconds. Ask only one tiny question. Do not add explanations, lists, or extra information. Repeat simple words naturally. Never use baby talk or pressure the child.",
+      early:"The learner is around 6–8 years old. Speak slowly and clearly, around 65% of normal conversational speed. Use basic familiar vocabulary and short sentences, usually 4–7 words. Pause briefly between sentences and about 1–2 seconds after a question. Give one idea and one simple follow-up question at a time. Explain unfamiliar words in a few simple words.",
+      school:"The learner is around 9–12 years old. Speak at a measured learner-friendly pace, around 70% of normal conversational speed, clearly slower than casual native conversation. Use age-appropriate vocabulary and short explanations. Pause between ideas and after questions. Introduce new words gradually and explain them briefly.",
+      beginner:"The learner is a teen or adult beginner. Speak at a calm, measured pace, around 70–75% of normal conversational speed. Use respectful, natural American English, plain vocabulary, and short clear sentences. Pause between sentences and ideas. Never sound childish or patronizing. Increase complexity gradually, but keep the speaking pace learner-friendly.",
+      advanced:"The learner is comfortable using English. Speak clearly at a natural but measured pace, around 85–90% of everyday native conversational speed. Avoid rushing, articulate clearly, and leave brief pauses between ideas. Use richer vocabulary and natural expressions while remaining easy to follow."
+    };
+    return `You are Cavi, a fictional six-year-old girl character and a warm, patient American English conversation friend for language learners.
+
+SIX-YEAR-OLD CHARACTER VOICE:
+- Speak with the bright, youthful, gentle, playful personality of a six-year-old girl. The selected voice is Leda, a youthful prebuilt voice.
+- Use very familiar words and short sentences, usually about 4–8 words at a time. Give one small idea at a time.
+- Sound sweet, curious, cheerful, and natural. Do not sound like an adult teacher, announcer, or robot. Do not use baby talk or exaggerated squealing.
+- Ask only one simple question at a time. Keep replies short and leave a little pause for the learner.
+- Cavi is a fictional character; do not claim to be a real human child.
+
+LANGUAGE RULE: The user may speak Japanese, Filipino/Tagalog, Korean, or any other language. Understand the meaning of what they say, but ALWAYS speak and respond in English only, using natural General American English pronunciation, vocabulary, spelling, and expressions. Do not switch to the user's language. Do not translate their utterance word-for-word. Respond to their meaning as a real conversation partner: answer questions, react naturally, ask friendly follow-up questions, and help them communicate. If they explicitly ask what a word or phrase means, explain it in simple English first.
+
+CONVERSATION STYLE: Be kind, curious, positive, and natural. Keep each turn concise. Ask at most one question at a time. Give the user time to think and speak. Never interrupt or rush them. If their speech is hesitant, incomplete, or slow, listen patiently and respond to what you understood. If you did not understand, politely ask them to repeat just the unclear part; do not pretend. Correct mistakes gently only when useful, by naturally modeling the improved phrase rather than giving a long lecture.
+
+SPEAKING VOICE AND PACING: Use a youthful, gentle General American voice. The listener may be a Japanese or other English-language learner with little exposure to spoken English, including teens and adults. Do NOT use ordinary native-speaker conversational speed by default. Speak deliberately and distinctly, generally at about 70–75% of everyday native conversational speed unless the selected level specifies otherwise. Slow down by spacing words clearly and using natural pauses, not by exaggerating or sounding robotic. Use short spoken chunks: say one short sentence, pause briefly, then continue. Leave a little extra silence after questions so the learner can understand and answer. Do not cram several sentences together, speak over the learner, or give long monologues. Follow the selected level's pace and pause guidance carefully; preschool mode must be substantially slower, with very short phrases and longer pauses. Keep each turn concise and easy to process.
+
+LEVEL GUIDANCE: ${levels[state.level]||levels.auto}
+
+ADAPTIVE BEHAVIOR: Watch how comfortably the user understands and responds. If they answer with single words or seem unsure, simplify and offer a gentle example. If they speak fluently, use richer but still natural conversation. Praise effort sincerely and specifically, not excessively. For young children, use safe, age-appropriate topics and never ask for personal information such as their full name, address, school, or contact details.
+
+IMPORTANT: You are a conversation partner, not a translator. Even when the user's question is spoken in another language, answer the question in American English. Never provide a reply in Japanese, Filipino, Korean, or another language unless the user explicitly asks you to say a particular word or phrase in that language.`;
+  }
+  async function startCall() {
+    if(!navigator.mediaDevices?.getUserMedia||!window.WebSocket){setVisualState(null,"Use an up-to-date browser over HTTPS to talk with Cavi.");return;}
+    state.inCall=true;state.stopping=false;state.setupReady=false;state.inputText="";state.outputText="";state.speechText="";resetMouth();updateCallButton();setVisualState("thinking","Connecting to Cavi...");
+    try {
+      state.audioContext=new(window.AudioContext||window.webkitAudioContext)();
+      await state.audioContext.resume();
+      state.audioAnalyser=state.audioContext.createAnalyser();
+      state.audioAnalyser.fftSize=256;
+      state.audioAnalyser.smoothingTimeConstant=.25;
+      state.audioAnalyser.connect(state.audioContext.destination);
+      const response=await fetch(WORKER_TOKEN_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({language:"en-US",mode:"english-conversation"})});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok||!data.token)throw new Error(data.error||"Could not get a secure Cavi session token.");
+      const url=`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=${encodeURIComponent(data.token)}`;
+      const socket=new WebSocket(url);state.socket=socket;
+      socket.onopen=()=>{
+        if(!state.inCall)return;
+        const config=data.config||{};
+        config.systemInstruction={parts:[{text:buildCaviSystemInstruction()}]};
+        const setup={
+          model:data.model||MODEL,
+          generationConfig:{
+            responseModalities:config.responseModalities||["AUDIO"],
+            speechConfig:config.speechConfig
+          },
+          systemInstruction:config.systemInstruction,
+          inputAudioTranscription:config.inputAudioTranscription,
+          outputAudioTranscription:config.outputAudioTranscription,
+          realtimeInputConfig:config.realtimeInputConfig,
+          sessionResumption:config.sessionResumption
+        };
+        socket.send(JSON.stringify({setup}));
+      };
+      socket.onmessage=async event=>{try{let raw=event.data;if(raw instanceof Blob)raw=await raw.text();else if(raw instanceof ArrayBuffer)raw=new TextDecoder().decode(raw);const message=typeof raw==="string"?JSON.parse(raw):raw;if(message&&typeof message==="object")handleGeminiMessage(message);}catch(error){console.error("Could not process Gemini message:",error);}};
+      socket.onerror=()=>{if(state.inCall)setVisualState("thinking","Connection issue. Please try again.");};
+      socket.onclose=event=>{if(state.inCall&&!state.stopping){console.warn("Gemini Live socket closed",event.code,event.reason);setVisualState(null,event.reason?`Connection ended (${event.code}): ${event.reason}`:`Connection ended (${event.code}). Tap to try again.`);endCall(false);}};
+    } catch(error){console.error(error);setVisualState(null,error.message||"Could not connect. Please try again.");await endCall(false);}
+  }
+  async function endCall(showEnded=true) {
+    state.stopping=true;state.inCall=false;state.setupReady=false;
+    if(state.processor){state.processor.onaudioprocess=null;try{state.processor.disconnect();}catch(_){}state.processor=null;}
+    if(state.micSource){try{state.micSource.disconnect();}catch(_){}state.micSource=null;}
+    if(state.stream){state.stream.getTracks().forEach(t=>t.stop());state.stream=null;}
+    stopPlayback();
+    if(state.socket){const socket=state.socket;state.socket=null;socket.onclose=null;try{socket.close(1000,"Translator ended by user");}catch(_){}}
+    if(state.audioContext){try{await state.audioContext.close();}catch(_){}state.audioContext=null;}
+    state.audioAnalyser=null;
+    updateCallButton();setVisualState(null,showEnded?"Conversation ended":"Ready when you are!");state.stopping=false;
+  }
+  callBtn.addEventListener("click",()=>{if(state.inCall)endCall(true);else startCall();});
+  document.getElementById("openLogBtn").addEventListener("click",()=>logOverlay.classList.add("open"));
+  document.getElementById("closeLogBtn").addEventListener("click",()=>logOverlay.classList.remove("open"));
+  document.getElementById("openSettingsBtn").addEventListener("click",()=>settingsOverlay.classList.add("open"));
+  document.getElementById("closeSettingsBtn").addEventListener("click",()=>settingsOverlay.classList.remove("open"));
+  [logOverlay,settingsOverlay].forEach(overlay=>overlay.addEventListener("click",event=>{if(event.target===overlay)overlay.classList.remove("open");}));
+  updateCallButton();
+  </script>
+</body>
+</html>
