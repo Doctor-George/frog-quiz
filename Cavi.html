@@ -612,19 +612,25 @@ ${recent ? "\nConversation context (use only when relevant):\n" + recent : ""}`;
         if (!callActive || session !== callSessionId || turn !== speechId) return;
         addHistory("You", reply.heardText);
         caviText.textContent = reply.text;
-        if (reply.ok) {
-          addHistory("Cavi", reply.text);
-        } else {
-          statusText.textContent = "Audio request failed: " + (reply.error || "Please try again.");
-          console.error("Cavi audio request details:", reply.error || "No details returned");
+        if (!reply.ok) {
+          const diagnostic = String(reply.error || "Unknown server error").slice(0, 500);
+          console.error("Cavi audio request failed:", diagnostic);
+          caviText.textContent = "AUDIO PROCESSING ERROR: " + diagnostic;
+          statusText.textContent = "Please report the error shown in Cavi's message box.";
+          isBusy = false;
+          updateCallUI();
+          return;
         }
+        addHistory("Cavi", reply.text);
         speakText(reply.text, 1.0, true);
       } catch (err) {
         if (!callActive || session !== callSessionId) return;
         isBusy = false;
-        const fallback = "I'm sorry, I couldn't process that clearly. Could you say it again?";
-        caviText.textContent = fallback;
-        speakText(fallback, 1.0, true);
+        const diagnostic = String(err?.message || err || "Unknown browser audio error").slice(0, 500);
+        console.error("Cavi audio conversion/request error:", err);
+        caviText.textContent = "AUDIO PROCESSING ERROR: " + diagnostic;
+        statusText.textContent = "Please report the error shown in Cavi's message box.";
+        updateCallUI();
       }
     }
 
