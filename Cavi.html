@@ -75,7 +75,7 @@
           <input type="file" id="imageFileInput" accept="image/*" style="display:none" />
         </div>
       </div>
-      <div class="speech-bubble" id="caviText">Hi! I'm Cavi. Speak in any language. I'll answer in English.</div>
+      <div class="speech-bubble" id="caviText">Hi! I'm Cavi. Speak naturally in any language, and I'll answer in English.</div>
       <div class="audio-controls">
         <button class="pill-btn" id="normalPlayBtn">🔊 Normal</button>
         <button class="pill-btn" id="slowPlayBtn">🐢 Slow</button>
@@ -117,7 +117,7 @@
         <button class="close-btn" data-close="settingsModal">×</button>
       </div>
       <p style="font-size: 0.82rem; line-height: 1.4; margin-top: 0;">
-        <strong>Speak in any language. Cavi replies in American English.</strong>
+        <strong>Speak naturally in any language. Cavi listens to your words and replies in American English.</strong>
             Ask her how to say a word or sentence, then repeat it. Use 🐢 to hear it slowly.
          </p>
       <div style="font-size: 0.82rem; margin-bottom: 6px;">Voice: <strong id="voiceName">Detecting US voice...</strong></div>
@@ -351,28 +351,50 @@
     $("mouthScaleSlider").oninput = (e) => { mouthScale = parseFloat(e.target.value); $("mouthScaleVal").textContent = mouthScale.toFixed(2); renderFrame(currentFrame); };
     $("testLipSyncBtn").onclick = () => { unlockAudio(); settingsModal.classList.remove("open"); speakText("Hi! Let's practice American English together!", 1.0, callActive); };
 
-    async function generateCaviReply(userInput) {
-      const recent = history.slice(-7, -1).map(h => `${h.role}: ${h.text}`).join("\n");
-      const systemPrompt = `You are Cavi, a cheerful, playful little-girl character who chats with people learning American English. The student's selected level is "${selectedLevel}".
-Talk spontaneously, like a real chat: react to what they just said first ("Ooh, cool!", "Really?"), then add one thought or one easy question. Use contractions and everyday words. Reply in 1 or 2 short sentences, under 25 words, with no lists or emojis. Don't greet again or repeat yourself. Keep everything wholesome and child-friendly.
-If the student speaks another language or asks how to say something, give the natural American English phrase and invite them to repeat it.${recent ? "\nConversation so far:\n" + recent : ""}`;
+    async function generateCaviReply(audioBase64, mimeType) {
+      const recent = history.slice(-8).map(h => `${h.role}: ${h.text}`).join("\n");
+      const systemPrompt = `You are Cavi, a friendly, patient American English conversation partner for language learners. The learner's selected level is "${selectedLevel}".
+
+MULTILINGUAL UNDERSTANDING RULES:
+- The learner may speak Japanese, Filipino/Tagalog, Cebuano/Bisaya, Ilocano, Hiligaynon, Korean, Chinese, Spanish, or any other language.
+- Listen to and understand the actual meaning of the complete spoken audio. Do not assume the language from the browser, location, accent, or previous turns.
+- First identify what the learner actually said and infer their intended meaning. Do not answer based on a guessed topic.
+- Then answer the learner's actual question or respond directly to their actual statement.
+- ALWAYS write and speak your reply in natural American English, even when the learner speaks another language.
+- If the learner asks a question in another language, answer that same question in English. Do not merely translate it unless they ask for a translation.
+- If they ask how to say something, provide the natural American English expression.
+- If the audio is genuinely unclear or you cannot confidently understand it, do not invent an answer. Ask them politely to repeat or clarify in English.
+- Do not claim to understand words that are not audible.
+- Keep the answer relevant, friendly, age-appropriate, and suitable for the selected level. Usually use 1–2 short sentences. Avoid unrelated follow-up topics.
+- Return ONLY valid JSON with exactly two string properties: "heard_text" (a concise transcription in the language actually spoken; preserve its original language) and "reply" (your relevant answer in American English).
+${recent ? "\nConversation context (use only when relevant):\n" + recent : ""}`;
+
       try {
         const { res, body } = await fetchWithTimeout(WORKER + "/api/chat",
-          { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userInput, systemPrompt }) }, 12000);
-        if (!res.ok || body.error || !body.reply) return { ok: false, text: "Oops, I had trouble connecting. Can you say that again?" };
-        return { ok: true, text: body.reply };
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ audioBase64, mimeType, systemPrompt })
+          }, 30000);
+        if (!res.ok || body.error || !body.reply) {
+          return { ok: false, heardText: "Speech could not be processed.", text: "I'm sorry, I couldn't understand that. Could you say it again?" };
+        }
+        return { ok: true, heardText: body.heardText || "Spoken message", text: body.reply };
       } catch (err) {
-        return { ok: false, text: "Oops, the internet is slow. Can you say that again?" };
+        return { ok: false, heardText: "Speech could not be processed.", text: "I'm sorry, the connection was interrupted. Could you say that again?" };
       }
     }
 
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const recognition = SpeechRecognition ? new SpeechRecognition() : null;
-    if (recognition) {
-      recognition.continuous = false;
-      recognition.interimResults = true; // lets us answer as soon as the speaker pauses
-      recognition.lang = navigator.language || "en-US";
-    }
+    // Audio is sent to Gemini for multilingual listening and understanding.
+    // This avoids relying on the browser's single-language SpeechRecognition setting.
+    let micStream = null, audioContext = null, analyser = null, micSource = null;
+    let vadFrame = null, mediaRecorder = null, recordedChunks = [];
+    let speechStartedAt = 0, lastVoiceAt = 0, recordingMimeType = "audio/webm";
+    let recorderStopping = false;
+    const VAD_THRESHOLD = 0.018;
+    const SILENCE_AFTER_SPEECH_MS = 1250;
+    const MAX_UTTERANCE_MS = 18000;
+    const MIN_UTTERANCE_MS = 450;
 
     function addHistory(role, text) {
       history.push({ role, text });
@@ -386,87 +408,187 @@ If the student speaks another language or asks how to say something, give the na
       list.append(item);
     }
 
-    function startListening() {
-      if (!recognition) {
-        statusText.textContent = "Mic not supported — open in Chrome or Safari.";
-        callActive = false; updateCallUI(); return;
+    async function ensureMicrophone() {
+      if (micStream && micStream.active) return;
+      if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+        throw new Error("This browser does not support microphone audio recording. Please use the latest Chrome or Edge.");
       }
-      if (!callActive || isBusy || isListening) return;
-      heardText = ""; answered = false;
+      micStream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+      });
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      audioContext = new AudioCtx();
+      await audioContext.resume();
+      analyser = audioContext.createAnalyser();
+      analyser.fftSize = 2048;
+      micSource = audioContext.createMediaStreamSource(micStream);
+      micSource.connect(analyser);
+    }
+
+    function audioLevel() {
+      if (!analyser) return 0;
+      const data = new Float32Array(analyser.fftSize);
+      analyser.getFloatTimeDomainData(data);
+      let sum = 0;
+      for (let i = 0; i < data.length; i++) sum += data[i] * data[i];
+      return Math.sqrt(sum / data.length);
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const result = String(reader.result || "");
+          resolve(result.substring(result.indexOf(",") + 1));
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function beginAudioRecording() {
+      if (!callActive || isBusy || recorderStopping || mediaRecorder?.state === "recording") return;
+      const options = {};
+      if (MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) options.mimeType = "audio/webm;codecs=opus";
+      else if (MediaRecorder.isTypeSupported("audio/webm")) options.mimeType = "audio/webm";
+      else if (MediaRecorder.isTypeSupported("audio/mp4")) options.mimeType = "audio/mp4";
       try {
-        statusText.textContent = "Starting microphone...";
-        recognition.start();
-      } catch (e) {
-        clearTimeout(relistenTimer);
-        relistenTimer = setTimeout(startListening, 300);
+        mediaRecorder = new MediaRecorder(micStream, options);
+      } catch (err) {
+        statusText.textContent = "Audio recording is not supported in this browser.";
+        return;
+      }
+      recordingMimeType = mediaRecorder.mimeType || options.mimeType || "audio/webm";
+      recordedChunks = [];
+      speechStartedAt = Date.now();
+      recorderStopping = false;
+      mediaRecorder.ondataavailable = event => {
+        if (event.data && event.data.size) recordedChunks.push(event.data);
+      };
+      mediaRecorder.onerror = () => {
+        recorderStopping = false;
+        if (callActive) statusText.textContent = "Microphone recording error. Please try again.";
+      };
+      mediaRecorder.onstop = async () => {
+        recorderStopping = false;
+        const duration = Date.now() - speechStartedAt;
+        const blob = new Blob(recordedChunks, { type: recordingMimeType });
+        recordedChunks = [];
+        if (!callActive) return;
+        if (duration < MIN_UTTERANCE_MS || blob.size < 1500) {
+          statusText.textContent = "I didn't catch that. Please speak a little louder.";
+          isListening = false;
+          updateCallUI();
+          setTimeout(startListening, 450);
+          return;
+        }
+        isListening = false;
+        updateCallUI();
+        await respondWithAudio(blob);
+      };
+      mediaRecorder.start(250);
+      lastVoiceAt = Date.now();
+      statusText.textContent = "Listening... Keep speaking.";
+    }
+
+    function stopAudioRecording() {
+      if (mediaRecorder?.state === "recording" && !recorderStopping) {
+        recorderStopping = true;
+        try { mediaRecorder.stop(); } catch (e) { recorderStopping = false; }
       }
     }
 
-    async function respond(transcript) {
+    function listenLoop() {
+      if (!callActive || !analyser) return;
+      if (!isBusy) {
+        const level = audioLevel();
+        const now = Date.now();
+        if (level > VAD_THRESHOLD) {
+          if (mediaRecorder?.state !== "recording") beginAudioRecording();
+          lastVoiceAt = now;
+        } else if (mediaRecorder?.state === "recording") {
+          if (now - lastVoiceAt > SILENCE_AFTER_SPEECH_MS || now - speechStartedAt > MAX_UTTERANCE_MS) {
+            stopAudioRecording();
+          }
+        } else {
+          statusText.textContent = "Cavi is listening... Speak in any language.";
+        }
+      }
+      vadFrame = requestAnimationFrame(listenLoop);
+    }
+
+    async function startListening() {
+      if (!callActive || isBusy || isListening) return;
+      answered = false;
+      try {
+        statusText.textContent = "Starting microphone...";
+        await ensureMicrophone();
+        if (!callActive) return;
+        isListening = true;
+        updateCallUI();
+        if (vadFrame) cancelAnimationFrame(vadFrame);
+        listenLoop();
+      } catch (err) {
+        callActive = false;
+        isListening = false;
+        statusText.textContent = err.name === "NotAllowedError"
+          ? "Mic permission blocked — allow microphone access in browser settings."
+          : (err.message || "Could not start the microphone.");
+        updateCallUI();
+      }
+    }
+
+    async function respondWithAudio(blob) {
       if (answered || !callActive) return;
       answered = true;
       quietTries = 0;
-      clearTimeout(silenceTimer);
       isBusy = true;
       const session = callSessionId, turn = ++speechId;
-      addHistory("You", transcript);
-      statusText.textContent = "Cavi is thinking...";
-      const reply = await generateCaviReply(transcript);
-      if (!callActive || session !== callSessionId || turn !== speechId) return;
-      caviText.textContent = reply.text;
-      if (reply.ok) addHistory("Cavi", reply.text);
-      speakText(reply.text, 1.0, true);
+      statusText.textContent = "Cavi is listening carefully...";
+      try {
+        const audioBase64 = await blobToBase64(blob);
+        if (!callActive || session !== callSessionId) return;
+        const reply = await generateCaviReply(audioBase64, blob.type || recordingMimeType);
+        if (!callActive || session !== callSessionId || turn !== speechId) return;
+        addHistory("You", reply.heardText);
+        caviText.textContent = reply.text;
+        if (reply.ok) addHistory("Cavi", reply.text);
+        speakText(reply.text, 1.0, true);
+      } catch (err) {
+        if (!callActive || session !== callSessionId) return;
+        isBusy = false;
+        const fallback = "I'm sorry, I couldn't process that clearly. Could you say it again?";
+        caviText.textContent = fallback;
+        speakText(fallback, 1.0, true);
+      }
     }
 
     function endCall() {
       callSessionId++;
       callActive = false;
       isListening = false;
+      isBusy = false;
       clearTimeout(silenceTimer);
+      clearTimeout(relistenTimer);
+      if (vadFrame) cancelAnimationFrame(vadFrame);
+      vadFrame = null;
       pending?.abort();
+      if (mediaRecorder?.state === "recording") {
+        try { mediaRecorder.stop(); } catch (e) {}
+      }
+      recorderStopping = false;
       stopSpeaking();
-      if (recognition) { try { recognition.abort(); } catch (e) {} }
+      if (micStream) {
+        micStream.getTracks().forEach(track => track.stop());
+        micStream = null;
+      }
+      if (audioContext) {
+        audioContext.close().catch(() => {});
+        audioContext = null;
+      }
+      analyser = micSource = null;
       updateCallUI();
       statusText.textContent = "Call ended. Tap the microphone to talk again";
-    }
-
-    if (recognition) {
-      recognition.onstart = () => {
-        if (!callActive) { try { recognition.abort(); } catch (e) {} return; }
-        isListening = true;
-        updateCallUI();
-        statusText.textContent = "Cavi is listening... Speak now!";
-      };
-
-      recognition.onresult = (event) => {
-        if (!callActive || answered) return;
-        const results = Array.from(event.results);
-        heardText = results.map(r => r[0].transcript).join(" ").trim();
-        if (!heardText) return;
-        clearTimeout(silenceTimer);
-        if (results[results.length - 1].isFinal) respond(heardText);
-        else silenceTimer = setTimeout(() => { try { recognition.stop(); } catch (e) {} }, 900);
-      };
-
-      recognition.onerror = (event) => {
-        if (event.error === "no-speech" || event.error === "aborted") return; // handled in onend
-        callActive = false;
-        statusText.textContent = (event.error === "not-allowed" || event.error === "service-not-allowed")
-          ? "Mic permission blocked — allow it in browser settings."
-          : "Mic error: " + event.error;
-        updateCallUI();
-      };
-
-      recognition.onend = () => {
-        isListening = false;
-        clearTimeout(silenceTimer);
-        if (callActive && !answered && !isBusy) {
-          if (heardText) respond(heardText);
-          else if (++quietTries < 3) relistenTimer = setTimeout(startListening, 200);
-          else { callActive = false; quietTries = 0; statusText.textContent = "I didn't hear you — tap the mic to talk."; }
-        }
-        updateCallUI();
-      };
     }
 
     micBtn.onclick = () => {
@@ -476,11 +598,17 @@ If the student speaks another language or asks how to say something, give the na
         stopSpeaking();
         callSessionId++;
         callActive = true;
+        answered = false;
         updateCallUI();
         startListening();
       } else if (isSpeaking) {
-        stopSpeaking();   // tap to interrupt Cavi and talk
-        relistenTimer = setTimeout(startListening, 150);
+        stopSpeaking();
+        isBusy = false;
+        answered = false;
+        setTimeout(startListening, 180);
+      } else if (isBusy) {
+        // Ignore extra taps while Cavi is processing the learner's audio.
+        statusText.textContent = "Cavi is thinking about what you said...";
       } else {
         startListening();
       }
