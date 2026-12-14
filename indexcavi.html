@@ -623,7 +623,7 @@
     resetMouth();
   }
   function handleGeminiMessage(message) {
-    if(message.setupComplete){state.setupReady=true;setVisualState("listening","I’m listening. Take your time.");startMicrophoneProcessing();return;}
+    if(message.setupComplete){clearTimeout(state.setupTimer);state.setupReady=true;setVisualState("listening","I’m listening. Take your time.");startMicrophoneProcessing();return;}
     const content=message.serverContent;if(!content)return;
     if(content.interrupted){stopPlayback();setVisualState("listening","I’m listening. Take your time.");}
     if(content.inputTranscription?.text)state.inputText+=content.inputTranscription.text;
@@ -690,10 +690,12 @@ IMPORTANT: You are a conversation partner, not a translator. Even when the user'
       const response=await fetch(WORKER_TOKEN_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({language:"en-US",mode:"english-conversation"})});
       const data=await response.json().catch(()=>({}));
       if(!response.ok||!data.token)throw new Error(data.error||"Could not get a secure Cavi session token.");
-      const url=`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=${encodeURIComponent(data.token)}`;
+      const url=`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=${encodeURIComponent(data.token)}`;
       const socket=new WebSocket(url);state.socket=socket;
       socket.onopen=()=>{
         if(!state.inCall)return;
+        clearTimeout(state.setupTimer);
+        state.setupTimer=setTimeout(()=>{if(state.inCall&&!state.setupReady){setVisualState("thinking","Cavi is taking too long to connect. Please try again.");console.error("Gemini Live setup timed out. Check API version, model access, and token configuration.");}},12000);
         const config=data.config||{};
         config.systemInstruction={parts:[{text:buildCaviSystemInstruction()}]};
         const setup={
@@ -711,12 +713,12 @@ IMPORTANT: You are a conversation partner, not a translator. Even when the user'
         socket.send(JSON.stringify({setup}));
       };
       socket.onmessage=async event=>{try{let raw=event.data;if(raw instanceof Blob)raw=await raw.text();else if(raw instanceof ArrayBuffer)raw=new TextDecoder().decode(raw);const message=typeof raw==="string"?JSON.parse(raw):raw;if(message&&typeof message==="object")handleGeminiMessage(message);}catch(error){console.error("Could not process Gemini message:",error);}};
-      socket.onerror=()=>{if(state.inCall)setVisualState("thinking","Connection issue. Please try again.");};
+      socket.onerror=()=>{if(state.inCall)setVisualState("thinking","Connection failed. Check the Cavi Worker and Gemini access.");};
       socket.onclose=event=>{if(state.inCall&&!state.stopping){console.warn("Gemini Live socket closed",event.code,event.reason);setVisualState(null,event.reason?`Connection ended (${event.code}): ${event.reason}`:`Connection ended (${event.code}). Tap to try again.`);endCall(false);}};
     } catch(error){console.error(error);setVisualState(null,error.message||"Could not connect. Please try again.");await endCall(false);}
   }
   async function endCall(showEnded=true) {
-    state.stopping=true;state.inCall=false;state.setupReady=false;
+    state.stopping=true;state.inCall=false;state.setupReady=false;clearTimeout(state.setupTimer);
     if(state.processor){state.processor.onaudioprocess=null;try{state.processor.disconnect();}catch(_){}state.processor=null;}
     if(state.micSource){try{state.micSource.disconnect();}catch(_){}state.micSource=null;}
     if(state.stream){state.stream.getTracks().forEach(t=>t.stop());state.stream=null;}
