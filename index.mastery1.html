@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>index-grammar-challenge-1-39.html</title>
+    <title>index-grammar-challenge-1-54.html</title>
     <!-- Confetti Library -->
     <script async src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <style>
@@ -220,7 +220,7 @@
             font-weight: 800;
         }
 
-        /* Number Strip (No. 1 - No. 39) */
+        /* Number Strip (No. 1 - No. 54) */
         .number-progress-strip {
             display: flex;
             flex-wrap: wrap;
@@ -548,10 +548,10 @@
                 <div id="login-best-text-card" class="score-left-card">
                     👋 <span id="welcome-name"></span><br>
                     Best Mastered:<br>
-                    <strong id="welcome-best-score" style="font-size:1.1rem; color:#15803d;">0</strong> / <span id="welcome-total">39</span> No. 🏆
+                    <strong id="welcome-best-score" style="font-size:1.1rem; color:#15803d;">0</strong> / <span id="welcome-total">54</span> No. 🏆
                 </div>
                 <div class="title-center-box">
-                    <h1>🐸 Grammar Mastery Challenge (No. 1 – No. 39)</h1>
+                    <h1>🐸 Grammar Mastery Challenge (No. 1 – No. 54)</h1>
                     <p>各ナンバーの全問に連続正解して、次のナンバーへ進もう！</p>
                 </div>
                 <div id="login-best-sticker-container" class="thumbnail-right-box"></div>
@@ -559,9 +559,9 @@
 
             <div class="mastery-rules-banner">
                 <strong>🎯 Mastery Rules (完全習得ルール):</strong><br>
-                ① <strong>No. 1 〜 No. 39</strong> まで、各ナンバーの問題を<strong>全問正解</strong>すると次のナンバーへ進めます。<br>
+                ① <strong>No. 1 〜 No. 54</strong> まで、各ナンバーの問題を<strong>全問正解</strong>すると次のナンバーへ進めます。<br>
                 ② 1問でも間違えると、<strong>そのナンバーの最初から</strong>やり直し（問題順は毎回シャッフルされます）。<br>
-                ③ <strong>No. 1 〜 No. 39</strong> をすべてクリアした最後に、ボーナスゲーム「🐸 Frog Catcher」に挑戦できます！
+                ③ <strong>No. 1 〜 No. 54</strong> をすべてクリアした最後に、ボーナスゲーム「🐸 Frog Catcher」に挑戦できます！
             </div>
 
             <div class="performance-tiers-box">
@@ -607,7 +607,7 @@
         <div id="teacher-dashboard-screen" class="screen">
             <div class="creator-tag">Prepared by Dr. George Cabrera</div>
             <div class="portal-header">
-                <h2 style="font-size:1.05rem;">Teacher Content Manager (No. 1–39)</h2>
+                <h2 style="font-size:1.05rem;">Teacher Content Manager (No. 1–54)</h2>
                 <button id="logout-teacher-btn" class="btn btn-danger" style="width: auto; padding: 3px 8px; margin:0; font-size:0.75rem;">Logout</button>
             </div>
             <div class="portal-tabs">
@@ -617,14 +617,14 @@
             </div>
 
             <div id="portal-tab-questions" class="portal-section active">
-                <div class="instruction-box">Add, edit, or delete questions grouped by Number (No. 1 to No. 39).</div>
+                <div class="instruction-box">Add, edit, or delete questions grouped by Number (No. 1 to No. 54).</div>
                 <h3 id="form-mode-title" style="margin-bottom: 2px; font-size: 0.8rem; color: var(--primary-color);">Add New Question</h3>
                 <form id="question-edit-form" style="background: #edf2f7; padding: 6px; border-radius: 6px; margin-bottom: 5px;">
                     <input type="hidden" id="edit-index" value="-1">
                     <div style="display:grid; grid-template-columns: 110px 1fr; gap:6px; margin-bottom:3px;">
                         <div class="form-group" style="margin-bottom:0;">
                             <label for="input-q-no">Number (No.)</label>
-                            <input type="number" id="input-q-no" min="1" max="39" value="1" required>
+                            <input type="number" id="input-q-no" min="1" max="54" value="1" required>
                         </div>
                         <div class="form-group" style="margin-bottom:0;">
                             <label for="input-q-text">Question Prompt (HTML &lt;u&gt; allowed)</label>
@@ -648,19 +648,19 @@
                 </form>
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
                     <h3 style="font-size: 0.8rem;">Existing Questions (<span id="total-q-count">0</span>)</h3>
-                    <button type="button" id="reset-default-q-btn" class="btn btn-secondary" style="width:auto; padding:2px 8px; font-size:0.72rem; margin:0;">Reset Default No. 1–39 Bank</button>
+                    <button type="button" id="reset-default-q-btn" class="btn btn-secondary" style="width:auto; padding:2px 8px; font-size:0.72rem; margin:0;">Reset Default No. 1–54 Bank</button>
                 </div>
                 <div class="question-list-container" id="question-list-div"></div>
             </div>
 
             <div id="portal-tab-rewards" class="portal-section">
-                <div class="instruction-box">Configure mastered-number thresholds (out of 39 Numbers), frog thumbnails, and encouragement messages.</div>
+                <div class="instruction-box">Configure mastered-number thresholds (out of 54 Numbers), frog thumbnails, and encouragement messages.</div>
                 <h3 id="reward-form-title" style="margin-bottom: 2px; font-size: 0.8rem; color: var(--primary-color);">Edit Reward Tier</h3>
                 <form id="reward-edit-form" style="background: #edf2f7; padding: 6px; border-radius: 6px; margin-bottom: 5px;">
                     <input type="hidden" id="edit-reward-index" value="-1">
                     <div class="form-group" style="margin-bottom: 3px;">
-                        <label for="input-r-min">Minimum Mastered Numbers Required (0–39)</label>
-                        <input type="number" id="input-r-min" required min="0" max="39">
+                        <label for="input-r-min">Minimum Mastered Numbers Required (0–54)</label>
+                        <input type="number" id="input-r-min" required min="0" max="54">
                     </div>
                     <div class="form-group" style="margin-bottom: 3px;">
                         <label for="input-r-tier">Frog Thumbnail Tier</label>
@@ -728,11 +728,11 @@
                 </div>
                 <div class="hud-pill">
                     <span class="hud-label">Mastered Numbers</span>
-                    <span class="hud-value" id="hud-mastered-count">0 / 39</span>
+                    <span class="hud-value" id="hud-mastered-count">0 / 54</span>
                 </div>
                 <div class="hud-pill bonus-pill">
                     <span class="hud-label">Final Bonus Game</span>
-                    <span class="hud-value" id="hud-next-bonus">After No. 39</span>
+                    <span class="hud-value" id="hud-next-bonus">After No. 54</span>
                 </div>
             </div>
 
@@ -773,13 +773,13 @@
             </div>
         </div>
 
-        <!-- FINAL BONUS GAME UNLOCK SCREEN (AFTER ALL 39 NUMBERS) -->
+        <!-- FINAL BONUS GAME UNLOCK SCREEN (AFTER ALL 54 NUMBERS) -->
         <div id="bonus-screen" class="screen">
             <div class="creator-tag">Prepared by Dr. George Cabrera</div>
             <div class="bonus-card pop-out-anim">
-                <h2>🏆 All 39 Numbers Mastered! Final Bonus Game Unlocked! 🐸</h2>
+                <h2>🏆 All 54 Numbers Mastered! Final Bonus Game Unlocked! 🐸</h2>
                 <p id="bonus-milestone-text">
-                    おめでとう！<strong>No. 1 〜 No. 39</strong> の全ナンバーを完璧にクリアしました！<br>
+                    おめでとう！<strong>No. 1 〜 No. 54</strong> の全ナンバーを完璧にクリアしました！<br>
                     最後のご褒美として <strong>Frog Catcher</strong> ゲームをプレイできます。<br>
                     ゲームが <strong>Game Over</strong> になったら、チャレンジ結果画面へ進みます！
                 </p>
@@ -795,13 +795,13 @@
             <div class="results-header"><h2>🎉 Challenge Summary! 🎉</h2></div>
             <div class="student-badge-info">
                 <h3 id="result-name-class">Student Name (Class)</h3>
-                <p>Mastered Numbers: <strong id="final-score" style="color: var(--primary-color);">0</strong> / <span id="final-total">39</span> (Correct Answers: <span id="final-correct-count">0</span>)</p>
+                <p>Mastered Numbers: <strong id="final-score" style="color: var(--primary-color);">0</strong> / <span id="final-total">54</span> (Correct Answers: <span id="final-correct-count">0</span>)</p>
             </div>
             <div class="pond-result-box pop-out-anim" id="pond-result-box">
                 <div class="pond-stage-container" id="pond-stage-container"></div>
                 <div class="pond-message-text" id="pond-message-text"></div>
                 <div class="pond-message-jp" id="pond-message-jp"></div>
-                <div class="best-score-display" id="best-score-text">Personal Best Mastered: 0 / 39</div>
+                <div class="best-score-display" id="best-score-text">Personal Best Mastered: 0 / 54</div>
                 <div class="pond-attempt-counter" id="pond-attempt-counter" style="font-size:0.72rem; color:#bae6fd; margin-top:2px;">Total attempts: 1</div>
             </div>
             <div id="cloud-save-status" class="save-status" role="status" aria-live="polite">Your result will be saved to the class database.</div>
@@ -971,18 +971,18 @@
             });
         }
 
-        // Default reward tiers calibrated to 39 Numbers (No. 1 - No. 39)
+        // Default reward tiers calibrated to 54 Numbers (No. 1 - No. 54)
         const DEFAULT_REWARD_TIERS = [
-            { minScore: 39, tier: "king", desc: "All 39 Numbers Mastered! Ultimate Frog King!", descJp: "全39ナンバー完全制覇！究極のフロッグキングです！" },
-            { minScore: 32, tier: "queen", desc: "32+ Numbers Mastered! Royal Grammar Mastery!", descJp: "32ナンバー以上制覇！素晴らしい文法力です！" },
-            { minScore: 24, tier: "ok", desc: "24+ Numbers Mastered! Solid Progress!", descJp: "24ナンバー以上制覇！着実に力がついています！" },
-            { minScore: 16, tier: "baby", desc: "16+ Numbers Mastered! Keep climbing!", descJp: "16ナンバー以上制覇！その調子で進めよう！" },
-            { minScore: 10, tier: "threeTadpoles", desc: "10+ Numbers Mastered! Keep growing!", descJp: "10ナンバー以上制覇！着実に成長しています！" },
-            { minScore: 5, tier: "oneTadpole", desc: "5+ Numbers Mastered! Keep climbing!", descJp: "5ナンバー以上制覇！その調子で進もう！" },
+            { minScore: 54, tier: "king", desc: "All 54 Numbers Mastered! Ultimate Frog King!", descJp: "全54ナンバー完全制覇！究極のフロッグキングです！" },
+            { minScore: 45, tier: "queen", desc: "45+ Numbers Mastered! Royal Grammar Mastery!", descJp: "45ナンバー以上制覇！素晴らしい文法力です！" },
+            { minScore: 34, tier: "ok", desc: "34+ Numbers Mastered! Solid Progress!", descJp: "34ナンバー以上制覇！着実に力がついています！" },
+            { minScore: 22, tier: "baby", desc: "22+ Numbers Mastered! Keep climbing!", descJp: "22ナンバー以上制覇！その調子で進めよう！" },
+            { minScore: 14, tier: "threeTadpoles", desc: "14+ Numbers Mastered! Keep growing!", descJp: "14ナンバー以上制覇！着実に成長しています！" },
+            { minScore: 7, tier: "oneTadpole", desc: "7+ Numbers Mastered! Keep climbing!", descJp: "7ナンバー以上制覇！その調子で進もう！" },
             { minScore: 0, tier: "egg", desc: "Keep practicing each Number until you get 100%!", descJp: "各ナンバー全問正解を目指して挑戦しよう！" }
         ];
 
-        // Complete Question Bank from 1-15.pdf and 16-39.pdf (No. 1 through No. 39)
+        // Complete Question Bank from 1-15.pdf, 16-39.pdf and 40-54.pdf (No. 1 through No. 54)
         const DEFAULT_QUESTIONS_1_39 = [
             // No. 1
             {
@@ -2167,6 +2167,397 @@
                 starter: "Whose",
                 answer: "Whose desk is that?",
                 altAnswers: ["Whose is that desk?"]
+            },
+
+            // No. 40
+            {
+                no: 40,
+                type: "Wh- Question",
+                text: "He is <u>13 years old</u>. (下線部を問う疑問文に)",
+                starter: "How",
+                answer: "How old is he?",
+                altAnswers: []
+            },
+            {
+                no: 40,
+                type: "Q & A",
+                text: "How long do you study? (「2時間します」と答えなさい。)",
+                starter: "I",
+                answer: "I study for two hours.",
+                altAnswers: ["I study for 2 hours.", "I study two hours.", "I study 2 hours."],
+                patternRegex: "^I study (for )?(two|2) hours\\.$"
+            },
+            {
+                no: 40,
+                type: "Wh- Question",
+                text: "He goes to bed <u>at ten</u>. (下線部を問う疑問文に)",
+                starter: "What",
+                answer: "What time does he go to bed?",
+                altAnswers: []
+            },
+
+            // No. 41
+            {
+                no: 41,
+                type: "Sentence Transformation",
+                text: "English is interesting. (疑問文にして yes で答えなさい)",
+                starter: "Is",
+                answer: "Is English interesting? Yes, it is.",
+                altAnswers: ["Is English interesting?Yes, it is."]
+            },
+            {
+                no: 41,
+                type: "English Composition",
+                text: "「みんな幸せです」 (Write in English.)",
+                starter: "",
+                answer: "Everyone is happy.",
+                altAnswers: ["Everybody is happy.", "We are all happy.", "They are all happy.", "All of us are happy."]
+            },
+            {
+                no: 41,
+                type: "Auxiliary Verb (can)",
+                text: "Mary speaks French very well. (can を入れて書き換えなさい。)",
+                starter: "Mary",
+                answer: "Mary can speak French very well.",
+                altAnswers: []
+            },
+
+            // No. 42
+            {
+                no: 42,
+                type: "Wh- Question",
+                text: "I am going to <u>Tokyo</u>. (下線部を問う疑問文に)",
+                starter: "Where",
+                answer: "Where are you going?",
+                altAnswers: []
+            },
+            {
+                no: 42,
+                type: "Sentence Transformation",
+                text: "Nancy puts on glasses. (now を語尾に入れて全文を書き換えなさい)",
+                starter: "Nancy",
+                answer: "Nancy is putting on glasses now.",
+                altAnswers: ["Nancy is putting on her glasses now."]
+            },
+            {
+                no: 42,
+                type: "Wh- Question",
+                text: "Tom has <u>three</u> computers. (下線部を問う疑問文に)",
+                starter: "How",
+                answer: "How many computers does Tom have?",
+                altAnswers: []
+            },
+
+            // No. 43
+            {
+                no: 43,
+                type: "Q & A",
+                text: "Who lives here? (『トムです』と答えなさい)",
+                starter: "Tom",
+                answer: "Tom does.",
+                altAnswers: ["Tom lives here."]
+            },
+            {
+                no: 43,
+                type: "Auxiliary Verb (can)",
+                text: "Nancy eats natto. (『食べれる』という文にしなさい)",
+                starter: "Nancy",
+                answer: "Nancy can eat natto.",
+                altAnswers: []
+            },
+            {
+                no: 43,
+                type: "English Composition",
+                text: "『彼女は放課後テニスをします』 (Write in English)",
+                starter: "She",
+                answer: "She plays tennis after school.",
+                altAnswers: []
+            },
+
+            // No. 44
+            {
+                no: 44,
+                type: "Paraphrasing",
+                text: "Let's play basketball. (同じ内容の文にしなさい)",
+                starter: "Shall",
+                answer: "Shall we play basketball?",
+                altAnswers: []
+            },
+            {
+                no: 44,
+                type: "Sentence Transformation",
+                text: "He has some dictionaries. (疑問文にしなさい。)",
+                starter: "Does",
+                answer: "Does he have any dictionaries?",
+                altAnswers: ["Does he have some dictionaries?"]
+            },
+            {
+                no: 44,
+                type: "Wh- Question",
+                text: "I am studying <u>English</u>. (下線部を問う疑問文に)",
+                starter: "What",
+                answer: "What are you studying?",
+                altAnswers: []
+            },
+
+            // No. 45
+            {
+                no: 45,
+                type: "English Composition",
+                text: "「あのリンゴを食べてはいけません」 (Write in English)",
+                starter: "",
+                answer: "Don't eat that apple.",
+                altAnswers: ["Do not eat that apple.", "Please don't eat that apple.", "Please do not eat that apple."]
+            },
+            {
+                no: 45,
+                type: "Negative Sentence",
+                text: "Nancy has some computers. (否定文にしなさい)",
+                starter: "Nancy",
+                answer: "Nancy doesn't have any computers.",
+                altAnswers: ["Nancy does not have any computers."]
+            },
+            {
+                no: 45,
+                type: "Equivalent Expression",
+                text: "He is a good basketball player. = He (　)(　) basketball very (　). (同じ意味になるように、文全体を英語で書きなさい)",
+                starter: "He",
+                answer: "He can play basketball very well.",
+                altAnswers: []
+            },
+
+            // No. 46
+            {
+                no: 46,
+                type: "Paraphrasing",
+                text: "Let's study English. (同じ内容の文にしなさい)",
+                starter: "Shall",
+                answer: "Shall we study English?",
+                altAnswers: []
+            },
+            {
+                no: 46,
+                type: "English Composition",
+                text: "『彼は昼食後寝ます。』 (Write in English)",
+                starter: "He",
+                answer: "He sleeps after lunch.",
+                altAnswers: ["He goes to bed after lunch.", "He takes a nap after lunch."]
+            },
+            {
+                no: 46,
+                type: "Sentence Transformation",
+                text: "Mary drinks AOJIRU. (「飲めますか」の文に)",
+                starter: "Can",
+                answer: "Can Mary drink aojiru?",
+                altAnswers: []
+            },
+
+            // No. 47
+            {
+                no: 47,
+                type: "Sentence Transformation",
+                text: "Nancy plays the violin. (now をつけて全文を書き換えなさい)",
+                starter: "Nancy",
+                answer: "Nancy is playing the violin now.",
+                altAnswers: []
+            },
+            {
+                no: 47,
+                type: "English Composition",
+                text: "『誰がそこに住んでいるのですか』 (Write in English)",
+                starter: "Who",
+                answer: "Who lives there?",
+                altAnswers: ["Who is living there?"]
+            },
+            {
+                no: 47,
+                type: "Equivalent Expression",
+                text: "He can speak English well. = He is (　)(　)(　)(　). (同じ意味になるように、文全体を英語で書きなさい)",
+                starter: "He",
+                answer: "He is a good English speaker.",
+                altAnswers: ["He is good at speaking English.", "He is a good speaker of English."]
+            },
+
+            // No. 48
+            {
+                no: 48,
+                type: "Q & A",
+                text: "Whose bag is this? (「トムのです」と答えなさい)",
+                starter: "",
+                answer: "It is Tom's.",
+                altAnswers: ["It's Tom's.", "This is Tom's.", "It is Tom's bag.", "It's Tom's bag.", "This is Tom's bag.", "Tom's.", "Tom's"]
+            },
+            {
+                no: 48,
+                type: "Wh- Question",
+                text: "I have <u>six classes</u> today. (下線部を問う疑問文に)",
+                starter: "How",
+                answer: "How many classes do you have today?",
+                altAnswers: []
+            },
+            {
+                no: 48,
+                type: "Short Answers",
+                text: "次の(　)に適する語を入れなさい。<br>① first - second - (　) - fourth<br>② two - four - six - (　) - ten<br>③ January - (　) - March<br>④ spring - (　) - fall - winter<br>※ ①②③④の答えを順にスペースで区切って入力しなさい。",
+                starter: "",
+                answer: "third eight February summer",
+                altAnswers: ["third, eight, February, summer", "third 8 February summer", "third, 8, February, summer", "Third eight February summer"]
+            },
+
+            // No. 49
+            {
+                no: 49,
+                type: "3rd Person Singular",
+                text: "Tom drinks coffee. (語尾に then をつけて文を書き直しなさい)",
+                starter: "Tom",
+                answer: "Tom was drinking coffee then.",
+                altAnswers: ["Tom drank coffee then."]
+            },
+            {
+                no: 49,
+                type: "Wh- Question",
+                text: "I am going to <u>Kyoto</u>. (下線部を問う疑問文に)",
+                starter: "Where",
+                answer: "Where are you going?",
+                altAnswers: []
+            },
+            {
+                no: 49,
+                type: "Sentence Transformation",
+                text: "That is a very interesting book. (感嘆文に)",
+                starter: "What",
+                answer: "What an interesting book that is!",
+                altAnswers: ["What an interesting book!"]
+            },
+
+            // No. 50
+            {
+                no: 50,
+                type: "English Composition",
+                text: "「誰が理科が好きなのですか」 (Write in English)",
+                starter: "Who",
+                answer: "Who likes science?",
+                altAnswers: []
+            },
+            {
+                no: 50,
+                type: "English Composition",
+                text: "『誰にあなたはそれをあげるのですか』 (Write in English)",
+                starter: "",
+                answer: "Who do you give it to?",
+                altAnswers: ["Whom do you give it to?", "To whom do you give it?", "Who are you giving it to?"]
+            },
+            {
+                no: 50,
+                type: "Word Order (並べ替え)",
+                text: "( get / at / can't / I / up / five ). 適する形に並び替えなさい。",
+                starter: "I",
+                answer: "I can't get up at five.",
+                altAnswers: ["I cannot get up at five."]
+            },
+
+            // No. 51
+            {
+                no: 51,
+                type: "Wh- Question",
+                text: "He wants to be <u>a musician</u>. (下線部を問う疑問文に)",
+                starter: "What",
+                answer: "What does he want to be?",
+                altAnswers: []
+            },
+            {
+                no: 51,
+                type: "Sentence Transformation",
+                text: "Nancy drives her father's car. (語尾に now を入れて全文を書き換えなさい)",
+                starter: "Nancy",
+                answer: "Nancy is driving her father's car now.",
+                altAnswers: []
+            },
+            {
+                no: 51,
+                type: "Vocabulary",
+                text: "次の質問に英語で答えなさい。<br>The sport with nine players. They use a ball.",
+                starter: "",
+                answer: "Baseball.",
+                altAnswers: ["Baseball"]
+            },
+
+            // No. 52
+            {
+                no: 52,
+                type: "English Composition",
+                text: "トムはテニスをすることを楽しみます。(英作しなさい)",
+                starter: "Tom",
+                answer: "Tom enjoys playing tennis.",
+                altAnswers: []
+            },
+            {
+                no: 52,
+                type: "Sentence Transformation",
+                text: "Nancy writes a letter in French. (語尾に now を入れて書き換えなさい)",
+                starter: "Nancy",
+                answer: "Nancy is writing a letter in French now.",
+                altAnswers: []
+            },
+            {
+                no: 52,
+                type: "Negative Imperative",
+                text: "You are nervous. (否定命令文に)",
+                starter: "",
+                answer: "Don't be nervous.",
+                altAnswers: ["Do not be nervous."]
+            },
+
+            // No. 53
+            {
+                no: 53,
+                type: "Wh- Question",
+                text: "I come to school <u>on foot</u>. (下線部を問う疑問文に)",
+                starter: "How",
+                answer: "How do you come to school?",
+                altAnswers: []
+            },
+            {
+                no: 53,
+                type: "Wh- Question",
+                text: "He is <u>13 years old</u>. (下線部を問う疑問文に)",
+                starter: "How",
+                answer: "How old is he?",
+                altAnswers: []
+            },
+            {
+                no: 53,
+                type: "English Composition",
+                text: "『私の父は今、風呂に入っているところです』 (Write in English.)",
+                starter: "My",
+                answer: "My father is taking a bath now.",
+                altAnswers: ["My father is taking a bath right now.", "My father is having a bath now.", "My dad is taking a bath now."]
+            },
+
+            // No. 54
+            {
+                no: 54,
+                type: "Word Order (並べ替え)",
+                text: "(day / what / it / is / today)? 適する形に並び替えなさい。",
+                starter: "What",
+                answer: "What day is it today?",
+                altAnswers: []
+            },
+            {
+                no: 54,
+                type: "Yes/No Question",
+                text: "Nancy drives her car. (疑問文に替え、yes で答えなさい)",
+                starter: "Does",
+                answer: "Does Nancy drive her car? Yes, she does.",
+                altAnswers: ["Does Nancy drive her car?Yes, she does."]
+            },
+            {
+                no: 54,
+                type: "Vocabulary",
+                text: "The day before Thursday (英語で答えなさい)",
+                starter: "",
+                answer: "Wednesday.",
+                altAnswers: ["Wednesday"]
             }
         ];
 
@@ -2179,7 +2570,7 @@
         let baseQuestions = (() => {
             if (!Array.isArray(savedQuestionBank)) return JSON.parse(JSON.stringify(DEFAULT_QUESTIONS_1_39));
             const missingEarlyQuestions = DEFAULT_QUESTIONS_1_39.filter(q =>
-                Number(q.no) >= 1 && Number(q.no) <= 15 &&
+                ((Number(q.no) >= 1 && Number(q.no) <= 15) || (Number(q.no) >= 40 && Number(q.no) <= 54)) &&
                 !savedQuestionBank.some(saved => Number(saved.no) === Number(q.no) && saved.text === q.text)
             );
             return [...missingEarlyQuestions, ...savedQuestionBank].sort((a, b) => Number(a.no) - Number(b.no));
@@ -2273,7 +2664,7 @@
         function showStudentBest(name, best) {
             if (best === null || Number.isNaN(Number(best))) return;
             const bestNum = Number(best);
-            const totalNums = getOrderedUniqueNumbers().length || 39;
+            const totalNums = getOrderedUniqueNumbers().length || 54;
             welcomeName.textContent = name;
             welcomeBestScore.textContent = bestNum;
             welcomeTotal.textContent = totalNums;
@@ -2467,7 +2858,7 @@
                 dot.className = 'num-dot';
                 if (masteredNumbers.includes(noVal)) dot.classList.add('mastered');
                 else if (noVal === currentNo) dot.classList.add('current');
-                // No intermediate game milestones; Frog Catcher is unlocked only after No. 39.
+                // No intermediate game milestones; Frog Catcher is unlocked only after No. 54.
                 dot.textContent = `No.${noVal}`;
                 numberProgressStrip.appendChild(dot);
             });
@@ -2511,7 +2902,7 @@
             hudStageProgress.textContent = `Question ${currentStageQuestionIdx + 1} of ${currentStageQuestions.length}`;
             hudMasteredCount.textContent = `${masteredNumbers.length} / ${orderedNumbers.length}`;
 
-            hudNextBonus.textContent = "After No. 39 🐸";
+            hudNextBonus.textContent = "After No. 54 🐸";
             stageAttemptIndicator.textContent = `No. ${currentNo} — Attempt #${stageAttemptCount} (Questions Rotated)`;
             renderNumberStrip();
         }
@@ -2726,7 +3117,7 @@
         function openBonusUnlockScreen(justCompletedNo, nextNo, isFinalGame = false) {
             if (isFinalGame) {
                 document.querySelector('#bonus-screen .bonus-card h2').textContent =
-                    '🏆 All 39 Numbers Mastered! Final Bonus Game Unlocked! 🐸';
+                    '🏆 All 54 Numbers Mastered! Final Bonus Game Unlocked! 🐸';
                 document.getElementById('bonus-milestone-text').innerHTML = `
                     おめでとう！<strong>No. 1 〜 No. ${justCompletedNo}</strong> の全ナンバーを完璧にクリアしました！<br>
                     最後のご褒美として <strong>Frog Catcher</strong> ゲームをプレイできます。<br>
@@ -2777,7 +3168,7 @@
         function showResults() {
             clearInterval(timerInterval);
             switchScreen(resultsScreen);
-            const totalNums = orderedNumbers.length || 39;
+            const totalNums = orderedNumbers.length || 54;
             const masteredCount = masteredNumbers.length;
 
             resultNameClass.textContent = `${currentUser.name} (${currentUser.cls})`;
@@ -2925,7 +3316,7 @@
                 student.best = Math.max(...scores);
                 student.average = scores.reduce((sum, value) => sum + value, 0) / scores.length;
                 student.latest = scores[scores.length - 1];
-                student.total = Number(student.attempts[student.attempts.length - 1].total || 39);
+                student.total = Number(student.attempts[student.attempts.length - 1].total || 54);
                 return student;
             });
         }
@@ -3097,7 +3488,7 @@
         };
 
         document.getElementById('reset-default-q-btn').addEventListener('click', async () => {
-            const ok = await showConfirmNotice("Reset all questions back to the original PDF No. 1–39 bank?");
+            const ok = await showConfirmNotice("Reset all questions back to the original PDF No. 1–54 bank?");
             if (ok) {
                 baseQuestions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS_1_39));
                 localStorage.setItem(STORAGE_KEY_QUESTIONS, JSON.stringify(baseQuestions));
