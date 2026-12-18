@@ -690,8 +690,8 @@ const BLOCK_UPPER_STROKES = {
   },
   I: {
     strokes: [
-      { lift: true, d: 'M -0.18 0.00 L 0.18 0.00' },
       { lift: true, d: 'M 0.00 0.00 L 0.00 1.00' },
+      { lift: true, d: 'M -0.18 0.00 L 0.18 0.00' },
       { lift: false, d: 'M -0.18 1.00 L 0.18 1.00' }
     ]
   },
@@ -718,12 +718,16 @@ const BLOCK_UPPER_STROKES = {
   },
   M: {
     strokes: [
-      { lift: false, d: 'M -0.36 1.00 L -0.36 0.00 L 0.00 0.86 L 0.36 0.00 L 0.36 1.00' }
+      { lift: true, d: 'M -0.47 0.00 L -0.47 1.00' },
+      { lift: false, d: 'M -0.42 0.00 L -0.02 1.00 L 0.00 1.00' },
+      { lift: false, d: 'M 0.00 1.00 L 0.02 1.00 L 0.42 0.00' },
+      { lift: false, d: 'M 0.47 0.00 L 0.47 1.00' }
     ]
   },
   N: {
     strokes: [
-      { lift: false, d: 'M -0.28 1.00 L -0.28 0.00 L 0.28 1.00 L 0.28 0.00' }
+      { lift: true, d: 'M -0.28 0.00 L -0.28 1.00' },
+      { lift: false, d: 'M -0.28 0.00 L 0.28 1.00 L 0.28 0.00' }
     ]
   },
   O: {
@@ -803,7 +807,10 @@ const BLOCK_UPPER_STROKES = {
   },
   W: {
     strokes: [
-      { lift: false, d: 'M -0.44 0.00 L -0.22 1.00 L 0.00 0.24 L 0.22 1.00 L 0.44 0.00' }
+      { lift: false, d: 'M -0.44 0.00 L -0.22 1.00' },
+      { lift: false, d: 'M -0.22 1.00 L 0.00 0.00' },
+      { lift: false, d: 'M 0.00 0.00 L 0.22 1.00' },
+      { lift: false, d: 'M 0.22 1.00 L 0.44 0.00' }
     ]
   },
   X: {
@@ -1066,6 +1073,9 @@ const BLOCK_LOWER_STROKES = {
     ]
   }
 };
+
+// Paired Block: custom horizontal offsets [uppercase, lowercase] in cap-height units (only for pairs that need more room)
+const BLOCK_PAIR_OFFSETS = { M: [-0.43, 0.56], W: [-0.41, 0.53] };
 
 // Combined uppercase + lowercase block dataset for Paired Block mode (Aa–Zz)
 const BLOCK_PAIRED_STROKES = Object.assign({}, BLOCK_UPPER_STROKES, BLOCK_LOWER_STROKES);
@@ -1637,8 +1647,9 @@ function render() {
     if (!item) return;
 
     // Position uppercase on the left (-0.34 * CAP_H) and lowercase on the right (+0.34 * CAP_H) in Paired Block
+    const pairOffsets = (block && keys.length === 2) ? BLOCK_PAIR_OFFSETS[keys[0]] : null;
     const blockOffsetX = (block && keys.length === 2)
-      ? (ki === 0 ? -0.34 * CAP_H : 0.34 * CAP_H)
+      ? (pairOffsets ? pairOffsets[ki] * CAP_H : (ki === 0 ? -0.34 * CAP_H : 0.34 * CAP_H))
       : 0;
 
     item.strokes.forEach(function(s, si) {
