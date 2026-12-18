@@ -1052,7 +1052,10 @@ const BLOCK_LOWER_STROKES = {
   },
   w: {
     strokes: [
-      { lift: false, d: 'M -0.32 0.4884 L -0.16 1.00 L 0.00 0.58 L 0.16 1.00 L 0.32 0.4884' }
+      { lift: false, d: 'M -0.36 0.4884 L -0.185 1.00' },
+      { lift: false, d: 'M -0.185 1.00 L 0.00 0.4884' },
+      { lift: false, d: 'M 0.00 0.4884 L 0.185 1.00' },
+      { lift: false, d: 'M 0.185 1.00 L 0.36 0.4884' }
     ]
   },
   x: {
@@ -1075,7 +1078,9 @@ const BLOCK_LOWER_STROKES = {
 };
 
 // Paired Block: custom horizontal offsets [uppercase, lowercase] in cap-height units (only for pairs that need more room)
-const BLOCK_PAIR_OFFSETS = { M: [-0.43, 0.56], W: [-0.41, 0.53] };
+const BLOCK_PAIR_OFFSETS = { M: [-0.43, 0.56], W: [-0.45, 0.53] };
+// Extra space added between the uppercase and lowercase letter of every Paired Block pair (cap-height units; split evenly left/right)
+const BLOCK_PAIR_EXTRA_GAP = 0.18;
 
 // Combined uppercase + lowercase block dataset for Paired Block mode (Aa–Zz)
 const BLOCK_PAIRED_STROKES = Object.assign({}, BLOCK_UPPER_STROKES, BLOCK_LOWER_STROKES);
@@ -1650,6 +1655,7 @@ function render() {
     const pairOffsets = (block && keys.length === 2) ? BLOCK_PAIR_OFFSETS[keys[0]] : null;
     const blockOffsetX = (block && keys.length === 2)
       ? (pairOffsets ? pairOffsets[ki] * CAP_H : (ki === 0 ? -0.34 * CAP_H : 0.34 * CAP_H))
+        + (ki === 0 ? -1 : 1) * (BLOCK_PAIR_EXTRA_GAP / 2) * CAP_H
       : 0;
 
     item.strokes.forEach(function(s, si) {
